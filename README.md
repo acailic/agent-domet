@@ -5,12 +5,13 @@
 </p>
 
 <p align="center">
-  <a href="#instalacija">Instalacija</a> · <a href="docs/README_en.md">English</a>
+  <a href="#kanali">Kanali</a> · <a href="#instalacija">Instalacija</a> · <a href="#upravljanje">Upravljanje</a> · <a href="#bezbednost">Bezbednost</a> · <a href="docs/README_en.md">English</a>
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge" alt="MIT License"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10+-green.svg?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+"></a>
+  <a href="https://github.com/acailic/agent-domet/actions/workflows/pytest.yml"><img src="https://github.com/acailic/agent-domet/actions/workflows/pytest.yml/badge.svg" alt="CI"></a>
 </p>
 
 ---
@@ -41,8 +42,9 @@ Ugrađena pretraga i čitanje stranica (Claude Code, Codex, OpenClaw i slični a
 
 - **Sadržaj iza prijave** — pretraga i profili na X/Twitter-u, Reddit postovi sa komentarima, LinkedIn oglasi za posao.
 - **Video i audio** — YouTube metapodaci, titlovi (ručni i automatski) i transkript govora u tekst.
-- **Srpske vesti** — N1 Info i RTS nemaju sopstvenu pretragu; tu pretragu pokriva Agent Reach preko Exa i vraća naslove i članke očišćene od navigacije i kolačića.
-- **Srpski poslovi i finansiranje startapa** — oglasi sa Infostud-a, Startita i Joberty-ja (uklj. filtere za remote poslove) i zvanični programi Fonda za inovacionu delatnost sa iznosima i uslovima.
+- **Srpske i regionalne vesti** — N1 Info, RTS, Danas, Nova.rs, Vreme, RSE i BIRN nemaju sopstvenu javnu pretragu; tu pretragu pokriva Agent Reach preko Exa i vraća naslove i članke očišćene od navigacije i kolačića. Fact-checkeri (Raskrikavanje, Istinomer) služe kao kanal verifikacije.
+- **Srpski poslovi i finansiranje startapa** — oglasi sa Infostud-a, Startita, Joberty-ja i HelloWorld.rs (uklj. filtere za remote poslove i javnu statistiku plata), zvanični programi Fonda za inovacionu delatnost sa iznosima i uslovima.
+- **Nekretnine i alerti** — oglasi sa 4zida.rs, CityExpert-a i nekretnine.rs sa cenama i kvadraturom, plus `watch` primitiv koji vraća samo nove oglase ("javmi mi se kada se pojavi X").
 - **Struktuirani podaci** — GitHub repozitorijumi, issue-i i PR-ovi sa komentarima, umesto sirovog HTML-a.
 
 ## Kanali
@@ -53,19 +55,36 @@ Nivoi: **podrazumevano** (radi odmah posle instalacije), **opciono** (`agent-rea
 
 ### Srpski kanali
 
-#### news — srpske vesti (N1 Info + RTS)
+#### news — srpske i regionalne vesti
 
-Pretraga i čitanje članaka N1 Info i RTS-a. Ni jedan sajt nema sopstvenu javnu pretragu, pa je pokriva Agent Reach.
+Pretraga i čitanje članaka: N1 Info, RTS, Danas, Nova.rs, Vreme, Radio Slobodna Evropa (srpska služba) i BIRN/Balkan Insight (istraživačko novinarstvo za ceo region). Većina ima RSS; pretragu pokriva Agent Reach jer nijedan sajt nema javnu pretragu koju može da pozove.
 
-- `latest [limit]` — najnoviji naslovi: N1 Info RSS + naslovna strana RTS-a (jedan na drugi nadovezani; ako jedan izvor padne, drugi i dalje radi).
-- `search <query> [limit]` — pretraga članaka preko Exa-a, ograničena na `n1info.rs` i `rts.rs`.
+- `latest [limit] [source]` — najnoviji naslovi. `source` bira jedan izvor: `n1` | `rts` | `danas` | `nova` | `vreme` | `rse` | `birn`; podrazumevano (`all`) spaja sve (RSS feedovi + naslovna strana RTS-a; ako jedan izvor padne, ostali i dalje rade).
+- `search <query> [limit]` — pretraga članaka preko Exa-a, ograničena na domene iznad.
 - `read <url>` — pun tekst članka, očišćen od navigacije i kolačića; ako je izvučeni tekst prekratak, pokušava se ponovo preko web rute.
 
 ```bash
 agent-reach news latest --limit 10
+agent-reach news latest --source birn --limit 5
 agent-reach news search Beograd --limit 5
 agent-reach read https://n1info.rs/vesti/...
 ```
+
+#### factcheck — proveru činjenica (Raskrikavanje + Istinomer)
+
+Kanal za verifikaciju: najnoviji fact-checkovi i pretraga po tvrdnji, korisno kao izvor provere za agentske tvrdnje.
+
+- `latest [limit]` — najnoviji fact-checkovi iz oba feeda (Raskrikavanje RSS + Istinomer RSS; jedan na drugi nadovezani).
+- `search <query> [limit]` — pretraga fact-checkova preko Exa-a, ograničena na `raskrikavanje.rs` i `istinomer.org`/`istinomer.rs`.
+- `read <url>` — pun tekst fact-checka.
+
+```bash
+agent-reach factcheck latest --limit 5
+agent-reach factcheck search "izborne prevare"
+agent-reach read https://istinomer.org/...
+```
+
+Napomena: `istinomer.rs` (gde feedovi vode) iza je Cloudflare-a; članci sa tog domena čitaju se preko web rute (Jina), dok `istinomer.org` daje HTML direktno.
 
 #### infostud — poslovi u Srbiji (Poslovi.infostud.com)
 
@@ -113,6 +132,24 @@ agent-reach joberty latest --domain DevOps --days 7D
 agent-reach joberty read https://www.joberty.com/sr/job/.../84006
 ```
 
+#### helloworld — IT poslovi i plate (HelloWorld.rs)
+
+HelloWorld.rs je IT oglasnik koji javno objavljuje podatke o platama. Stranice su server-rendered; oglasi žive na `/posao/<naslov>/<firma>/<id>`, a plate na `/plate/<pozicija>`.
+
+- `search <query> [limit]` — pretraga po tehnologiji (slug stranica `/oglasi-za-posao/<tag>`, npr. `python`, `devops`); ako tag ne postoji, pada na Exa pretragu ograničenu na `helloworld.rs`.
+- `latest [limit]` — najnoviji oglasi (sajtovi podrazumevani redosled).
+- `read <url>` — pun oglas: firma, datum objave, rok, remote oznaka i opis (JSON-LD `JobPosting` + tekst stranice).
+- `wage <role>` — plata za poziciju (EUR): median, min, max, mean, 95% CI i veličina uzorka — podaci koje sajt javno objavljuje.
+
+```bash
+agent-reach helloworld search python --limit 5
+agent-reach helloworld latest --limit 5
+agent-reach helloworld wage "senior backend developer"
+agent-reach helloworld read https://www.helloworld.rs/posao/...
+```
+
+Napomena: plate na sajt su u EUR; `wage` vraća statistiku jedne pozicije — slug se šalje kao na sajtu (`senior-backend-developer`).
+
 #### startutfunds — finansiranje startapa u Srbiji
 
 Koji fondovi i programi daju novac startapima u Srbiji — zvanični izvor (Fond za inovacionu delatnost) plus pretraga ostalih izvora.
@@ -128,6 +165,25 @@ agent-reach startutfunds search "seed fond za startape"
 ```
 
 Private VC fondovi (Fifth Quarter Ventures, Cyberfoils, Green Ventures…) nemaju javnu bazu podataka; za njih koristite `startutfunds search` ili `web search`.
+
+#### nekretnine — nekretnine u Srbiji (4zida.rs, CityExpert, nekretnine.rs)
+
+Praćenje cena i oglasa za nekretnine, plus primitiv za upozorenja ("javmi mi se kada se pojavi X"): agent pokreće `watch` periodično (npr. preko svog cron-a) i dobija samo nove oglase.
+
+- `search <query> [limit]` — pretraga oglasa preko Exa-a, ograničena na `4zida.rs`, `cityexpert.rs` i `nekretnine.rs`.
+- `latest [limit]` — najnoviji oglasi (4zida sitemap najnovijih oglasa, newest first; ~650 zapisa).
+- `read <url>` — pun oglas: cena (JSON-LD `Offer`), kvadratura, sobe, lokacija i opis. Za `nekretnine.rs` stranice idu preko Jina Reader-a (sajt je iza DataDome-a).
+- `watch [limit] [query]` — alert primitiv: vraća samo oglase koje prethodni `watch` nije video. Prvi pokretaj postavlja osnovu i vraća trenutne najnovije oglase; viđeni URL-ovi se čuvaju u `~/.agent-reach/state.json` (`watch.nekretnine`). `query` filtrira po podnizu URL-a (npr. grad ili `izdavanje`).
+
+```bash
+agent-reach nekretnine search "troiposoban stan Vračar" --limit 5
+agent-reach nekretnine latest --limit 10
+agent-reach nekretnine watch --query izdavanje --limit 5
+agent-reach nekretnine read https://www.4zida.rs/prodaja-stanova/...
+agent-reach read https://cityexpert.rs/prodaja-nekretnina/beograd/...
+```
+
+Napomena: `latest` i `watch` pokrivaju 4zida (jedini od tri sajtova sa javnim feedom najnovijih oglasa); CityExpert i nekretnine.rs pokrivaju `search` i `read`. Prosečne cene kvadrata su na 4zida stranicama `/prosecna-cena-kvadrata-nekretnine/...` i čitaju se preko `read <url>`.
 
 #### kupujemprodajem — oglasnik (eksperimentalno)
 
@@ -264,7 +320,7 @@ Za puni integracioni test u izolovanom okruženju (privremeni venv i `HOME`): `.
 
 ## Zahvalnost
 
-Agent Reach je fork projekta [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach), sa dodatim `news` kanalom i srpskom lokalizacijom README-a.
+Agent Reach je fork projekta [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach), sa srpskim kanalima (vesti, fact-checking, poslovi, nekretnine, finansiranje startapa), `tiktokcharts` kanalom i srpskom lokalizacijom README-a.
 
 Korišćeni alati: [OpenCLI](https://github.com/jackwener/opencli) · [yt-dlp](https://github.com/yt-dlp/yt-dlp) · [Jina Reader](https://github.com/jina-ai/reader) · [Exa](https://exa.ai) · [GitHub CLI](https://cli.github.com) · [uv](https://docs.astral.sh/uv/)
 

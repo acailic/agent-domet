@@ -2,85 +2,40 @@
 <h1 align="center">👁️ Agent Reach</h1>
 
 <p align="center">
-  <strong>Let your AI agent reach the parts of the internet it can't reach on its own</strong>
+  <strong>Internet access for AI agents — platforms an agent can't reach on its own</strong>
 </p>
 
 <p align="center">
-  Let your agent search and read X, Reddit, YouTube, XiaoHongShu…
-</p>
-
-<p align="center">
-  <a href="https://trendshift.io/repositories/24387"><img src="https://trendshift.io/api/badge/repositories/24387" alt="Trendshift GitHub Trending #1 Repository of the Day"></a>
-  <a href="https://star-history.com/#Panniantong/Agent-Reach&Date"><img src="https://api.star-history.com/badge?repo=Panniantong/Agent-Reach" alt="Star History Rank" width="196" height="55"></a>
+  <a href="#supported-platforms">Channels</a> · <a href="#quick-start">Quick Start</a> · <a href="#security">Security</a> · <a href="../README.md">Srpski</a>
 </p>
 
 <p align="center">
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge" alt="MIT License"></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10+-green.svg?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+"></a>
-  <a href="https://github.com/Panniantong/agent-reach/stargazers"><img src="https://img.shields.io/github/stars/Panniantong/agent-reach?style=for-the-badge" alt="GitHub Stars"></a>
+  <a href="https://github.com/acailic/agent-domet/actions/workflows/pytest.yml"><img src="https://github.com/acailic/agent-domet/actions/workflows/pytest.yml/badge.svg" alt="CI"></a>
 </p>
-
-<p align="center">
-  <a href="#quick-start">Quick Start</a> · <a href="../README.md">Srpski</a>
-</p>
-
-<p align="center">
-  <a href="https://discord.gg/FN6hpGrYKg"><img src="https://img.shields.io/badge/Discord-Join%20us-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" alt="Join the Agent Reach Discord community"></a>
-</p>
-
-<p align="center">
-  💬 Questions, a platform you want added, or curious how others use it? Come chat on <a href="https://discord.gg/FN6hpGrYKg">Discord</a>.
-</p>
-
----
-
-## ❤️ Sponsors
-
-> [Want to appear here?](mailto:pnt01@foxmail.com)
-
-<details>
-<summary>Click to expand</summary>
-
-<table>
-<tr>
-<td width="180" align="center"><a href="https://get.brightdata.com/bdenai"><img src="assets/sponsors/brightdata.png" alt="Bright Data" width="150"></a></td>
-<td><a href="https://get.brightdata.com/bdenai">Bright Data</a> | The world's leading web data infrastructure. Scraper Studio builds a scraper from a plain-language description, no code needed; Web Unlocker gets past anti-bot defenses so you can collect data from hard sites like Amazon, Google, LinkedIn and TikTok. 350+ ready-made API integrations cover e-commerce, social, search, maps and more, ready to call out of the box. 150M+ real residential IPs worldwide keep collection stable. 5,000 free requests every month. <a href="https://get.brightdata.com/bdenai">Sign up free</a>.</td>
-</tr>
-<tr>
-<td width="180" align="center"><a href="https://www.rapidproxy.io/?ref=pann"><img src="assets/sponsors/rapidproxy.png" alt="Rapidproxy" width="150"></a></td>
-<td><a href="https://www.rapidproxy.io/?ref=pann">RapidProxy</a> is a data-collection proxy service built for developers, with stable, reliable residential proxies. 90M+ residential IPs worldwide cover 200+ countries and regions, with smart rotation and precise geo-targeting, for web scraping, AI data collection and training, SEO monitoring, e-commerce analytics and more. Works with Playwright, Selenium, Puppeteer and other popular automation frameworks. Traffic never expires, prices start at $0.55/GB, and <a href="https://www.rapidproxy.io/?ref=pann">free trials are available</a>.</td>
-</tr>
-<tr>
-<td width="180" align="center"><a href="https://www.browseract.ai/Agent"><img src="assets/sponsors/browseract.png" alt="BrowserAct" width="150"></a></td>
-<td><a href="https://www.browseract.ai/Agent">BrowserAct</a> extracts any data you need from complex websites such as Amazon, LinkedIn, X, and Google Maps. Simply describe your extraction request in natural language, and its Agent will explore and test page flows in a real browser, generate a reliable reusable data-collection Bot, and return structured results. There is no need to build a scraper or write code. Built-in stealth browsing, CAPTCHA handling, and high-quality residential proxies help make complex web data extraction more reliable. New users receive 1,000 credits upon registration. <a href="https://www.browseract.ai/Agent">Try it free now</a>.</td>
-</tr>
-<tr>
-<td width="180" align="center"><a href="https://www.tencentcloud.com/act/pro/intl-openclaw?referral_code=G76Y819A&amp;lang=en&amp;pg="><img src="assets/sponsors/tencent-cloud.svg" alt="OpenClaw on Tencent Cloud" width="150"></a></td>
-<td>Deploy OpenClaw on Tencent Cloud Lighthouse in seconds, connect Agent Reach through chat, and add internet access to your OpenClaw setup.</td>
-</tr>
-</table>
-
-</details>
 
 ---
 
 ## Why Agent Reach?
 
-**Agent Reach connects your agent to the internet for real, giving it the platforms and abilities it can't reach on its own.**
+**Agent Reach connects your agent to the internet for real — the parts that need a login, live inside video, or hide behind navigation and cookie banners.**
 
 CLI agents such as Claude Code, Codex, Hermes Agent and OpenClaw come with web search and page fetching, but they mostly can't reach:
 
-- **Features that need a login**: searching XiaoHongShu notes, checking an X account's latest posts, reading job details, and more.
-- **What's inside video**: YouTube and Bilibili subtitles, plus speech-to-text for YouTube videos and Xiaoyuzhou podcasts.
-- **Chinese platforms**: Bilibili, XiaoHongShu, V2EX and Xueqiu, which general search covers poorly.
-- **Clean structured data**: Xueqiu quotes, V2EX topics and replies, GitHub repos and issues, already cleaned up.
+- **Content behind a login**: X/Twitter search and profiles, Reddit posts with comments, LinkedIn job listings.
+- **Video and audio**: YouTube metadata, subtitles (manual and auto) and speech-to-text.
+- **Serbian and regional news**: N1 Info, RTS, Danas, Nova.rs, Vreme, Radio Slobodna Evropa and BIRN have no public search of their own; Agent Reach covers it and returns articles cleaned of navigation and cookie banners. Fact-checkers (Raskrikavanje, Istinomer) are available as a verification source.
+- **Serbian jobs, funding and real estate**: IT jobs with published salary data (Infostud, Startit, Joberty, HelloWorld.rs), real estate with new-listing alerts (4zida.rs, CityExpert, nekretnine.rs) and the official startup-funding programs (Innovation Fund, FID).
+- **TikTok trends**: the worldwide trending-songs chart, no login needed.
+- **Structured data**: GitHub repositories, issues and PRs with comments, instead of raw HTML.
 
 Agent Reach installs and tests the tools behind these platforms for you, so your agent can use them with one command:
 
 ```bash
 agent-reach channels                          # which channels exist and what each can do
-agent-reach youtube search "LLM agents"       # agent-reach <channel> <action> [args]
-agent-reach read https://www.v2ex.com/t/123   # picks the channel from the link
+agent-reach news latest                       # agent-reach <channel> <action> [args]
+agent-reach read https://n1info.rs/vesti/...  # picks the channel from the link
 ```
 
 ### ✅ Before you start, you might want to know
@@ -98,19 +53,36 @@ Levels: **default** (works right after install), **optional** (`agent-reach add 
 
 ### Serbian channels
 
-#### news — Serbian news (N1 Info + RTS)
+#### news — Serbian and regional news
 
-Search and reading for N1 Info and RTS. Neither site has its own public search, so Agent Reach covers it.
+Search and reading for N1 Info, RTS, Danas, Nova.rs, Vreme, Radio Slobodna Evropa (Serbian service) and BIRN/Balkan Insight (regional investigative reporting). Most outlets publish RSS; Agent Reach covers search because none of them has a public search endpoint it may call.
 
-- `latest [limit]` — newest headlines: N1 Info RSS + the RTS front page (merged; if one source fails the other still works).
-- `search <query> [limit]` — article search through Exa, scoped to `n1info.rs` and `rts.rs`.
+- `latest [limit] [source]` — newest headlines. `source` picks one outlet: `n1` | `rts` | `danas` | `nova` | `vreme` | `rse` | `birn`; the default (`all`) merges every source (RSS feeds + the RTS front page; if one fails the others still work).
+- `search <query> [limit]` — article search through Exa, scoped to the domains above.
 - `read <url>` — full article text, cleaned of navigation and cookie banners; retries through the web route if the extracted text is too short.
 
 ```bash
 agent-reach news latest --limit 10
+agent-reach news latest --source birn --limit 5
 agent-reach news search Beograd --limit 5
 agent-reach read https://n1info.rs/vesti/...
 ```
+
+#### factcheck — fact-checking (Raskrikavanje + Istinomer)
+
+The verification channel: newest fact-checks and claim search, useful as a verification source for agent claims.
+
+- `latest [limit]` — newest fact-checks from both feeds (Raskrikavanje RSS + Istinomer RSS; merged, one failure does not stop the other).
+- `search <query> [limit]` — fact-check search through Exa, scoped to `raskrikavanje.rs` and `istinomer.org`/`istinomer.rs`.
+- `read <url>` — full fact-check text.
+
+```bash
+agent-reach factcheck latest --limit 5
+agent-reach factcheck search "election fraud claims"
+agent-reach read https://istinomer.org/...
+```
+
+Note: `istinomer.rs` (where the feeds link) sits behind Cloudflare; articles from that domain are read through the web route (Jina), while `istinomer.org` serves HTML directly.
 
 #### infostud — jobs in Serbia (Poslovi.infostud.com)
 
@@ -158,6 +130,24 @@ agent-reach joberty latest --domain DevOps --days 7D
 agent-reach joberty read https://www.joberty.com/sr/job/.../84006
 ```
 
+#### helloworld — IT jobs and salaries (HelloWorld.rs)
+
+HelloWorld.rs is an IT job board that publishes salary data. Pages are server-rendered; jobs live at `/posao/<title>/<company>/<id>` and wage pages at `/plate/<role>`.
+
+- `search <query> [limit]` — search by technology (the site's `/oglasi-za-posao/<tag>` slug pages, e.g. `python`, `devops`); when no tag matches, falls back to Exa search scoped to `helloworld.rs`.
+- `latest [limit]` — newest listings (the site's default order).
+- `read <url>` — the full job: company, posted date, validity, remote flag and description (JSON-LD `JobPosting` + page text).
+- `wage <role>` — salary statistics for a role (EUR): median, min, max, mean, 95% CI and sample size — the salary data the site publishes.
+
+```bash
+agent-reach helloworld search python --limit 5
+agent-reach helloworld latest --limit 5
+agent-reach helloworld wage "senior backend developer"
+agent-reach helloworld read https://www.helloworld.rs/posao/...
+```
+
+Note: wages on the site are in EUR; `wage` returns the statistics of one role — the slug is sent as on the site (`senior-backend-developer`).
+
 #### startutfunds — startup funding in Serbia
 
 Which funds and programs finance startups in Serbia — the official source (Innovation Fund of Serbia) plus search over the other sources.
@@ -173,6 +163,25 @@ agent-reach startutfunds search "seed fond za startape"
 ```
 
 Private VC funds (Fifth Quarter Ventures, Cyberfoils, Green Ventures…) have no public database; use `startutfunds search` or `web search` for those.
+
+#### nekretnine — real estate in Serbia (4zida.rs, CityExpert, nekretnine.rs)
+
+Price and listing tracking for Serbian real estate, plus an alert primitive ("tell me when X appears"): an agent runs `watch` periodically (e.g. from its own cron) and gets only the new listings.
+
+- `search <query> [limit]` — listing search through Exa, scoped to `4zida.rs`, `cityexpert.rs` and `nekretnine.rs`.
+- `latest [limit]` — newest listings (the 4zida newest-ads sitemap, newest first; ~650 entries).
+- `read <url>` — the full ad: price (JSON-LD `Offer`), area, rooms, location and description. `nekretnine.rs` pages go through Jina Reader (the site sits behind DataDome).
+- `watch [limit] [query]` — the alert primitive: returns only listings the previous `watch` run has not seen. The first run baselines the sitemap and returns the current newest ads; seen URLs are kept in `~/.agent-reach/state.json` (`watch.nekretnine`). `query` filters on a URL substring (e.g. a city or `izdavanje`).
+
+```bash
+agent-reach nekretnine search "troiposoban stan Vračar" --limit 5
+agent-reach nekretnine latest --limit 10
+agent-reach nekretnine watch --query izdavanje --limit 5
+agent-reach nekretnine read https://www.4zida.rs/prodaja-stanova/...
+agent-reach read https://cityexpert.rs/prodaja-nekretnina/beograd/...
+```
+
+Note: `latest` and `watch` cover 4zida (the only one of the three with a public newest-ads feed); CityExpert and nekretnine.rs are covered by `search` and `read`. Average price-per-square-meter pages live on 4zida at `/prosecna-cena-kvadrata-nekretnine/...` and can be read with `read <url>`.
 
 #### kupujemprodajem — classifieds (experimental)
 
@@ -237,7 +246,7 @@ Default channels work right after install and can be removed (`agent-reach remov
 Send this to your agent:
 
 ```
-Install Agent Reach: https://raw.githubusercontent.com/Panniantong/Agent-Reach/main/docs/install.md
+Install Agent Reach: https://raw.githubusercontent.com/acailic/agent-domet/main/docs/install.md
 ```
 
 Whether you're installing or upgrading, this one command is all you need.
@@ -246,7 +255,7 @@ The agent does the rest. Along the way you may be asked to:
 
 - **Let it run commands**: if the agent says it can't run commands, turn on command execution in its settings.
 - **Allow installing uv**: uv is a small tool that installs command-line programs; no admin password needed. The agent installs it first if it's missing and tells you.
-- **Pick optional channels**: afterwards the agent tells you what works now (web, YouTube, GitHub, V2EX, Bilibili) and what else you can add. Pick now, or later just say "add Xiaohongshu"; one command sets it up.
+- **Pick optional channels**: afterwards the agent tells you what works now (news, GitHub, YouTube, web) and what else you can add. Pick now, or later just say "add reddit"; one command sets it up.
 
 About logins: some platforms reuse the logins already on your computer. Want a specific account instead, such as a secondary one? Just tell your agent. The agent never logs in for you and never asks for your password.
 
@@ -263,8 +272,8 @@ Just tell your agent in plain words:
 | You say | What it does |
 |---|---|
 | "How is Agent Reach doing?" | tells you which channels work right now, and which worked before but broke since |
-| "Add Xiaohongshu" / "Remove Xiaohongshu" | turns it on and installs what it needs / turns it off and clears its login and private tools |
-| "My Xiaohongshu login expired" / "Switch accounts" / "Log out" | opens a login window where you sign in yourself / clears that site's login |
+| "Add LinkedIn" / "Remove LinkedIn" | turns it on and installs what it needs / turns it off and clears its login and private tools |
+| "My LinkedIn login expired" / "Switch accounts" / "Log out" | opens a login window where you sign in yourself / clears that site's login |
 | "Upgrade Agent Reach" | updates the program and every channel's tools in one go, and tells you anything left to do |
 | "Uninstall Agent Reach" | lists what would be removed first, and removes it once you confirm |
 | "Let my other AI use it too" | gives that AI its own copy of the instructions |
@@ -277,7 +286,7 @@ When something goes wrong, your agent tells you which platform, why, and what to
 
 ### 🔌 Every platform = an ordered list of tools (primary + fallbacks)
 
-Each action on each platform has an ordered list of tools to try. Reading a Bilibili video tries bili-cli first and falls back to Bilibili's public API; reading a web page tries Jina Reader, then Exa.
+Each action on each platform has an ordered list of tools to try. Reading a GitHub issue tries the `gh` CLI first and falls back to the GitHub API; reading a web page tries Jina Reader, then Exa.
 
 ```mermaid
 flowchart LR
@@ -308,52 +317,16 @@ Tell your agent "Uninstall Agent Reach". It lists what would be removed first an
 
 ---
 
-## ⭐ Why star it
-
-I use this project every day myself, so I'll keep maintaining it.
-
-- When people ask for a new platform, I'll keep adding them
-- I try to keep every channel **working, easy to use and free**
-- When a platform changes its anti-bot rules or API, I'll find a way around it
-
-Star it so you can find it next time you need it. ⭐
-
----
-
 ## Credits
 
-[OpenCLI](https://github.com/jackwener/opencli) · [bili-cli](https://github.com/public-clis/bilibili-cli) · [boss-agent-cli](https://github.com/can4hou6joeng4/boss-agent-cli) · [yt-dlp](https://github.com/yt-dlp/yt-dlp) · [Jina Reader](https://github.com/jina-ai/reader) · [Exa](https://exa.ai)
+Agent Reach is a fork of [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach), with Serbian channels added and a Serbian README.
 
-## Contact
+Tools used: [OpenCLI](https://github.com/jackwener/opencli) · [yt-dlp](https://github.com/yt-dlp/yt-dlp) · [Jina Reader](https://github.com/jina-ai/reader) · [Exa](https://exa.ai) · [GitHub CLI](https://cli.github.com) · [uv](https://docs.astral.sh/uv/)
 
-- 📧 **Email:** pnt01@foxmail.com
+## Feedback
 
-## Collaboration / community group
-
-For collaboration, or to join the community group, add me on WeChat, or join our Discord community:
-
-<p align="center">
-  <img src="wechat-group-qr.jpg" width="280" alt="WeChat QR">
-  &nbsp;&nbsp;
-  <a href="https://discord.gg/FN6hpGrYKg"><img src="https://img.shields.io/badge/Discord-Join%20us-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" alt="Join the Agent Reach Discord community"></a>
-</p>
-
-> For bug reports and feature requests, please use [GitHub Issues](https://github.com/Panniantong/Agent-Reach/issues) — easier to track.
-
-## No token or crypto affiliation
-
-Agent Reach has no official token, coin, investment product, fee-claim program, wallet connection, or Solana/Pump.fun project. Any crypto project using the Agent Reach name, GitHub URL, or author identity is not affiliated with this repository. Do not connect a wallet or claim fees based on messages, posts, or links that say otherwise.
+Bug reports and suggestions: [GitHub Issues](https://github.com/acailic/agent-domet/issues).
 
 ## License
 
 [MIT](../LICENSE)
-
-## Friends
-
-[Agent Skills Hub](https://agentskillshub.top/) — Find Claude skills & MCP servers without guessing what's safe. Every one of 133,000+ entries is security-graded, quality-scored, and refreshed every 8 hours.
-
-[AtomGit mirror](https://atomgit.com/qq_51337814/Agent-Reach) — Synchronized AtomGit mirror for Agent Reach.
-
-## Star History
-
-<a href="https://www.star-history.com/?type=date&repos=Panniantong%2FAgent-Reach"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Panniantong/Agent-Reach&type=date&theme=dark&legend=top-left&sealed_token=K3_u-LJQTVURYu-38Tqa_VWJOSqMf_HbAw-QKSdGwEq6seqznugdIpXdSeztEdOutT40IBXwVxTmg8wS_OSygb5UWf1x8e-Fai6aygrjq6QH8vU09EcqQCN7atp-76HmxX-j9fnZ9NiSrLDNzK98TnXBFJ_Wb_y80I0nWr3O8DdGnLXFhAJgoNK3Jz8D" /><source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=Panniantong/Agent-Reach&type=date&legend=top-left&sealed_token=P2746KOq7grpS8Q-nrqEzci1-Z0-dOw-M3KEqju-l3TyF24NMyRDR7TnxdReJWlXyomoT4mjjqC28-2-c2G6CnzmS1hgYdEDiGPmLkmEqKP5tgjORXshdrUFxoSxTqmIKEMFFmGZUX1v3ec-q_XMyftTVWzluiQH7CvKoZ1uDKU3PJN05mO22u7qlLeG" /><img alt="Star History Chart" src="https://api.star-history.com/chart?repos=Panniantong/Agent-Reach&type=date&legend=top-left&sealed_token=P2746KOq7grpS8Q-nrqEzci1-Z0-dOw-M3KEqju-l3TyF24NMyRDR7TnxdReJWlXyomoT4mjjqC28-2-c2G6CnzmS1hgYdEDiGPmLkmEqKP5tgjORXshdrUFxoSxTqmIKEMFFmGZUX1v3ec-q_XMyftTVWzluiQH7CvKoZ1uDKU3PJN05mO22u7qlLeG" /></picture></a>
