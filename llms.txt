@@ -29,6 +29,5 @@
 
 - [README (Srpski)](https://github.com/acailic/agent-domet/blob/main/README.md)
 - [README (English)](https://github.com/acailic/agent-domet/blob/main/docs/README_en.md)
-- [README (中文)](https://github.com/acailic/agent-domet/blob/main/docs/README_zh.md)
 - [Update](https://github.com/acailic/agent-domet/blob/main/docs/update.md)
 - [Troubleshooting](https://github.com/acailic/agent-domet/blob/main/docs/troubleshooting.md)

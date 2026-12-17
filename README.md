@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="#instalacija">Instalacija</a> · <a href="docs/README_en.md">English</a> · <a href="docs/README_zh.md">中文</a>
+  <a href="#instalacija">Instalacija</a> · <a href="docs/README_en.md">English</a>
 </p>
 
 <p align="center">
