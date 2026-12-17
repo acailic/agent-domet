@@ -1,6 +1,6 @@
 # Agent Reach
 
-> Makes it easier for CLI agents (Claude Code, Codex, Hermes Agent, OpenClaw, ...) to reach the internet: login-walled platforms (Twitter/X, Reddit, LinkedIn), video content (YouTube subtitles, speech-to-text), Serbian news and classifieds (N1 Info, RTS, Polovni automobili), and clean structured data (GitHub). One entry point, one JSON output shape.
+> Makes it easier for CLI agents (Claude Code, Codex, Hermes Agent, OpenClaw, ...) to reach the internet: login-walled platforms (Twitter/X, Reddit, LinkedIn), video content (YouTube subtitles, speech-to-text, TikTok trending songs), Serbian news and classifieds (N1 Info, RTS, Polovni automobili), and clean structured data (GitHub). One entry point, one JSON output shape.
 
 ## Install
 
@@ -23,7 +23,7 @@
 
 - default: web, youtube, github, news, infostud, startit, joberty, startutfunds (web is a fallback when the agent's own search/fetch fails; news covers N1 Info and RTS; infostud covers Serbian job listings; startit covers Startit Poslovi IT jobs with rad=remote/hibrid/onsite and seniority filters; joberty covers Joberty IT jobs through its public JSON API, including location=Remote (Serbia); startutfunds covers Serbian startup funding — official Innovation Fund (FID) programs with amounts and eligibility, plus scoped web search of funding sources)
 - optional: reddit, linkedin
-- experimental: twitter, facebook, instagram, polovniautomobili (Serbian used-car classifieds, read through Jina Reader), kupujemprodajem (Serbian classifieds, server-rendered search JSON; personal low-rate use — the site's robots.txt bans AI crawlers)
+- experimental: twitter, facebook, instagram, polovniautomobili (Serbian used-car classifieds, read through Jina Reader), kupujemprodajem (Serbian classifieds, server-rendered search JSON; personal low-rate use — the site's robots.txt bans AI crawlers), tiktokcharts (TikTok trending songs top-10 chart from tokchart.com, public site, no login)
 
 ## Docs
 

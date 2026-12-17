@@ -47,7 +47,7 @@ Ugrađena pretraga i čitanje stranica (Claude Code, Codex, OpenClaw i slični a
 
 ## Kanali
 
-Ovaj fork dodaje srpske kanale; svetski kanali (YouTube, GitHub, Instagram…) su ista komanda kao u upstream projektu i na kraju su, kao dodatni. Komanda `agent-reach channels` vraća sve kanale na vašoj instalaciji, sa akcijama i parametrima.
+Ovaj fork dodaje srpske kanale i `tiktokcharts` (TikTok trend lista preko javnog sajta); svetski kanali (YouTube, GitHub, Instagram…) su ista komanda kao u upstream projektu i na kraju su, kao dodatni. Komanda `agent-reach channels` vraća sve kanale na vašoj instalaciji, sa akcijama i parametrima.
 
 Nivoi: **podrazumevano** (radi odmah posle instalacije), **opciono** (`agent-reach add <kanal>`), **eksperimentalno** (radi, ali platforme aktivno blokiraju automatizaciju i kanal može da prestane da radi bez najave).
 
@@ -153,6 +153,17 @@ Polovni automobili iz Srbije (polovniautomobili.com). Stranice se čitaju preko 
 ```bash
 agent-reach polovniautomobili search "golf 7" --limit 5
 agent-reach polovniautomobili read https://www.polovniautomobili.com/...
+```
+
+### tiktokcharts — TikTok trending pesme (eksperimentalno)
+
+TikTok ne objavljuje javnu listu pesama, pa se trend lista čita sa sajta Tokchart. Stranice idu preko Jina Reader-a jer sajt blokira obične HTTP klijente; besplatna lista pokriva top 10 pesama sveta i osvežava se dnevno.
+
+- `top [limit]` — trenutno najpopularnije pesme na TikToku: mesto, naziv i izvođač, žanr i pomeraj u odnosu na juče.
+
+```bash
+agent-reach tiktokcharts top
+agent-reach tiktokcharts top --limit 3
 ```
 
 ### Dodatni kanali (svetski)

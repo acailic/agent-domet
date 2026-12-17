@@ -200,6 +200,17 @@ agent-reach polovniautomobili search "golf 7" --limit 5
 agent-reach polovniautomobili read https://www.polovniautomobili.com/...
 ```
 
+### tiktokcharts — TikTok trending songs (experimental)
+
+TikTok publishes no public song chart, so the trending-songs list is read from Tokchart. Pages go through Jina Reader because the site blocks plain HTTP clients; the free chart covers the worldwide top 10 and refreshes daily.
+
+- `top [limit]` — currently most popular songs: rank, title and artist, genre and movement since yesterday.
+
+```bash
+agent-reach tiktokcharts top
+agent-reach tiktokcharts top --limit 3
+```
+
 ### Additional (global) channels
 
 Same commands as the upstream project; use them when you don't need Serbian content.

@@ -20,6 +20,7 @@ from .polovniautomobili import PolovniAutomobiliChannel
 from .reddit import RedditChannel
 from .startit import StartitChannel
 from .startutfunds import StartutfundsChannel
+from .tiktokcharts import TikTokChartsChannel
 from .twitter import TwitterChannel
 from .v2ex import V2EXChannel
 from .web import WebChannel
@@ -49,6 +50,7 @@ ALL_CHANNELS: List[Channel] = [
     StartitChannel(),
     JobertyChannel(),
     StartutfundsChannel(),
+    TikTokChartsChannel(),
     WebChannel(),
 ]
 
