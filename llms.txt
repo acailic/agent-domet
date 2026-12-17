@@ -23,7 +23,7 @@
 
 - default: web, youtube, github, news (web is a fallback when the agent's own search/fetch fails; news covers N1 Info and RTS)
 - optional: reddit, linkedin
-- experimental: twitter, facebook, instagram, polovniautomobili (Serbian used-car classifieds, read through Jina Reader)
+- experimental: twitter, facebook, instagram, polovniautomobili (Serbian used-car classifieds, read through Jina Reader), kupujemprodajem (Serbian classifieds, server-rendered search JSON; personal low-rate use — the site's robots.txt bans AI crawlers)
 
 ## Docs
 

@@ -103,6 +103,7 @@ This table reflects the current release.
 | bilibili | default | search, video info, trending, subtitles | nothing; subtitles need a login (QR scan) |
 | news | default | Serbian news: search, latest headlines, read articles (N1 Info + RTS) | nothing |
 | polovniautomobili | experimental | Serbian used cars: search listings, read listings (price, specs, description) | nothing; the site uses Cloudflare, pages are read via Jina Reader |
+| kupujemprodajem | experimental | Serbian classifieds: search ads, read ads (price, location, description, car specs) | nothing; personal low-rate use — the site's robots.txt bans AI crawlers |
 | reddit | optional | search posts, read text/comments, browse a subreddit | login |
 | linkedin | optional | search jobs, read job details | public jobs need nothing; in-site search needs a login |
 | xiaohongshu | optional | search notes, read text, view comments | login |

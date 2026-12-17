@@ -11,6 +11,7 @@ from .boss import BossChannel
 from .facebook import FacebookChannel
 from .github import GitHubChannel
 from .instagram import InstagramChannel
+from .kupujemprodajem import KupujemProdajemChannel
 from .linkedin import LinkedInChannel
 from .news import NewsChannel
 from .polovniautomobili import PolovniAutomobiliChannel
@@ -39,6 +40,7 @@ ALL_CHANNELS: List[Channel] = [
     XiaoyuzhouChannel(),
     NewsChannel(),
     PolovniAutomobiliChannel(),
+    KupujemProdajemChannel(),
     WebChannel(),
 ]
 
