@@ -92,7 +92,117 @@ agent-reach read https://www.v2ex.com/t/123   # picks the channel from the link
 
 ## Supported Platforms
 
-This table reflects the current release.
+This fork adds the Serbian channels; the global ones (YouTube, GitHub, Instagram, …) are the same commands as upstream and are listed at the end as additional. `agent-reach channels` returns everything installed on your machine, with actions and params.
+
+Levels: **default** (works right after install), **optional** (`agent-reach add <channel>`), **experimental** (works, but the platform fights automation harder and it can break at any time).
+
+### Serbian channels
+
+#### news — Serbian news (N1 Info + RTS)
+
+Search and reading for N1 Info and RTS. Neither site has its own public search, so Agent Reach covers it.
+
+- `latest [limit]` — newest headlines: N1 Info RSS + the RTS front page (merged; if one source fails the other still works).
+- `search <query> [limit]` — article search through Exa, scoped to `n1info.rs` and `rts.rs`.
+- `read <url>` — full article text, cleaned of navigation and cookie banners; retries through the web route if the extracted text is too short.
+
+```bash
+agent-reach news latest --limit 10
+agent-reach news search Beograd --limit 5
+agent-reach read https://n1info.rs/vesti/...
+```
+
+#### infostud — jobs in Serbia (Poslovi.infostud.com)
+
+The largest Serbian job board. Search goes through the site's own slug URLs (`/oglasi-za-posao-<query>?scope=full`) and handles Serbian diacritics (č→c, đ→dj, š→s).
+
+- `search <query> [limit]` — job listings: title, company, location, salary (RSD), category, posted date.
+- `read <url>` — the full ad: job description, salary, company, location, application deadline, shift, CV requirement, remote/hybrid flags.
+
+```bash
+agent-reach infostud search "python developer" --limit 5
+agent-reach infostud read https://poslovi.infostud.com/posao/.../770923
+```
+
+#### startit — IT jobs (Startit Poslovi)
+
+The Startit center's IT job board: engineering and technical roles, often at international companies with offices in Serbia.
+
+- `latest [limit] [rad] [senioritet]` — newest listings. Filters: `rad` = `remote` | `hibrid` | `onsite`; `senioritet` = `junior` | `medior` | `senior` | `staff` | `menadzment`.
+- `search <query> [limit]` — keyword search (titles and tags).
+- `read <url>` — full job description, application deadline, location and the external apply link.
+
+```bash
+agent-reach startit latest --rad remote
+agent-reach startit latest --senioritet senior --limit 5
+agent-reach startit search embedded
+```
+
+Note: remote listings on Startit are rare — when there are none the command returns a clear `NOT_FOUND`; use the Joberty filter below for remote work.
+
+#### joberty — IT jobs (Joberty)
+
+Joberty is a global IT job board with a strong Serbian presence. The site is an SPA, but it serves its data through a public JSON API (`backend.joberty.com`) — no login, no keys.
+
+- `search <query> [limit] [location] [domain] [seniority] [days]` — keyword search (titles, descriptions, technologies).
+  - `location` — a city, e.g. `Belgrade (Serbia)`, `Novi Sad (Serbia)`, or `Remote (Serbia)` for remote jobs for candidates in Serbia.
+  - `domain` — field: `DevOps`, `Backend`, `Frontend`, `Fullstack`, `QA`, `Mobile`, `Cyber security`, `Data Science`…
+  - `seniority` — `Internship` | `Junior` | `Intermediate` | `Senior`.
+  - `days` — listing age: `1D` | `3D` | `7D` | `15D`.
+- `latest [limit] [...]` — newest listings, same filters.
+- `read <url>` — full description, technologies, seniority, cities, company website, expiration and the apply link.
+
+```bash
+agent-reach joberty search engineer --location "Remote (Serbia)"
+agent-reach joberty latest --domain DevOps --days 7D
+agent-reach joberty read https://www.joberty.com/sr/job/.../84006
+```
+
+#### startutfunds — startup funding in Serbia
+
+Which funds and programs finance startups in Serbia — the official source (Innovation Fund of Serbia) plus search over the other sources.
+
+- `programs` — every official FID program with links: Mini Grants, Matching Grants, Serbia Ventures (up to €5,000,000 per venture-capital fund), Serbia Ventures AI, AI vaučeri, Inovacioni vaučeri, Katapult, Smart Start, ExpoTech, GovTech, Technology Transfer Program, Startup Centers, Innovation Academy.
+- `search <query> [limit]` — Exa search scoped to Serbian funding sources: `startap.gov.rs` (Startap Portal), `badideas.fund` (quarterly funding reports), `ventu.rs`, `fakturko.io`, `forbes.n1info.rs`, `startech.org.rs`.
+- `read <url>` — a program page: funding amount, eligibility conditions, description and deadlines.
+
+```bash
+agent-reach startutfunds programs
+agent-reach startutfunds read https://www.inovacionifond.rs/lat/program/serbia-ventures
+agent-reach startutfunds search "seed fond za startape"
+```
+
+Private VC funds (Fifth Quarter Ventures, Cyberfoils, Green Ventures…) have no public database; use `startutfunds search` or `web search` for those.
+
+#### kupujemprodajem — classifieds (experimental)
+
+The largest Serbian classifieds board (KP). Data is read from the site's SSR JSON (`__NEXT_DATA__`).
+
+- `search <query> [limit]` — ads: title, price, location, short description.
+- `read <url>` — the full ad: price, location, description, specifications (for cars: year, displacement, km, fuel).
+
+```bash
+agent-reach kupujemprodajem search "skuter" --limit 5
+agent-reach kupujemprodajem read https://www.kupujemprodajem.com/oglas/...
+```
+
+Limits: the site's robots.txt bans AI crawlers — this is personal low-rate use (a deliberate fork decision, December 2026); the site uses Cloudflare, so the channel can break at any time.
+
+#### polovniautomobili — used cars (experimental)
+
+Used cars from Serbia (polovniautomobili.com). Pages are read through Jina Reader because the site uses Cloudflare.
+
+- `search <query> [limit]` — listings: title, price, location, short description.
+- `read <url>` — the full listing: price, make/model, year, displacement, km, fuel, gearbox, seller type (private / dealer), description and equipment.
+
+```bash
+agent-reach polovniautomobili search "golf 7" --limit 5
+agent-reach polovniautomobili read https://www.polovniautomobili.com/...
+```
+
+### Additional (global) channels
+
+Same commands as the upstream project; use them when you don't need Serbian content.
 
 | Channel | Level | What it does | Needs |
 |---|---|---|---|
@@ -101,26 +211,17 @@ This table reflects the current release.
 | web | default | web search, page reading (fallback) | nothing |
 | v2ex | default | hot topics, nodes, topics with replies, users | nothing |
 | bilibili | default | search, video info, trending, subtitles | nothing; subtitles need a login (QR scan) |
-| news | default | Serbian news: search, latest headlines, read articles (N1 Info + RTS) | nothing |
-| infostud | default | Serbian jobs (Poslovi.infostud.com): search listings, read jobs (salary, company, location, description) | nothing |
-| startit | default | Serbian IT jobs (Startit Poslovi): latest listings with `rad` (remote/hibrid/onsite) and `senioritet` filters, keyword search, read jobs (deadline, location, apply link) | nothing |
-| joberty | default | Serbian IT jobs (Joberty) through its public JSON API: search by keyword, city (incl. "Remote (Serbia)"), domain and seniority; read jobs with description and apply link | nothing |
-| startutfunds | default | Serbian startup funding: official Innovation Fund (FID) programs with amounts and eligibility conditions, plus scoped search of funding sources | nothing |
-| polovniautomobili | experimental | Serbian used cars: search listings, read listings (price, specs, description) | nothing; the site uses Cloudflare, pages are read via Jina Reader |
-| kupujemprodajem | experimental | Serbian classifieds: search ads, read ads (price, location, description, car specs) | nothing; personal low-rate use — the site's robots.txt bans AI crawlers |
 | reddit | optional | search posts, read text/comments, browse a subreddit | login |
 | linkedin | optional | search jobs, read job details | public jobs need nothing; in-site search needs a login |
+| twitter | experimental | search tweets, profiles, user tweets, threads | login |
+| facebook | experimental | search, profiles | login |
+| instagram | experimental | user search, profiles, user posts | login |
 | xiaohongshu | optional | search notes, read text, view comments | login |
 | xueqiu | optional | real-time quotes, stock search, hot posts, hot stocks | quotes need nothing; hot posts and stocks need a login |
 | boss | optional | job and JD search | login |
 | xiaoyuzhou | optional | podcast transcription | Groq key |
-| twitter | experimental | search tweets, profiles, user tweets, threads | login |
-| facebook | experimental | search, profiles | login |
-| instagram | experimental | user search, profiles, user posts | login |
 
-- **default**: works right after install; you can remove one, and updates won't add it back.
-- **optional**: say "add XX" to turn it on; whatever it needs is installed for you.
-- **experimental**: works, but the platform fights automation harder and it can break at any time.
+Default channels work right after install and can be removed (`agent-reach remove <channel>`); optional ones are turned on with "add XX".
 
 ---
 

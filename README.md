@@ -47,31 +47,134 @@ Ugrađena pretraga i čitanje stranica (Claude Code, Codex, OpenClaw i slični a
 
 ## Kanali
 
-Tabela pokriva kanale dokumentovane u ovom README-u. Komanda `agent-reach channels` vraća sve kanale na vašoj instalaciji, sa akcijama i parametrima.
+Ovaj fork dodaje srpske kanale; svetski kanali (YouTube, GitHub, Instagram…) su ista komanda kao u upstream projektu i na kraju su, kao dodatni. Komanda `agent-reach channels` vraća sve kanale na vašoj instalaciji, sa akcijama i parametrima.
 
-| Kanal | Nivo | Akcije | Šta treba |
+Nivoi: **podrazumevano** (radi odmah posle instalacije), **opciono** (`agent-reach add <kanal>`), **eksperimentalno** (radi, ali platforme aktivno blokiraju automatizaciju i kanal može da prestane da radi bez najave).
+
+### Srpski kanali
+
+#### news — srpske vesti (N1 Info + RTS)
+
+Pretraga i čitanje članaka N1 Info i RTS-a. Ni jedan sajt nema sopstvenu javnu pretragu, pa je pokriva Agent Reach.
+
+- `latest [limit]` — najnoviji naslovi: N1 Info RSS + naslovna strana RTS-a (jedan na drugi nadovezani; ako jedan izvor padne, drugi i dalje radi).
+- `search <query> [limit]` — pretraga članaka preko Exa-a, ograničena na `n1info.rs` i `rts.rs`.
+- `read <url>` — pun tekst članka, očišćen od navigacije i kolačića; ako je izvučeni tekst prekratak, pokušava se ponovo preko web rute.
+
+```bash
+agent-reach news latest --limit 10
+agent-reach news search Beograd --limit 5
+agent-reach read https://n1info.rs/vesti/...
+```
+
+#### infostud — poslovi u Srbiji (Poslovi.infostud.com)
+
+Najveći srpski oglasnik za posao. Pretraga ide preko sajtovih sopstvenih slug URL-ova (`/oglasi-za-posao-<query>?scope=full`), sa podržanim đakovima (č→c, đ→dj, š→s).
+
+- `search <query> [limit]` — oglasi za posao: naslov, firma, lokacija, plata (RSD), kategorija, datum objave.
+- `read <url>` — pun oglas: opis posla, plata, firma, lokacija, rok za prijavu, smena, da li je potreban CV, remote/hybrid oznake.
+
+```bash
+agent-reach infostud search "python developer" --limit 5
+agent-reach infostud read https://poslovi.infostud.com/posao/.../770923
+```
+
+#### startit — IT poslovi (Startit Poslovi)
+
+IT oglasnik Startit centra: programerski i tehnički poslovi, često iz međunarodnih kompanija sa kancelarijama u Srbiji.
+
+- `latest [limit] [rad] [senioritet]` — najnoviji oglasi. Filteri: `rad` = `remote` | `hibrid` | `onsite`; `senioritet` = `junior` | `medior` | `senior` | `staff` | `menadzment`.
+- `search <query> [limit]` — pretraga po ključnoj reči (naslov i tagovi).
+- `read <url>` — pun opis posla, rok za prijavu, lokacija i eksterni link za prijavu.
+
+```bash
+agent-reach startit latest --rad remote
+agent-reach startit latest --senioritet senior --limit 5
+agent-reach startit search embedded
+```
+
+Napomena: remote oglasi na Startitu su retki — kada ih nema, komanda vraća jasan `NOT_FOUND`, a za remote koristite Joberty filter ispod.
+
+#### joberty — IT poslovi (Joberty)
+
+Joberty je svetski IT oglasnik sa jakom prisutnošću u Srbiji. Sajt je SPA, ali podatke daje preko javnog JSON API-ja (`backend.joberty.com`) — bez prijave i bez ključeva.
+
+- `search <query> [limit] [location] [domain] [seniority] [days]` — pretraga po ključnoj reči (naslov, opis, tehnologije).
+  - `location` — grad, npr. `Belgrade (Serbia)`, `Novi Sad (Serbia)`, ili `Remote (Serbia)` za remote poslovi za kandidate u Srbiji.
+  - `domain` — oblast: `DevOps`, `Backend`, `Frontend`, `Fullstack`, `QA`, `Mobile`, `Cyber security`, `Data Science`…
+  - `seniority` — `Internship` | `Junior` | `Intermediate` | `Senior`.
+  - `days` — starost oglasa: `1D` | `3D` | `7D` | `15D`.
+- `latest [limit] [...]` — najnoviji oglasi, isti filteri.
+- `read <url>` — pun opis, tehnologije, senioritet, gradovi, website kompanije, rok trajanja i link za prijavu.
+
+```bash
+agent-reach joberty search engineer --location "Remote (Serbia)"
+agent-reach joberty latest --domain DevOps --days 7D
+agent-reach joberty read https://www.joberty.com/sr/job/.../84006
+```
+
+#### startutfunds — finansiranje startapa u Srbiji
+
+Koji fondovi i programi daju novac startapima u Srbiji — zvanični izvor (Fond za inovacionu delatnost) plus pretraga ostalih izvora.
+
+- `programs` — spisak svih zvaničnih FID programa sa linkovima: Mini Grants, Matching Grants, Serbia Ventures (do 5.000.000 EUR po fondu preduzetničkog kapitala), Serbia Ventures AI, AI vaučeri, Inovacioni vaučeri, Katapult, Smart Start, ExpoTech, GovTech, Program transfera tehnologije, Startap centri, Inovaciona akademija.
+- `search <query> [limit]` — pretraga preko Exa-a, ograničena na srpske izvore finansiranja: `startap.gov.rs` (Startap Portal), `badideas.fund` (kvartalni izveštaji o finansiranju), `ventu.rs`, `fakturko.io`, `forbes.n1info.rs`, `startech.org.rs`.
+- `read <url>` — stranica programa: iznos finansiranja, uslovi podobnosti, opis i rokovi.
+
+```bash
+agent-reach startutfunds programs
+agent-reach startutfunds read https://www.inovacionifond.rs/lat/program/serbia-ventures
+agent-reach startutfunds search "seed fond za startape"
+```
+
+Private VC fondovi (Fifth Quarter Ventures, Cyberfoils, Green Ventures…) nemaju javnu bazu podataka; za njih koristite `startutfunds search` ili `web search`.
+
+#### kupujemprodajem — oglasnik (eksperimentalno)
+
+Najveći srpski oglasnik (KP). Podaci se čitaju iz sajtovog SSR JSON-a (`__NEXT_DATA__`).
+
+- `search <query> [limit]` — oglasi: naslov, cena, lokacija, kratak opis.
+- `read <url>` — pun oglas: cena, lokacija, opis, specifikacije (kod automobila: godište, kubikaža, km, gorivo).
+
+```bash
+agent-reach kupujemprodajem search "skuter" --limit 5
+agent-reach kupujemprodajem read https://www.kupujemprodajem.com/oglas/...
+```
+
+Ograničenja: robots.txt sajta ograničava AI crawlere — ovo je lična upotreba niskog intenziteta (namerna odluka autora forka, decembar 2026); sajt koristi Cloudflare, pa kanal može da prestane da radi.
+
+#### polovniautomobili — polovni automobili (eksperimentalno)
+
+Polovni automobili iz Srbije (polovniautomobili.com). Stranice se čitaju preko Jina Reader-a jer sajt koristi Cloudflare.
+
+- `search <query> [limit]` — oglasi: naslov, cena, lokacija, kratak opis.
+- `read <url>` — pun oglas: cena, marko model, godište, kubikaža, km, gorivo, menjač, tip prodavca (privatno lice / diler), opis i oprema.
+
+```bash
+agent-reach polovniautomobili search "golf 7" --limit 5
+agent-reach polovniautomobili read https://www.polovniautomobili.com/...
+```
+
+### Dodatni kanali (svetski)
+
+Iste komande kao u upstream projektu; koriste se kada agentu ne treba srpski sadržaj.
+
+| Kanal | Nivo | Šta radi | Šta treba |
 |---|---|---|---|
-| news | podrazumevano | `search`, `latest`, `read` — N1 Info i RTS: pretraga, najnoviji naslovi, čitanje članaka | ništa |
-| infostud | podrazumevano | `search`, `read` — poslovi u Srbiji (Poslovi.infostud.com): pretraga poslova, čitanje oglasa (plata, firma, lokacija, opis) | ništa |
-| startit | podrazumevano | `latest`, `search`, `read` — Startit Poslovi: najnoviji IT oglasi sa filterima `rad` (remote/hibrid/onsite) i `senioritet`, pretraga po ključnoj reči, čitanje oglasa (rok, lokacija, link za prijavu) | ništa |
-| joberty | podrazumevano | `search`, `latest`, `read` — Joberty: IT poslovi preko javnog JSON API-ja; pretraga po ključnoj reči, gradu (uklj. `Remote (Serbia)`), domenu i senioritetu; čitanje oglasa sa opisom i linkom za prijavu | ništa |
-| startutfunds | podrazumevano | `programs`, `search`, `read` — finansiranje startapa u Srbiji: zvanični programi Fonda za inovacionu delatnost (iznosi, uslovi podobnosti) i pretraga izvora finansiranja | ništa |
-| polovniautomobili | eksperimentalno | `search`, `read` — pretraga i čitanje oglasa polovnih automobila (cena, specifikacije, opis) | ništa; sajt koristi Cloudflare, stranice se čitaju preko Jina Reader-a |
-| kupujemprodajem | eksperimentalno | `search`, `read` — pretraga i čitanje oglasa (cena, lokacija, opis, specifikacije automobila) | ništa; lična upotreba niskog intenziteta — robots.txt sajta ograničava AI crawlere |
-| github | podrazumevano | `search`, `read` — pretraga repozitorijuma, README, issue/PR sa komentarima | ništa |
-| youtube | podrazumevano | `read`, `search`, `subtitle`, `transcribe` — metapodaci, titlovi, govor u tekst | `transcribe` traži Groq ili OpenAI ključ |
-| web | podrazumevano | `search`, `read` — web pretraga (Exa) i čitanje stranica (Jina Reader, rezerva Exa) | ništa |
-| reddit | opciono | `search`, `read`, `subreddit` — pretraga, post sa komentarima, sadržaj subreddita | prijava |
-| linkedin | opciono | `jobs`, `read` — pretraga poslova i detalji oglasa | javni oglasi bez prijave; pretraga traži prijavu |
-| twitter | eksperimentalno | `search`, `profile`, `tweets`, `thread` — pretraga, profil, tvitovi korisnika, nit | prijava |
-| facebook | eksperimentalno | `search`, `profile` — pretraga i profil stranice | prijava |
-| instagram | eksperimentalno | `search`, `profile`, `posts` — pretraga korisnika, profil, objave | prijava |
-
-- **podrazumevano** — radi odmah posle instalacije; uklanja se komandom `agent-reach remove <kanal>`.
-- **opciono** — uključuje se komandom `agent-reach add <kanal>`; zavisnosti se instaliraju automatski.
-- **eksperimentalno** — radi, ali platforme aktivno blokiraju automatizaciju, pa kanal može da prestane da radi bez najave.
-
-Detalji za `news`: `latest` kombinuje N1 RSS i naslovnu stranu RTS-a; `search` koristi Exa sa rezultatima ograničenim na `n1info.rs` i `rts.rs`; `read` parsira stranicu direktno, uz web rezervu ako je izvučeni tekst prekratak.
+| github | podrazumevano | pretraga repozitorijuma, README, issue/PR sa komentarima | ništa |
+| youtube | podrazumevano | metapodaci, pretraga, titlovi, govor u tekst | `transcribe` traži Groq ili OpenAI ključ |
+| web | podrazumevano | web pretraga (Exa) i čitanje stranica (Jina Reader, rezerva Exa) | ništa |
+| v2ex | podrazumevano | vruće teme, nodovi, teme sa odgovorima, korisnici | ništa |
+| bilibili | podrazumevano | pretraga, metapodaci, trending, titlovi | titlovi traže prijavu (QR) |
+| reddit | opciono | pretraga postova, čitanje teksta/komentara, subreddit | prijava |
+| linkedin | opciono | pretraga poslova, detalji oglasa | javni oglasi bez prijave; pretraga traži prijavu |
+| twitter | eksperimentalno | pretraga tvitova, profili, tvitovi korisnika, niti | prijava |
+| facebook | eksperimentalno | pretraga, profili stranica | prijava |
+| instagram | eksperimentalno | pretraga korisnika, profili, objave korisnika | prijava |
+| xiaohongshu | opciono | pretraga beleški, čitanje teksta, komentari | prijava |
+| xueqiu | opciono | kotacije u realnom vremenu, pretraga deonica, popularne teme | kotacije bez prijave; popularno traži prijavu |
+| boss | opciono | pretraga poslova i opisa posla | prijava |
+| xiaoyuzhou | opciono | transkripcija podkasta | Groq ključ |
 
 ## Instalacija
 
