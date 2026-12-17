@@ -216,10 +216,6 @@ Same commands as the upstream project; use them when you don't need Serbian cont
 | twitter | experimental | search tweets, profiles, user tweets, threads | login |
 | facebook | experimental | search, profiles | login |
 | instagram | experimental | user search, profiles, user posts | login |
-| xiaohongshu | optional | search notes, read text, view comments | login |
-| xueqiu | optional | real-time quotes, stock search, hot posts, hot stocks | quotes need nothing; hot posts and stocks need a login |
-| boss | optional | job and JD search | login |
-| xiaoyuzhou | optional | podcast transcription | Groq key |
 
 Default channels work right after install and can be removed (`agent-reach remove <channel>`); optional ones are turned on with "add XX".
 

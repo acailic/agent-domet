@@ -171,10 +171,6 @@ Iste komande kao u upstream projektu; koriste se kada agentu ne treba srpski sad
 | twitter | eksperimentalno | pretraga tvitova, profili, tvitovi korisnika, niti | prijava |
 | facebook | eksperimentalno | pretraga, profili stranica | prijava |
 | instagram | eksperimentalno | pretraga korisnika, profili, objave korisnika | prijava |
-| xiaohongshu | opciono | pretraga beleški, čitanje teksta, komentari | prijava |
-| xueqiu | opciono | kotacije u realnom vremenu, pretraga deonica, popularne teme | kotacije bez prijave; popularno traži prijavu |
-| boss | opciono | pretraga poslova i opisa posla | prijava |
-| xiaoyuzhou | opciono | transkripcija podkasta | Groq ključ |
 
 ## Instalacija
 
