@@ -42,6 +42,7 @@ Ugrađena pretraga i čitanje stranica (Claude Code, Codex, OpenClaw i slični a
 - **Sadržaj iza prijave** — pretraga i profili na X/Twitter-u, Reddit postovi sa komentarima, LinkedIn oglasi za posao.
 - **Video i audio** — YouTube metapodaci, titlovi (ručni i automatski) i transkript govora u tekst.
 - **Srpske vesti** — N1 Info i RTS nemaju sopstvenu pretragu; tu pretragu pokriva Agent Reach preko Exa i vraća naslove i članke očišćene od navigacije i kolačića.
+- **Srpski poslovi i finansiranje startapa** — oglasi sa Infostud-a, Startita i Joberty-ja (uklj. filtere za remote poslove) i zvanični programi Fonda za inovacionu delatnost sa iznosima i uslovima.
 - **Struktuirani podaci** — GitHub repozitorijumi, issue-i i PR-ovi sa komentarima, umesto sirovog HTML-a.
 
 ## Kanali
@@ -54,6 +55,7 @@ Tabela pokriva kanale dokumentovane u ovom README-u. Komanda `agent-reach channe
 | infostud | podrazumevano | `search`, `read` — poslovi u Srbiji (Poslovi.infostud.com): pretraga poslova, čitanje oglasa (plata, firma, lokacija, opis) | ništa |
 | startit | podrazumevano | `latest`, `search`, `read` — Startit Poslovi: najnoviji IT oglasi sa filterima `rad` (remote/hibrid/onsite) i `senioritet`, pretraga po ključnoj reči, čitanje oglasa (rok, lokacija, link za prijavu) | ništa |
 | joberty | podrazumevano | `search`, `latest`, `read` — Joberty: IT poslovi preko javnog JSON API-ja; pretraga po ključnoj reči, gradu (uklj. `Remote (Serbia)`), domenu i senioritetu; čitanje oglasa sa opisom i linkom za prijavu | ništa |
+| startutfunds | podrazumevano | `programs`, `search`, `read` — finansiranje startapa u Srbiji: zvanični programi Fonda za inovacionu delatnost (iznosi, uslovi podobnosti) i pretraga izvora finansiranja | ništa |
 | polovniautomobili | eksperimentalno | `search`, `read` — pretraga i čitanje oglasa polovnih automobila (cena, specifikacije, opis) | ništa; sajt koristi Cloudflare, stranice se čitaju preko Jina Reader-a |
 | kupujemprodajem | eksperimentalno | `search`, `read` — pretraga i čitanje oglasa (cena, lokacija, opis, specifikacije automobila) | ništa; lična upotreba niskog intenziteta — robots.txt sajta ograničava AI crawlere |
 | github | podrazumevano | `search`, `read` — pretraga repozitorijuma, README, issue/PR sa komentarima | ništa |

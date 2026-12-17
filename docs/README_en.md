@@ -105,6 +105,7 @@ This table reflects the current release.
 | infostud | default | Serbian jobs (Poslovi.infostud.com): search listings, read jobs (salary, company, location, description) | nothing |
 | startit | default | Serbian IT jobs (Startit Poslovi): latest listings with `rad` (remote/hibrid/onsite) and `senioritet` filters, keyword search, read jobs (deadline, location, apply link) | nothing |
 | joberty | default | Serbian IT jobs (Joberty) through its public JSON API: search by keyword, city (incl. "Remote (Serbia)"), domain and seniority; read jobs with description and apply link | nothing |
+| startutfunds | default | Serbian startup funding: official Innovation Fund (FID) programs with amounts and eligibility conditions, plus scoped search of funding sources | nothing |
 | polovniautomobili | experimental | Serbian used cars: search listings, read listings (price, specs, description) | nothing; the site uses Cloudflare, pages are read via Jina Reader |
 | kupujemprodajem | experimental | Serbian classifieds: search ads, read ads (price, location, description, car specs) | nothing; personal low-rate use — the site's robots.txt bans AI crawlers |
 | reddit | optional | search posts, read text/comments, browse a subreddit | login |
