@@ -27,9 +27,15 @@ def test_can_handle_matches_news_hosts():
         "https://rs.n1info.com/vesti/prica/",
         "https://www.rts.rs/vesti/drustvo/123/prica.html",
         "https://rts.rs/vesti/drustvo/123/prica.html",
+        "https://www.danas.rs/vesti/prica/",
+        "https://nova.rs/vesti/prica/",
+        "https://www.vreme.com/vesti/prica/",
+        "https://www.slobodnaevropa.org/a/prica/32/",
+        "https://balkaninsight.com/2026/12/14/prica/",
     ]:
         assert ch.can_handle(url) is True, url
-    for url in ["https://example.com", "https://rts.rs.evil.test/x", "https://n1info.rs.evil.test/", ""]:
+    for url in ["https://example.com", "https://rts.rs.evil.test/x", "https://n1info.rs.evil.test/",
+                "https://danas.rs.evil.test/", "https://balkaninsight.com.evil.test/", ""]:
         assert ch.can_handle(url) is False, url
 
 
@@ -147,28 +153,44 @@ def test_read_article_rejects_foreign_hosts():
 # --- latest merge ---
 
 
-def test_latest_merges_sources_and_survives_one_failure():
+def test_latest_single_source_returns_only_that_source():
     ch = NewsChannel()
     with patch.object(news_mod, "_fetch", return_value=RSS_SAMPLE):
-        items = ch._latest(limit=10, timeout=10)
+        items = ch._latest(limit=10, timeout=10, source="n1")
     assert len(items) == 2
     assert all(i["raw"]["source"] == "n1-rss" for i in items)
+
+
+def test_latest_merges_all_sources_and_survives_one_failure():
+    ch = NewsChannel()
+    with patch.object(news_mod, "_fetch", return_value=RSS_SAMPLE):
+        items = ch._latest(limit=100, timeout=10)
+    sources = {i["raw"]["source"] for i in items}
+    # Every RSS-backed source contributes; the RTS listing scrape finds no
+    # article links in an RSS document and contributes nothing.
+    assert {"n1-rss", "danas-rss", "nova-rss", "vreme-rss", "rse-rss", "birn-rss"} <= sources
 
     def fail_n1(timeout):
         raise ReachError(UPSTREAM_BROKEN, "N1 down")
 
     with patch.object(NewsChannel, "_n1_latest", staticmethod(fail_n1)), \
          patch.object(news_mod, "_fetch", return_value=RTS_LISTING_SAMPLE):
-        items = ch._latest(limit=10, timeout=10)
+        items = ch._latest(limit=100, timeout=10)
     assert len(items) == 2
     assert all(i["raw"]["source"] == "rts-listing" for i in items)
 
 
-def test_latest_fails_when_both_sources_fail():
+def test_latest_fails_when_all_sources_fail():
     ch = NewsChannel()
-    with patch.object(news_mod, "_fetch", side_effect=ReachError(UPSTREAM_BROKEN, "both down")):
+    with patch.object(news_mod, "_fetch", side_effect=ReachError(UPSTREAM_BROKEN, "all down")):
         with pytest.raises(ReachError):
             ch._latest(limit=5, timeout=10)
+
+
+def test_latest_rejects_unknown_source():
+    out = run_action(NewsChannel(), "latest", {"source": "index-tv"})
+    assert out["ok"] is False
+    assert out["error"]["code"] == BAD_INPUT
 
 
 def test_latest_through_dispatcher_respects_limit():

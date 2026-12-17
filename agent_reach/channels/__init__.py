@@ -9,12 +9,15 @@ from .base import Channel
 from .bilibili import BilibiliChannel
 from .boss import BossChannel
 from .facebook import FacebookChannel
+from .factcheck import FactcheckChannel
 from .github import GitHubChannel
+from .helloworld import HelloWorldChannel
 from .infostud import InfostudChannel
 from .instagram import InstagramChannel
 from .joberty import JobertyChannel
 from .kupujemprodajem import KupujemProdajemChannel
 from .linkedin import LinkedInChannel
+from .nekretnine import NekretnineChannel
 from .news import NewsChannel
 from .polovniautomobili import PolovniAutomobiliChannel
 from .reddit import RedditChannel
@@ -44,12 +47,15 @@ ALL_CHANNELS: List[Channel] = [
     XueqiuChannel(),
     XiaoyuzhouChannel(),
     NewsChannel(),
+    FactcheckChannel(),
     PolovniAutomobiliChannel(),
     KupujemProdajemChannel(),
     InfostudChannel(),
     StartitChannel(),
     JobertyChannel(),
+    HelloWorldChannel(),
     StartutfundsChannel(),
+    NekretnineChannel(),
     TikTokChartsChannel(),
     WebChannel(),
 ]

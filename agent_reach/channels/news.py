@@ -1,14 +1,18 @@
 # -*- coding: utf-8 -*-
-"""Balkan news — N1 Info (n1info.rs) and RTS (rts.rs).
+"""Balkan news — N1 Info, RTS, Danas, Nova.rs, Vreme, RSE and BIRN.
 
 Public pages only, no login, no API keys:
-  - latest: N1's RSS feed plus RTS front-page listing (partial success allowed)
-  - search: Exa scoped to the two news domains (both sites lack server-side search)
+  - latest: one or more RSS feeds plus the RTS front-page listing
+            (partial success allowed; `source` picks a single outlet)
+  - search: Exa scoped to the news domains (most sites lack server-side search)
   - read:   direct HTML extraction; weak extractions fall back to the Web
             channel's Jina Reader via the action's public_web scope.
 
-robots.txt status (checked 2026-12): n1info.rs and rts.rs allow public pages;
-their internal /api/ endpoints are disallowed and are never touched here.
+Feeds (checked 2026-12): n1info.rs/feed, danas.rs/rss/, nova.rs/feed/,
+vreme.com/rss/, slobodnaevropa.org/api/ (RSE/RL Serbian service top stories)
+and balkaninsight.com/feed/ (BIRN regional investigative reporting).
+robots.txt status: these sites allow public pages; their internal /api/
+endpoints that robots.txt disallows are never touched here.
 """
 
 import re
@@ -34,13 +38,28 @@ from .base import Action, Channel, Param
 _UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
 _MAX_BYTES = 3 * 1024 * 1024
 _N1_FEED = "https://n1info.rs/feed"
+_DANAS_FEED = "https://www.danas.rs/rss/"
+_NOVA_FEED = "https://nova.rs/feed/"
+_VREME_FEED = "https://www.vreme.com/rss/"
+#: Radio Slobodna Evropa (Serbian service) publishes its top-stories feed at /api/.
+_RSE_FEED = "https://www.slobodnaevropa.org/api/"
+_BIRN_FEED = "https://balkaninsight.com/feed/"
 _RTS_VESTI = "https://www.rts.rs/vesti.html"
 _RTS_BASE = "https://www.rts.rs"
 #: Hosts the channel owns; n1info.rs covers www/n1info.rs subdomains, and
 #: rs.n1info.com is the legacy host that redirects to n1info.rs.
-_NEWS_HOSTS = ("n1info.rs", "rs.n1info.com", "rts.rs")
+_NEWS_HOSTS = (
+    "n1info.rs", "rs.n1info.com", "rts.rs",
+    "danas.rs", "nova.rs", "vreme.com",
+    "slobodnaevropa.org", "balkaninsight.com",
+)
 #: Scopes used for the public-web (Jina) fallback on `read`.
-_PUBLIC_SCOPES = ("n1info.rs", "rts.rs")
+_PUBLIC_SCOPES = (
+    "n1info.rs", "rts.rs", "danas.rs", "nova.rs", "vreme.com",
+    "slobodnaevropa.org", "balkaninsight.com",
+)
+#: `latest` source values, in merge order for "all".
+_SOURCES = ("n1", "rts", "danas", "nova", "vreme", "rse", "birn")
 
 _TAG_RE = re.compile(r"<[^>]+>")
 _SCRIPT_RE = re.compile(r"<script.*?</script>|<style.*?</style>", re.S)
@@ -104,11 +123,12 @@ def _rss_to_iso(value: str):
     return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _parse_n1_feed(xml_text: str) -> list:
+def _parse_rss(xml_text: str, source: str) -> list:
+    """Generic RSS 2.0 <item> parsing shared by every feed-based source."""
     try:
         root = ET.fromstring(xml_text)
     except ET.ParseError as exc:
-        raise ReachError(UPSTREAM_BROKEN, f"N1 feed is not valid XML: {exc}") from None
+        raise ReachError(UPSTREAM_BROKEN, f"{source} feed is not valid XML: {exc}") from None
     items = []
     for node in root.iter("item"):
         title = (node.findtext("title") or "").strip()
@@ -123,10 +143,14 @@ def _parse_n1_feed(xml_text: str) -> list:
                 url=link or None,
                 published_at=published,
                 text=_TAG_RE.sub(" ", description).strip() or None,
-                raw={"source": "n1-rss"},
+                raw={"source": source},
             )
         )
     return items
+
+
+def _parse_n1_feed(xml_text: str) -> list:
+    return _parse_rss(xml_text, "n1-rss")
 
 
 def _parse_rts_listing(html: str) -> list:
@@ -167,13 +191,16 @@ def _extract_article_text(html: str) -> str:
 
 class NewsChannel(Channel):
     name = "news"
-    description = "Balkan news — N1 Info and RTS search, headlines and articles"
+    description = (
+        "Balkan news — N1 Info, RTS, Danas, Nova.rs, Vreme, RSE and BIRN: "
+        "search, headlines and articles"
+    )
 
     level = "default"
     actions = (
         Action(
             "search",
-            "Search N1 Info and RTS articles",
+            "Search articles across the covered news sites",
             (
                 Param("query", "search keywords"),
                 Param("limit", "max results", required=False, type=int, default=5),
@@ -183,14 +210,18 @@ class NewsChannel(Channel):
         ),
         Action(
             "latest",
-            "Latest headlines: N1 Info RSS plus RTS front page",
-            (Param("limit", "max headlines", required=False, type=int, default=10),),
+            "Latest headlines from one source or all covered outlets",
+            (
+                Param("limit", "max headlines", required=False, type=int, default=10),
+                Param("source", "one of: " + " | ".join(_SOURCES) + " (default: all)",
+                      required=False),
+            ),
             (("news-sites", "_latest"),),
             live_test={"limit": 3},
         ),
         Action(
             "read",
-            "Read an N1 Info or RTS article",
+            "Read an article from a covered news site",
             (Param("target", "article URL"),),
             (("direct", "_read_article"),),
             live_test={"target": "https://n1info.rs/biznis/ko-su-najveci-duznici-za-struju-eps-dug/"},
@@ -200,6 +231,13 @@ class NewsChannel(Channel):
 
     def can_handle(self, url: str) -> bool:
         return host_matches(url, *_NEWS_HOSTS)
+
+    def validate_params(self, action: str, params: dict) -> None:
+        if action == "latest" and params.get("source") not in (None, "all", *_SOURCES):
+            raise ReachError(
+                BAD_INPUT,
+                f"source must be one of: all, {', '.join(_SOURCES)}",
+            )
 
     # ------------------------------------------------------------------ #
     # Unified entry backends
@@ -211,9 +249,11 @@ class NewsChannel(Channel):
         # Exa's hosted MCP has no domain filter (includeDomains is rejected);
         # steering via `objective` plus a host filter below is what works.
         objective = (
-            "Only pages from n1info.rs (N1 Info) or rts.rs (Radio Television of "
-            "Serbia) news sites should rank first. Exclude tourism sites, "
-            "wikipedia and other domains."
+            "Only pages from Serbian and regional news sites should rank first: "
+            "n1info.rs (N1 Info), rts.rs (Radio Television of Serbia), danas.rs "
+            "(Danas), nova.rs (Nova), vreme.com (Vreme), slobodnaevropa.org "
+            "(Radio Slobodna Evropa) and balkaninsight.com (BIRN/Balkan Insight). "
+            "Exclude tourism sites, wikipedia and other domains."
         )
         text = _exa_call(
             "web_search_exa",
@@ -226,14 +266,28 @@ class NewsChannel(Channel):
             if host_matches(str(item.get("url") or ""), *_NEWS_HOSTS)
         ]
         if not items:
-            raise ReachError(NOT_FOUND, f"No N1/RTS results for: {query}")
+            raise ReachError(NOT_FOUND, f"No news results for: {query}")
         return items[:limit]
 
-    def _latest(self, *, limit: int, timeout: float) -> list:
+    def _sources(self, source: str):
+        fetchers = {
+            "n1": self._n1_latest,
+            "rts": self._rts_latest,
+            "danas": self._danas_latest,
+            "nova": self._nova_latest,
+            "vreme": self._vreme_latest,
+            "rse": self._rse_latest,
+            "birn": self._birn_latest,
+        }
+        if source in (None, "all"):
+            return [fetchers[name] for name in _SOURCES]
+        return [fetchers[source]]
+
+    def _latest(self, *, limit: int, timeout: float, source: str = "all") -> list:
         items, errors = [], []
-        for source in (self._n1_latest, self._rts_latest):
+        for fetch in self._sources(source):
             try:
-                items.extend(source(timeout))
+                items.extend(fetch(timeout))
             except ReachError as exc:
                 errors.append(exc)
         if not items:
@@ -242,11 +296,31 @@ class NewsChannel(Channel):
 
     @staticmethod
     def _n1_latest(timeout: float) -> list:
-        return _parse_n1_feed(_fetch(_N1_FEED, timeout))
+        return _parse_rss(_fetch(_N1_FEED, timeout), "n1-rss")
 
     @staticmethod
     def _rts_latest(timeout: float) -> list:
         return _parse_rts_listing(_fetch(_RTS_VESTI, timeout))
+
+    @staticmethod
+    def _danas_latest(timeout: float) -> list:
+        return _parse_rss(_fetch(_DANAS_FEED, timeout), "danas-rss")
+
+    @staticmethod
+    def _nova_latest(timeout: float) -> list:
+        return _parse_rss(_fetch(_NOVA_FEED, timeout), "nova-rss")
+
+    @staticmethod
+    def _vreme_latest(timeout: float) -> list:
+        return _parse_rss(_fetch(_VREME_FEED, timeout), "vreme-rss")
+
+    @staticmethod
+    def _rse_latest(timeout: float) -> list:
+        return _parse_rss(_fetch(_RSE_FEED, timeout), "rse-rss")
+
+    @staticmethod
+    def _birn_latest(timeout: float) -> list:
+        return _parse_rss(_fetch(_BIRN_FEED, timeout), "birn-rss")
 
     def _read_article(self, *, target: str, timeout: float) -> list:
         try:
@@ -254,7 +328,7 @@ class NewsChannel(Channel):
         except ValueError:
             raise ReachError(BAD_INPUT, "target must be a public http(s) URL") from None
         if not host_matches(url, *_NEWS_HOSTS):
-            raise ReachError(BAD_INPUT, "Expected an n1info.rs or rts.rs article URL")
+            raise ReachError(BAD_INPUT, "Expected an article URL from a covered news site")
         html = _fetch(url, timeout)
         title_match = _OG_TITLE_RE.search(html) or _PAGE_TITLE_RE.search(html)
         title = (title_match.group(1) if title_match else "").strip()
