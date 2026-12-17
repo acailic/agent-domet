@@ -233,6 +233,7 @@ Iste komande kao u upstream projektu; koriste se kada agentu ne treba srpski sad
 | web | podrazumevano | web pretraga (Exa) i čitanje stranica (Jina Reader, rezerva Exa) | ništa |
 | v2ex | podrazumevano | vruće teme, nodovi, teme sa odgovorima, korisnici | ništa |
 | bilibili | podrazumevano | pretraga, metapodaci, trending, titlovi | titlovi traže prijavu (QR) |
+| douyin | podrazumevano | pretraga video snimaka, čitanje punog teksta (naracija i tekst na ekranu), komentari | prijava (QR kod u Douyin aplikaciji) |
 | reddit | opciono | pretraga postova, čitanje teksta/komentara, subreddit | prijava |
 | linkedin | opciono | pretraga poslova, detalji oglasa | javni oglasi bez prijave; pretraga traži prijavu |
 | twitter | eksperimentalno | pretraga tvitova, profili, tvitovi korisnika, niti | prijava |
@@ -322,7 +323,7 @@ Za puni integracioni test u izolovanom okruženju (privremeni venv i `HOME`): `.
 
 Agent Reach je fork projekta [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach), sa srpskim kanalima (vesti, fact-checking, poslovi, nekretnine, finansiranje startapa), `tiktokcharts` kanalom i srpskom lokalizacijom README-a.
 
-Korišćeni alati: [OpenCLI](https://github.com/jackwener/opencli) · [yt-dlp](https://github.com/yt-dlp/yt-dlp) · [Jina Reader](https://github.com/jina-ai/reader) · [Exa](https://exa.ai) · [GitHub CLI](https://cli.github.com) · [uv](https://docs.astral.sh/uv/)
+Korišćeni alati: [OpenCLI](https://github.com/jackwener/opencli) · [Douyin Open CLI](https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli/douyin-open-cli-installation-guide.md) · [yt-dlp](https://github.com/yt-dlp/yt-dlp) · [Jina Reader](https://github.com/jina-ai/reader) · [Exa](https://exa.ai) · [GitHub CLI](https://cli.github.com) · [uv](https://docs.astral.sh/uv/)
 
 ## Povratne informacije
 
