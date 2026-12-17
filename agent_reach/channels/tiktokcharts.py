@@ -10,6 +10,7 @@ markdown. The free chart shows the worldwide top 10 of 20, updated daily.
 
 import re
 from datetime import datetime
+from typing import Optional
 
 from agent_reach.runtime.result import UPSTREAM_BROKEN, ReachError, make_item
 
@@ -79,7 +80,7 @@ def _parse_songs_markdown(markdown: str, limit: int) -> list:
         rank = int(rank_match.group(1))
         movement = rank_match.group(2).strip()
         movement_up = int(movement) if movement.isdigit() else None
-        genre = cells[2].strip()
+        genre: Optional[str] = cells[2].strip()
         if genre in {"", "–", "—", "-"}:
             genre = None
         details = []

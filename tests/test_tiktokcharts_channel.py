@@ -37,6 +37,16 @@ Worldwide Updated 17 December 2026
 """
 
 
+def _chart_table(rank_cell, song, genre):
+    """A Jina-rendered chart holding one song row."""
+    return (
+        "Markdown Content:\n\n"
+        "| # | Song | Genre | Videos / day | 7-day growth | Spotify |\n"
+        "| --- | --- | --- | --- | --- | --- | --- |\n"
+        f"| {rank_cell} | {song} | {genre} |  |  |  |\n"
+    )
+
+
 # --- parsing ---
 
 
@@ -73,6 +83,26 @@ def test_parse_songs_markdown_respects_limit():
 
 def test_parse_songs_markdown_ignores_text_outside_table():
     assert tc._parse_songs_markdown("Markdown Content:\nnema tabele", limit=10) == []
+
+
+@pytest.mark.parametrize("genre_cell", ["", "–", "—", "-", "   "],
+                         ids=["empty", "en-dash", "em-dash", "hyphen", "whitespace"])
+def test_parse_songs_markdown_blank_genre_is_null(genre_cell):
+    # Each placeholder the parser treats as blank yields null, not the placeholder itself.
+    items = tc._parse_songs_markdown(_chart_table("3–", "Some Song Artist", genre_cell), limit=5)
+    assert items[0]["raw"]["genre"] is None
+
+
+@pytest.mark.parametrize(("rank_cell", "genre_cell", "expected"), [
+    ("2–", "Christmas: Pop", "Genre: Christmas: Pop"),
+    ("6 42", "Asia", "Genre: Asia · Up 42 places since yesterday"),
+    ("7 1", "–", "Up 1 places since yesterday"),
+    ("8–", "—", None),
+    ("9–", "Hip-Hop/Rap", "Genre: Hip-Hop/Rap"),
+], ids=["genre-only", "genre-and-movement", "movement-only", "neither", "genre-keeping-hyphen"])
+def test_parse_songs_markdown_text_from_genre_and_movement(rank_cell, genre_cell, expected):
+    items = tc._parse_songs_markdown(_chart_table(rank_cell, "Song Artist", genre_cell), limit=5)
+    assert items[0]["text"] == expected
 
 
 # --- backends ---
