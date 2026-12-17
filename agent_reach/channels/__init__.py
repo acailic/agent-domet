@@ -12,11 +12,13 @@ from .facebook import FacebookChannel
 from .github import GitHubChannel
 from .infostud import InfostudChannel
 from .instagram import InstagramChannel
+from .joberty import JobertyChannel
 from .kupujemprodajem import KupujemProdajemChannel
 from .linkedin import LinkedInChannel
 from .news import NewsChannel
 from .polovniautomobili import PolovniAutomobiliChannel
 from .reddit import RedditChannel
+from .startit import StartitChannel
 from .twitter import TwitterChannel
 from .v2ex import V2EXChannel
 from .web import WebChannel
@@ -43,6 +45,8 @@ ALL_CHANNELS: List[Channel] = [
     PolovniAutomobiliChannel(),
     KupujemProdajemChannel(),
     InfostudChannel(),
+    StartitChannel(),
+    JobertyChannel(),
     WebChannel(),
 ]
 

@@ -52,6 +52,8 @@ Tabela pokriva kanale dokumentovane u ovom README-u. Komanda `agent-reach channe
 |---|---|---|---|
 | news | podrazumevano | `search`, `latest`, `read` — N1 Info i RTS: pretraga, najnoviji naslovi, čitanje članaka | ništa |
 | infostud | podrazumevano | `search`, `read` — poslovi u Srbiji (Poslovi.infostud.com): pretraga poslova, čitanje oglasa (plata, firma, lokacija, opis) | ništa |
+| startit | podrazumevano | `latest`, `search`, `read` — Startit Poslovi: najnoviji IT oglasi sa filterima `rad` (remote/hibrid/onsite) i `senioritet`, pretraga po ključnoj reči, čitanje oglasa (rok, lokacija, link za prijavu) | ništa |
+| joberty | podrazumevano | `search`, `latest`, `read` — Joberty: IT poslovi preko javnog JSON API-ja; pretraga po ključnoj reči, gradu (uklj. `Remote (Serbia)`), domenu i senioritetu; čitanje oglasa sa opisom i linkom za prijavu | ništa |
 | polovniautomobili | eksperimentalno | `search`, `read` — pretraga i čitanje oglasa polovnih automobila (cena, specifikacije, opis) | ništa; sajt koristi Cloudflare, stranice se čitaju preko Jina Reader-a |
 | kupujemprodajem | eksperimentalno | `search`, `read` — pretraga i čitanje oglasa (cena, lokacija, opis, specifikacije automobila) | ništa; lična upotreba niskog intenziteta — robots.txt sajta ograničava AI crawlere |
 | github | podrazumevano | `search`, `read` — pretraga repozitorijuma, README, issue/PR sa komentarima | ništa |
