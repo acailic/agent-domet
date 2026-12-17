@@ -102,6 +102,7 @@ agent-reach read https://www.v2ex.com/t/123   # 按链接自动选渠道
 | youtube | 默认 | 视频信息、搜索、字幕、语音转文字 | 无；转文字需要 Groq 或 OpenAI Key |
 | web | 默认 | 网页搜索、网页阅读（保底） | 无 |
 | news | 默认 | 塞尔维亚新闻：N1 Info 和 RTS 的搜索、最新头条、读文章 | 无 |
+| polovniautomobili | 实验 | 塞尔维亚二手车：搜广告、读广告（价格、规格、描述） | 无；站点有 Cloudflare，经 Jina Reader 读取 |
 | xiaohongshu | 可选 | 搜笔记、读正文、看评论 | 登录 |
 | xueqiu | 可选 | 实时行情、搜股票、热帖、热股 | 行情不用登录；热帖、热股要登录 |
 | boss | 可选 | 搜职位和 JD | 登录 |

@@ -51,6 +51,7 @@ Tabela pokriva kanale dokumentovane u ovom README-u. Komanda `agent-reach channe
 | Kanal | Nivo | Akcije | Šta treba |
 |---|---|---|---|
 | news | podrazumevano | `search`, `latest`, `read` — N1 Info i RTS: pretraga, najnoviji naslovi, čitanje članaka | ništa |
+| polovniautomobili | eksperimentalno | `search`, `read` — pretraga i čitanje oglasa polovnih automobila (cena, specifikacije, opis) | ništa; sajt koristi Cloudflare, stranice se čitaju preko Jina Reader-a |
 | github | podrazumevano | `search`, `read` — pretraga repozitorijuma, README, issue/PR sa komentarima | ništa |
 | youtube | podrazumevano | `read`, `search`, `subtitle`, `transcribe` — metapodaci, titlovi, govor u tekst | `transcribe` traži Groq ili OpenAI ključ |
 | web | podrazumevano | `search`, `read` — web pretraga (Exa) i čitanje stranica (Jina Reader, rezerva Exa) | ništa |

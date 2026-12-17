@@ -33,8 +33,11 @@ _LISTING_HREF_RE = re.compile(
     r"https://www\.polovniautomobili\.com/auto-oglasi/(\d+)/[^)\s#]+"
 )
 _HEADING_RE = re.compile(r"^## \[([^\]]+)\]\(([^)]+)\)\s*$", re.M)
+#: Jina renders each result's image link as a standalone paragraph
+#: (``[![Image N: alt](img) 28](listing-url)`` — the photo-count badge sits
+#: between the two links); the alt text carries the data.
 _IMG_HEADING_RE = re.compile(
-    r"^## \[!\[Image \d+: ([^\]]+)\]\(([^)]+)\)", re.M
+    r"^(?:## )?\[!\[Image \d+: ([^\]]+)\]\([^)]+\)[^\]]*\]\(([^)]+)\)", re.M
 )
 _PRICE_LINE_RE = re.compile(r"^([\d.,]+)\s*€")
 #: Private-seller line: "Dizel | 2010 Gornji Milanovac". The location must not
@@ -42,6 +45,8 @@ _PRICE_LINE_RE = re.compile(r"^([\d.,]+)\s*€")
 _SPEC_LINE_RE = re.compile(r"^(.+?)\s*\|\s*(\d{4})\s+([A-ZŠĐČĆ][^|]*)$")
 #: Dealer line: "2018. Džip/SUV".
 _YEAR_LINE_RE = re.compile(r"^(\d{4})\.\s+(.+)$")
+#: Dealer fuel line: "Dizel | 1968 cm 3".
+_DISPLACEMENT_LINE_RE = re.compile(r"^([A-ZŠĐČĆ][^|]{1,30})\s*\|\s*[\d.,]+\s*cm\s*3?$")
 _KM_LINE_RE = re.compile(r"^([\d.,]+)\s*km$")
 _YEAR_ALT_RE = re.compile(r"\b(\d{4})\.\s")
 _ALT_PRICE_RE = re.compile(r"Cena\s+([\d.,]+)\s*€")
@@ -79,11 +84,11 @@ def _parse_search_markdown(markdown: str, limit: int) -> list:
     ``Dizel | 1968 cm 3``, km, ..., location last). The alt text is the
     fallback for a missing year/location.
     """
-    alts_by_id = {}
+    alts_by_id: dict[str, str] = {}
     for match in _IMG_HEADING_RE.finditer(markdown):
         href_match = _LISTING_HREF_RE.search(match.group(2))
         if href_match:
-            alts_by_id.setdefault(href_match.group(1), match.group(1))
+            alts_by_id.setdefault(href_match.group(1), match.group(1).strip())
 
     items = []
     seen_ids = set()
@@ -118,6 +123,11 @@ def _parse_search_markdown(markdown: str, limit: int) -> list:
             if spec_match and year is None:
                 fuel, year, location = spec_match.groups()
                 continue
+            if fuel is None:
+                disp_match = _DISPLACEMENT_LINE_RE.match(line)
+                if disp_match:
+                    fuel = disp_match.group(1).strip()
+                    continue
             km_match = _KM_LINE_RE.match(line)
             if km_match:
                 kilometraza = km_match.group(1) + " km"

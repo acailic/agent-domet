@@ -24,7 +24,7 @@ URL Source: https://www.polovniautomobili.com/auto-oglasi/pretraga?keyword=golf
 Markdown Content:
 Cookie notice paragraph here.
 
-## [![Image 8: Mercedes Benz GL, 16.000 €, Polovno, Gornji Milanovac](https://cdn.polovniautomobili.com/x.jpg)](https://www.polovniautomobili.com/auto-oglasi/29946680/mercedes-benz-gl#paPage=srchpg&paSection=tsbx&paPromo=true&paPageNo=1)
+[![Image 8: Mercedes Benz GL, 16.000 €, Polovno, Gornji Milanovac](https://cdn.polovniautomobili.com/x.jpg)](https://www.polovniautomobili.com/auto-oglasi/29946680/mercedes-benz-gl#paPage=srchpg&paSection=tsbx&paPromo=true&paPageNo=1)
 
 ## [Mercedes Benz GL 350](https://www.polovniautomobili.com/auto-oglasi/29946680/mercedes-benz-gl#paPage=srchpg&paSection=tsbx&paPromo=true&paPageNo=1)
 
@@ -34,14 +34,20 @@ Dizel | 2010 Gornji Milanovac
 
 Plaćena promocija
 
-## [![Image 9: Audi Q2, 15.700 €, 2018.](https://cdn.polovniautomobili.com/y.jpg)](https://www.polovniautomobili.com/auto-oglasi/29075442/audi-q2#paPage=srchpg)
+[![Image 9: Audi Q2 4x4 3xS-LINE 190 K.S, 15.700 €, 2018. Džip/SUV, Dizel | 1968 cm3, 202.426 km, 140kW (190 KS), Automatski / poluautomatski, 4/5 vrata, 5 sedišta, Beograd](https://cdn.polovniautomobili.com/y.jpg) 28](https://www.polovniautomobili.com/auto-oglasi/29075442/audi-q2#paPage=srchpg&paSection=srch)
 
 ## [Audi Q2 4x4 3xS-LINE](https://www.polovniautomobili.com/auto-oglasi/29075442/audi-q2#paPage=srchpg&paSection=srch)
 
 15.700€+ dodatni troškovi kupovine
 OGLAŠIVAČ
 
-Dizel | 2018 Beograd
+2018. Džip/SUV
+
+Dizel | 1968 cm 3
+
+202.426 km
+
+Beograd
 
 ## [Neautomobil link](https://www.polovniautomobili.com/putnicka-vozila/)
 """
@@ -96,9 +102,16 @@ def test_parse_search_markdown_extracts_blocks():
     assert items[0]["title"] == "Mercedes Benz GL 350"
     assert items[0]["raw"]["price"] == "16.000 €"
     assert items[0]["raw"]["year"] == "2010"
+    assert items[0]["raw"]["fuel"] == "Dizel"
     assert items[0]["raw"]["location"] == "Gornji Milanovac"
+    # Dealer layout: year line, displacement line, km line, alt-text location.
     assert items[1]["raw"]["price"] == "15.700 €"
+    assert items[1]["raw"]["year"] == "2018"
+    assert items[1]["raw"]["fuel"] == "Dizel"
+    assert items[1]["raw"]["kilometraza"] == "202.426 km"
+    assert items[1]["raw"]["location"] == "Beograd"
     assert "15.700 €" in items[1]["text"]
+    assert "202.426 km" in items[1]["text"]
 
 
 def test_parse_search_markdown_respects_limit():
