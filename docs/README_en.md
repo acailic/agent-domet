@@ -102,6 +102,7 @@ This table reflects the current release.
 | v2ex | default | hot topics, nodes, topics with replies, users | nothing |
 | bilibili | default | search, video info, trending, subtitles | nothing; subtitles need a login (QR scan) |
 | news | default | Serbian news: search, latest headlines, read articles (N1 Info + RTS) | nothing |
+| infostud | default | Serbian jobs (Poslovi.infostud.com): search listings, read jobs (salary, company, location, description) | nothing |
 | polovniautomobili | experimental | Serbian used cars: search listings, read listings (price, specs, description) | nothing; the site uses Cloudflare, pages are read via Jina Reader |
 | kupujemprodajem | experimental | Serbian classifieds: search ads, read ads (price, location, description, car specs) | nothing; personal low-rate use — the site's robots.txt bans AI crawlers |
 | reddit | optional | search posts, read text/comments, browse a subreddit | login |

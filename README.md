@@ -51,6 +51,7 @@ Tabela pokriva kanale dokumentovane u ovom README-u. Komanda `agent-reach channe
 | Kanal | Nivo | Akcije | Šta treba |
 |---|---|---|---|
 | news | podrazumevano | `search`, `latest`, `read` — N1 Info i RTS: pretraga, najnoviji naslovi, čitanje članaka | ništa |
+| infostud | podrazumevano | `search`, `read` — poslovi u Srbiji (Poslovi.infostud.com): pretraga poslova, čitanje oglasa (plata, firma, lokacija, opis) | ništa |
 | polovniautomobili | eksperimentalno | `search`, `read` — pretraga i čitanje oglasa polovnih automobila (cena, specifikacije, opis) | ništa; sajt koristi Cloudflare, stranice se čitaju preko Jina Reader-a |
 | kupujemprodajem | eksperimentalno | `search`, `read` — pretraga i čitanje oglasa (cena, lokacija, opis, specifikacije automobila) | ništa; lična upotreba niskog intenziteta — robots.txt sajta ograničava AI crawlere |
 | github | podrazumevano | `search`, `read` — pretraga repozitorijuma, README, issue/PR sa komentarima | ništa |
