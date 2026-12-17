@@ -6,6 +6,22 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [Unreleased] — Serbian fork (acailic/agent-domet)
+
+Srpski:
+
+- Novi srpski kanali: vesti (N1 Info, RTS i drugi regionalni izvori), provera činjenica, poslovi (Infostud, Startit, Joberty, HelloWorld), nekretnine, finansiranje startapa, KupujemProdajem i Polovni automobili.
+- Novi kanal sa TikTok trend listom pesama.
+- README je sada na srpskom, sa engleskim izdanjem; uputstvo za instalaciju instalira ovaj fork.
+
+English:
+
+- New Serbian channels: news (N1 Info, RTS and other regional sources), fact-checking, jobs (Infostud, Startit, Joberty, HelloWorld), real estate, startup funding, KupujemProdajem and Polovni automobili.
+- A new channel for the TikTok trending-songs chart.
+- The README is now Serbian-first with an English edition; the install guide installs this fork.
+
+---
+
 ## [1.6.2] - 2026-12-12
 
 中文：

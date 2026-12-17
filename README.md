@@ -44,8 +44,8 @@ Ugrađena pretraga i čitanje stranica (Claude Code, Codex, OpenClaw i slični a
 - **Video i audio** — YouTube metapodaci, titlovi (ručni i automatski) i transkript govora u tekst.
 - **Srpske i regionalne vesti** — N1 Info, RTS, Danas, Nova.rs, Vreme, RSE i BIRN nemaju sopstvenu javnu pretragu; tu pretragu pokriva Agent Reach preko Exa i vraća naslove i članke očišćene od navigacije i kolačića. Fact-checkeri (Raskrikavanje, Istinomer) služe kao kanal verifikacije.
 - **Srpski poslovi i finansiranje startapa** — oglasi sa Infostud-a, Startita, Joberty-ja i HelloWorld.rs (uklj. filtere za remote poslove i javnu statistiku plata), zvanični programi Fonda za inovacionu delatnost sa iznosima i uslovima.
-- **Nekretnine i alerti** — oglasi sa 4zida.rs, CityExpert-a i nekretnine.rs sa cenama i kvadraturom, plus `watch` primitiv koji vraća samo nove oglase ("javmi mi se kada se pojavi X").
-- **Struktuirani podaci** — GitHub repozitorijumi, issue-i i PR-ovi sa komentarima, umesto sirovog HTML-a.
+- **Nekretnine i alerti** — oglasi sa 4zida.rs, CityExpert-a i nekretnine.rs sa cenama i kvadraturom, plus `watch` primitiv koji vraća samo nove oglase („javi mi se kada se pojavi X").
+- **Strukturirani podaci** — GitHub repozitorijumi, issue-i i PR-ovi sa komentarima, umesto sirovog HTML-a.
 
 ## Kanali
 
@@ -70,7 +70,7 @@ agent-reach news search Beograd --limit 5
 agent-reach read https://n1info.rs/vesti/...
 ```
 
-#### factcheck — proveru činjenica (Raskrikavanje + Istinomer)
+#### factcheck — provera činjenica (Raskrikavanje + Istinomer)
 
 Kanal za verifikaciju: najnoviji fact-checkovi i pretraga po tvrdnji, korisno kao izvor provere za agentske tvrdnje.
 
@@ -88,7 +88,7 @@ Napomena: `istinomer.rs` (gde feedovi vode) iza je Cloudflare-a; članci sa tog 
 
 #### infostud — poslovi u Srbiji (Poslovi.infostud.com)
 
-Najveći srpski oglasnik za posao. Pretraga ide preko sajtovih sopstvenih slug URL-ova (`/oglasi-za-posao-<query>?scope=full`), sa podržanim đakovima (č→c, đ→dj, š→s).
+Najveći srpski oglasnik za posao. Pretraga ide preko sajtovih sopstvenih slug URL-ova (`/oglasi-za-posao-<query>?scope=full`), uz automatsku transliteraciju dijakritika (č→c, đ→dj, š→s).
 
 - `search <query> [limit]` — oglasi za posao: naslov, firma, lokacija, plata (RSD), kategorija, datum objave.
 - `read <url>` — pun oglas: opis posla, plata, firma, lokacija, rok za prijavu, smena, da li je potreban CV, remote/hybrid oznake.
@@ -119,7 +119,7 @@ Napomena: remote oglasi na Startitu su retki — kada ih nema, komanda vraća ja
 Joberty je svetski IT oglasnik sa jakom prisutnošću u Srbiji. Sajt je SPA, ali podatke daje preko javnog JSON API-ja (`backend.joberty.com`) — bez prijave i bez ključeva.
 
 - `search <query> [limit] [location] [domain] [seniority] [days]` — pretraga po ključnoj reči (naslov, opis, tehnologije).
-  - `location` — grad, npr. `Belgrade (Serbia)`, `Novi Sad (Serbia)`, ili `Remote (Serbia)` za remote poslovi za kandidate u Srbiji.
+  - `location` — grad, npr. `Belgrade (Serbia)`, `Novi Sad (Serbia)`, ili `Remote (Serbia)` za remote poslove za kandidate u Srbiji.
   - `domain` — oblast: `DevOps`, `Backend`, `Frontend`, `Fullstack`, `QA`, `Mobile`, `Cyber security`, `Data Science`…
   - `seniority` — `Internship` | `Junior` | `Intermediate` | `Senior`.
   - `days` — starost oglasa: `1D` | `3D` | `7D` | `15D`.
@@ -168,7 +168,7 @@ Private VC fondovi (Fifth Quarter Ventures, Cyberfoils, Green Ventures…) nemaj
 
 #### nekretnine — nekretnine u Srbiji (4zida.rs, CityExpert, nekretnine.rs)
 
-Praćenje cena i oglasa za nekretnine, plus primitiv za upozorenja ("javmi mi se kada se pojavi X"): agent pokreće `watch` periodično (npr. preko svog cron-a) i dobija samo nove oglase.
+Praćenje cena i oglasa za nekretnine, plus primitiv za upozorenja („javi mi se kada se pojavi X"): agent pokreće `watch` periodično (npr. preko svog cron-a) i dobija samo nove oglase.
 
 - `search <query> [limit]` — pretraga oglasa preko Exa-a, ograničena na `4zida.rs`, `cityexpert.rs` i `nekretnine.rs`.
 - `latest [limit]` — najnoviji oglasi (4zida sitemap najnovijih oglasa, newest first; ~650 zapisa).
@@ -204,7 +204,7 @@ Ograničenja: robots.txt sajta ograničava AI crawlere — ovo je lična upotreb
 Polovni automobili iz Srbije (polovniautomobili.com). Stranice se čitaju preko Jina Reader-a jer sajt koristi Cloudflare.
 
 - `search <query> [limit]` — oglasi: naslov, cena, lokacija, kratak opis.
-- `read <url>` — pun oglas: cena, marko model, godište, kubikaža, km, gorivo, menjač, tip prodavca (privatno lice / diler), opis i oprema.
+- `read <url>` — pun oglas: cena, marka i model, godište, kubikaža, km, gorivo, menjač, tip prodavca (privatno lice / diler), opis i oprema.
 
 ```bash
 agent-reach polovniautomobili search "golf 7" --limit 5
@@ -310,7 +310,7 @@ Više o sesijama i prijavama: [sessions.md](agent_reach/skill/references/session
 
 ```bash
 git clone https://github.com/acailic/agent-domet.git
-cd Agent-Reach
+cd agent-domet
 python3 -m venv .venv && source .venv/bin/activate
 pip install -c constraints.txt -e ".[dev]"
 pytest tests -q

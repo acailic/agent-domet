@@ -6,6 +6,7 @@ readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
 authors = [{name = "Neo Reid"}]
+maintainers = [{name = "Aleksandar Ilić"}]
 keywords = [
     "ai-agent", "llm-tools", "agent-infrastructure",
     "web-reader", "web-scraper", "search",
@@ -23,6 +24,10 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Natural Language :: Serbian",
+    "Natural Language :: English",
+    "Environment :: Console",
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
@@ -50,6 +55,9 @@ agent-reach = "agent_reach.cli:main"
 Homepage = "https://github.com/acailic/agent-domet"
 Repository = "https://github.com/acailic/agent-domet"
 Issues = "https://github.com/acailic/agent-domet/issues"
+Documentation = "https://github.com/acailic/agent-domet/blob/main/docs/README_en.md"
+Changelog = "https://github.com/acailic/agent-domet/blob/main/CHANGELOG.md"
+Upstream = "https://github.com/Panniantong/Agent-Reach"
 
 [build-system]
 requires = ["hatchling"]

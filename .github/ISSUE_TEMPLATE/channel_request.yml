@@ -1,0 +1,23 @@
+name: Channel request / Predlog kanala
+description: Suggest a platform or site Agent Reach should be able to read.
+labels: ["channel-request"]
+body:
+  - type: input
+    id: site
+    attributes:
+      label: Site or platform / Sajt ili platforma
+      placeholder: "https://…"
+    validations:
+      required: true
+  - type: textarea
+    id: actions
+    attributes:
+      label: What should the agent be able to do? / Šta agent treba da može?
+      description: e.g. search listings, read an article, list the latest items.
+    validations:
+      required: true
+  - type: textarea
+    id: access
+    attributes:
+      label: How is the data reachable? / Kako su podaci dostupni?
+      description: Public pages, RSS, a public JSON API, or login only? Anything you know about robots.txt or anti-bot protection helps.
