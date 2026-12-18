@@ -32,32 +32,35 @@ from .xiaoyuzhou import XiaoyuzhouChannel
 from .xueqiu import XueqiuChannel
 from .youtube import YouTubeChannel
 
+#: Display order everywhere: Serbian default, Serbian experimental, global default,
+#: global optional, global experimental. `read <url>` is not affected: web is the
+#: fallback for every URL and the hosts of the groups do not overlap.
 ALL_CHANNELS: List[Channel] = [
-    GitHubChannel(),
-    TwitterChannel(),
-    YouTubeChannel(),
-    RedditChannel(),
-    FacebookChannel(),
-    InstagramChannel(),
-    BilibiliChannel(),
-    XiaoHongShuChannel(),
-    LinkedInChannel(),
-    BossChannel(),
-    V2EXChannel(),
-    XueqiuChannel(),
-    XiaoyuzhouChannel(),
     NewsChannel(),
     FactcheckChannel(),
-    PolovniAutomobiliChannel(),
-    KupujemProdajemChannel(),
     InfostudChannel(),
     StartitChannel(),
     JobertyChannel(),
     HelloWorldChannel(),
     StartutfundsChannel(),
     NekretnineChannel(),
+    KupujemProdajemChannel(),
+    PolovniAutomobiliChannel(),
     TikTokChartsChannel(),
+    GitHubChannel(),
+    YouTubeChannel(),
     WebChannel(),
+    RedditChannel(),
+    LinkedInChannel(),
+    TwitterChannel(),
+    FacebookChannel(),
+    InstagramChannel(),
+    BilibiliChannel(),
+    XiaoHongShuChannel(),
+    BossChannel(),
+    V2EXChannel(),
+    XueqiuChannel(),
+    XiaoyuzhouChannel(),
 ]
 
 
