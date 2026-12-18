@@ -6,12 +6,20 @@ Search and job pages are server-rendered Next.js: results live in the
 (``/oglasi-za-posao-<query-slug>?scope=full``), which are public paths the
 robots.txt allows; job details live under ``/posao/<slug>/<company>/<id>``.
 No API keys, no login, no GraphQL needed.
+
+The site matches the query against the whole ad text and sorts by date, so a
+generic query ("programer") puts unrelated ads first. ``search`` re-ranks: ads
+with the query words in the title, standardized position or IT tags come
+first, then those with them in the location, category, company or snippet,
+then the rest in the site's order. When page 1 has fewer title matches than
+``limit``, pages 2 and 3 are read as well (checked live 2026-12-18).
 """
 
 import html as html_lib
 import json
 import re
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from urllib.parse import quote
 
@@ -26,6 +34,7 @@ from agent_reach.runtime.result import (
     ReachError,
     make_item,
 )
+from agent_reach.utils.text import cyrillic_to_latin
 from agent_reach.utils.url import host_matches, normalize_public_http_url
 
 from .base import Action, Channel, Param
@@ -41,6 +50,8 @@ _TAG_RE = re.compile(r"<[^>]+>")
 _BLOCK_END_RE = re.compile(r"</(p|div|h[1-6]|li|tr|ul|ol)>", re.I)
 _BR_RE = re.compile(r"<br\s*/?>", re.I)
 _DM_Y_RE = re.compile(r"^(\d{1,2})\.(\d{1,2})\.(\d{4})\.?$")
+#: Search reads at most this many result pages (30 ads each).
+_MAX_PAGES = 3
 #: Zero-width space/joiner/BOM characters embedded in some ad texts.
 _INVISIBLE_RE = re.compile(r"[\u200b\u200c\u200d\u2060\ufeff]")
 
@@ -116,12 +127,100 @@ def _find_job_detail(node, depth: int = 0):
 
 
 def _slugify(query: str) -> str:
-    """Search query → the site's own path slug (verified against the site)."""
-    text = unicodedata.normalize("NFKD", query)
+    """Search query → the site's own path slug (verified against the site).
+
+    Cyrillic is transliterated to Latin first, so "програмер" → "programer".
+    """
+    text = unicodedata.normalize("NFKD", cyrillic_to_latin(query))
     text = "".join(c for c in text if not unicodedata.combining(c))
     text = text.replace("đ", "dj").replace("Đ", "Dj")
     text = re.sub(r"[^a-zA-Z0-9]+", "-", text).strip("-").lower()
     return text
+
+
+def _query_words(query: str) -> list:
+    """Folded query words of three or more characters ("PHP programer Niš" →
+    php, programer, nis); shorter words ("IT", "za") match too much to rank by."""
+    return [word for word in _slugify(query).split("-") if len(word) >= 3]
+
+
+def _tokens(*values) -> list:
+    return [token for value in values for token in _slugify(str(value or "")).split("-") if token]
+
+
+#: Case endings a query word may add to a title word ("programera" → "programer").
+_CASE_ENDINGS = frozenset(("a", "e", "i", "u", "o", "om", "em", "ima", "ama"))
+
+
+def _word_matches(word: str, tokens: list) -> bool:
+    # "programer" finds "programera"/"programerka" (prefix), and "programera" finds
+    # "programer" (case ending), but "programer" does not find "program".
+    return any(token.startswith(word)
+               or (len(token) >= 4 and word.startswith(token)
+                   and word[len(token):] in _CASE_ENDINGS)
+               for token in tokens)
+
+
+def _match(job: dict, words: list) -> tuple:
+    """(query words found in the title, position or IT tags; words found only in
+    the location, category, company or snippet)."""
+    tags = [tag.get("name") if isinstance(tag, dict) else tag for tag in job.get("itTags") or []]
+    strong = _tokens(job.get("title"), (job.get("standardizedPosition") or {}).get("name"), *tags)
+    weak = _tokens(job.get("location"), (job.get("primaryCategory") or {}).get("name"),
+                   job.get("companyName") or job.get("companyDisplayName"),
+                   _flat_text(job.get("textAdSnippet")))
+    title_hits = other_hits = 0
+    for word in words:
+        if _word_matches(word, strong):
+            title_hits += 1
+        elif _word_matches(word, weak):
+            other_hits += 1
+    return title_hits, other_hits
+
+
+def _find_total(node, depth: int = 0):
+    """The site's ``totalPrimaryItems`` count, wherever the page puts it."""
+    if depth > 12:
+        return None
+    if isinstance(node, dict):
+        value = node.get("totalPrimaryItems")
+        if isinstance(value, int):
+            return value
+        children = list(node.values())
+    elif isinstance(node, list):
+        children = node
+    else:
+        return None
+    for child in children:
+        found = _find_total(child, depth + 1)
+        if found is not None:
+            return found
+    return None
+
+
+def _more_pages(url: str, timeout: float) -> list:
+    """Result pages 2.._MAX_PAGES, fetched together; a failed page is skipped."""
+    def load(page: int) -> list:
+        try:
+            jobs = _find_jobs(_next_data(_fetch_page(f"{url}&page={page}", timeout)))
+        except ReachError:
+            return []
+        return [job for job in (jobs or {}).get("primary") or []
+                if isinstance(job, dict) and job.get("title")]
+
+    pages = range(2, _MAX_PAGES + 1)
+    with ThreadPoolExecutor(max_workers=len(pages)) as pool:
+        return [job for batch in pool.map(load, pages) for job in batch]
+
+
+def _merge_jobs(first: list, more: list) -> list:
+    seen = {job.get("id") for job in first}
+    merged = list(first)
+    for job in more:
+        if job.get("id") not in seen:
+            seen.add(job.get("id"))
+            merged.append(job)
+    return merged
 
 
 def _dm_y_to_iso(value):
@@ -266,11 +365,25 @@ class InfostudChannel(Channel):
         jobs = _find_jobs(data)
         if not jobs:
             raise ReachError(NOT_FOUND, f"No Poslovi.infostud results for: {query}")
-        items = [_job_item(job) for job in jobs["primary"] if isinstance(job, dict)]
-        items = [item for item in items if item.get("title")]
-        if not items:
+        words = _query_words(query)
+        records = [job for job in jobs["primary"] if isinstance(job, dict) and job.get("title")]
+        total = _find_total(data)
+        if words and total and total > len(records) and \
+                sum(1 for job in records if _match(job, words)[0]) < limit:
+            records = _merge_jobs(records, _more_pages(url, timeout))
+        if not records:
             raise ReachError(NOT_FOUND, f"No Poslovi.infostud results for: {query}")
-        return items[:limit]
+        ranked = []
+        for position, job in enumerate(records):
+            title_hits, other_hits = _match(job, words)
+            ranked.append((-title_hits, -other_hits, position, job, title_hits, other_hits))
+        ranked.sort(key=lambda entry: entry[:3])
+        items = []
+        for *_, job, title_hits, other_hits in ranked[:limit]:
+            item = _job_item(job)
+            item["raw"]["match"] = {"title": title_hits, "other": other_hits}
+            items.append(item)
+        return items
 
     def _read_job(self, *, target: str, timeout: float) -> list:
         try:

@@ -1,17 +1,18 @@
 ---
 name: agent-reach
 description: >
-  Read-only access to platform content: search, read, comments, subtitles, jobs and salaries.
-  Use when the user mentions or pastes a link from Serbian sources: N1, RTS, Danas, Nova, Vreme,
-  RSE, BIRN (news); Raskrikavanje, Istinomer (fact-checks); Infostud, Startit, Joberty,
-  HelloWorld.rs (jobs, salaries); the Innovation Fund / Fond za inovacionu delatnost (startup
-  funding); 4zida, CityExpert,
-  nekretnine.rs (real estate); KupujemProdajem, PolovniAutomobili (classifieds); TikTok trending
-  songs; or from X/Twitter, Reddit, YouTube (subtitles, transcripts), GitHub, LinkedIn, Instagram,
-  Facebook; or says "search, look up, read this" while your own web search or fetch is unavailable,
+  Read-only platform content: search, read, comments, subtitles, jobs, salaries. Use when the
+  user mentions or pastes a link from Serbian sources: N1, RTS, Danas, Nova, Vreme, RSE, BIRN
+  (news); Raskrikavanje, Istinomer (fact-checks); Infostud, Startit, Joberty, HelloWorld.rs
+  (jobs, salaries); Fond za inovacionu delatnost (startup funding); 4zida, CityExpert,
+  nekretnine.rs (real estate); EPS (power outages); NBS (exchange rates); RHMZ (weather);
+  data.gov.rs (open data); KupujemProdajem, PolovniAutomobili (classifieds); TikTok trending
+  songs; or from X/Twitter, Reddit, YouTube (subtitles, transcripts), GitHub, LinkedIn,
+  Instagram, Facebook; or says "search, look up, read this" while your own web search or fetch
   fails or misses the body; or wants to install, add or remove a platform, log in or out, check
-  status, update or uninstall Agent Reach. Never posts, comments, likes or messages; never logs in
-  for the user or asks for passwords. Public content: prefer your own tools; Reach fills the gaps.
+  status, update or uninstall Agent Reach. Never posts, comments, likes or messages; never logs
+  in for the user or asks for passwords. Public content: prefer your own tools; Reach fills the
+  gaps.
 metadata:
   homepage: https://github.com/acailic/agent-domet
   version: "{{VERSION}}"
@@ -48,7 +49,7 @@ agent-reach read <url>                    # picks the channel from the URL
 | `NEED_LOGIN` | Keep existing results and tell the user login is needed; `agent-reach login <channel>` opens the browser and the user logs in themselves. Never log in for the user or ask for a password |
 | `UPSTREAM_BROKEN` | This platform is temporarily not working; `message` is what was reported. Tell the user which platform is unavailable and roughly why, by platform name, without naming tools; run `agent-reach update` once, after the user agrees, only if the message points to an outdated tool; never retry in a loop |
 | `TIMEOUT` | Check the failed stage and channel status (`agent-reach doctor --text`); do not retry or reopen windows in a loop |
-| `RATE_LIMITED` | The platform rate-limited; Reach paused the channel. Wait `retry_after_seconds`; do not switch backends |
+| `RATE_LIMITED` | The platform rate-limited; Reach paused the channel. Wait `retry_after_seconds`; do not switch backends. When the limit is Exa's (the message starts with "Exa"), only searches through Exa are paused, in every channel, and the other actions (`latest`, `read`) keep working; search with your own tool |
 | `PLATFORM_BLOCKED` | The platform wants verification (captcha/risk check). Stop; the user resolves it on the official page. Do not switch accounts or backends |
 | `BUSY` | The browser stayed full for the 2-minute wait in line, or the user has a login window open. Retry later, or after the user says they are logged in; do not close the window or switch profiles |
 | `NOT_FOUND` | Content does not exist; check the link or ID |
@@ -68,6 +69,11 @@ The first time a site is used, if the user's Chrome is connected to the OpenCLI 
 - `factcheck`: articles on `istinomer.rs` go through the web route because the domain sits behind Cloudflare; `istinomer.org` serves HTML directly.
 - `helloworld wage` returns the statistics of one role in EUR, as the site publishes them; send the slug as on the site (`senior-backend-developer`).
 - `nekretnine`: `latest` and `watch` cover 4zida only; CityExpert and nekretnine.rs are covered by `search` and `read`.
+- `struja`: EPS planned outages only, today to +3 days, for five areas (Belgrade, Novi Sad, Kragujevac, Niš, Kraljevo); unplanned faults are not covered. `search` takes a street, settlement or municipality, in Latin or Cyrillic.
+- `kurs`: official NBS rates (middle, foreign-currency, cash) for any day up to today; on weekends and holidays the last list applies, and `raw.date` says which. `convert 100 EUR` uses the middle rate; bank and exchange-office rates are not included.
+- `vreme`: `forecast` and `air` take a place in Latin, Cyrillic or as `lat,lon` (Serbia is searched first); they are Open-Meteo model data, not RHMZ station readings. `warnings` returns active RHMZ warnings (yellow and up by default) by region (Banat, Bačka, Beograd, Srem, Šumadija…), not by town; with none it returns `NOT_FOUND`.
+- `opendata`: data.gov.rs indexes Cyrillic, so a Latin query also runs in Cyrillic; a query without diacritics (`budzet`) finds little, so write `budžet` or `буџет`. `read` returns the dataset description and resource links (CSV, XLSX, JSON); open a file with your own tools.
+- `infostud search`: the site matches the whole ad text and sorts by date; Reach puts ads with the query in the title first, and `raw.match.title` 0 means the query appears only somewhere in the ad text.
 - `kupujemprodajem` and `polovniautomobili` are experimental: the sites sit behind Cloudflare, so `UPSTREAM_BROKEN` and `PLATFORM_BLOCKED` are possible.
 - What each platform offers publicly and what Reach adds is in [Capability scope](references/capabilities_en.md): read it when the user asks "what can it get / is it complete" or you need to judge completeness.
 

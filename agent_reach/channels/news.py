@@ -1,9 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Balkan news — N1 Info, RTS, Danas, Nova.rs, Vreme, RSE and BIRN.
+"""Serbian and regional news — N1 Info, RTS, Danas, Nova.rs, Vreme, RSE, BIRN,
+Politika, Blic, B92, Nedeljnik, KRIK, CINS, Cenzolovka, Radar, Netokracija and Bizlife.
 
 Public pages only, no login, no API keys:
-  - latest: one or more RSS feeds plus the RTS front-page listing
-            (partial success allowed; `source` picks a single outlet)
+  - latest: one or more RSS feeds plus the RTS front-page listing,
+            interleaved round-robin across sources for a mixed headline list
+            (partial success allowed; feeds are fetched concurrently; `source`
+            picks one outlet, a group such as `istrazivacko`, or a comma list)
   - search: Exa scoped to the news domains (most sites lack server-side search)
   - read:   direct HTML extraction; weak extractions fall back to the Web
             channel's Jina Reader via the action's public_web scope.
@@ -11,12 +14,18 @@ Public pages only, no login, no API keys:
 Feeds (checked 2026-12): n1info.rs/feed, danas.rs/rss/, nova.rs/feed/,
 vreme.com/rss/, slobodnaevropa.org/api/ (RSE/RL Serbian service top stories)
 and balkaninsight.com/feed/ (BIRN regional investigative reporting).
+Added 2026-12-18 (feeds and robots.txt checked that day): politika.rs/rss/,
+blic.rs/rss/danasnje-vesti, b92.net/info/rss/vesti.xml, nedeljnik.rs/feed/,
+krik.rs/feed/, cins.rs/feed/, cenzolovka.rs/feed/, radar.nova.rs/feed/,
+netokracija.rs/feed and bizlife.rs/feed/. Insajder is left out on purpose:
+its robots.txt disallows ClaudeBot, GPTBot and anthropic-ai.
 robots.txt status: these sites allow public pages; their internal /api/
 endpoints that robots.txt disallows are never touched here.
 """
 
 import re
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
@@ -44,6 +53,19 @@ _VREME_FEED = "https://www.vreme.com/rss/"
 #: Radio Slobodna Evropa (Serbian service) publishes its top-stories feed at /api/.
 _RSE_FEED = "https://www.slobodnaevropa.org/api/"
 _BIRN_FEED = "https://balkaninsight.com/feed/"
+#: RSS outlets added after the first seven: source name → feed URL.
+_MORE_FEEDS = {
+    "politika": "https://www.politika.rs/rss/",
+    "blic": "https://www.blic.rs/rss/danasnje-vesti",
+    "b92": "https://www.b92.net/info/rss/vesti.xml",
+    "nedeljnik": "https://www.nedeljnik.rs/feed/",
+    "krik": "https://www.krik.rs/feed/",
+    "cins": "https://www.cins.rs/feed/",
+    "cenzolovka": "https://www.cenzolovka.rs/feed/",
+    "radar": "https://radar.nova.rs/feed/",
+    "netokracija": "https://www.netokracija.rs/feed",
+    "bizlife": "https://www.bizlife.rs/feed/",
+}
 _RTS_VESTI = "https://www.rts.rs/vesti.html"
 _RTS_BASE = "https://www.rts.rs"
 #: Hosts the channel owns; n1info.rs covers www/n1info.rs subdomains, and
@@ -52,14 +74,46 @@ _NEWS_HOSTS = (
     "n1info.rs", "rs.n1info.com", "rts.rs",
     "danas.rs", "nova.rs", "vreme.com",
     "slobodnaevropa.org", "balkaninsight.com",
+    "politika.rs", "blic.rs", "b92.net", "nedeljnik.rs", "krik.rs", "cins.rs",
+    "cenzolovka.rs", "netokracija.rs", "bizlife.rs",
 )
 #: Scopes used for the public-web (Jina) fallback on `read`.
 _PUBLIC_SCOPES = (
     "n1info.rs", "rts.rs", "danas.rs", "nova.rs", "vreme.com",
     "slobodnaevropa.org", "balkaninsight.com",
+    "politika.rs", "blic.rs", "b92.net", "nedeljnik.rs", "krik.rs", "cins.rs",
+    "cenzolovka.rs", "netokracija.rs", "bizlife.rs",
 )
 #: `latest` source values, in merge order for "all".
-_SOURCES = ("n1", "rts", "danas", "nova", "vreme", "rse", "birn")
+_SOURCES = ("n1", "rts", "danas", "nova", "vreme", "rse", "birn", *_MORE_FEEDS)
+#: `latest` source groups.
+_GROUPS = {
+    "istrazivacko": ("birn", "krik", "cins"),
+    "biznis": ("bizlife", "netokracija"),
+}
+_FETCH_WORKERS = 6
+
+
+def _resolve_sources(source) -> list:
+    """`source` → outlet names: all, one outlet, a group, or a comma-separated list."""
+    value = str(source if source is not None else "all").strip().lower()
+    if value in ("", "all"):
+        return list(_SOURCES)
+    names: list = []
+    for part in value.split(","):
+        part = part.strip()
+        if part in _GROUPS:
+            picked = list(_GROUPS[part])
+        elif part in _SOURCES:
+            picked = [part]
+        else:
+            raise ReachError(
+                BAD_INPUT,
+                f"source must be all, a group ({', '.join(_GROUPS)}), one of: "
+                f"{', '.join(_SOURCES)}, or a comma-separated list of them",
+            )
+        names.extend(name for name in picked if name not in names)
+    return names
 
 _TAG_RE = re.compile(r"<[^>]+>")
 _SCRIPT_RE = re.compile(r"<script.*?</script>|<style.*?</style>", re.S)
@@ -192,8 +246,8 @@ def _extract_article_text(html: str) -> str:
 class NewsChannel(Channel):
     name = "news"
     description = (
-        "Balkan news — N1 Info, RTS, Danas, Nova.rs, Vreme, RSE and BIRN: "
-        "search, headlines and articles"
+        "Serbian and regional news — N1 Info, RTS, Danas, Nova.rs, Vreme, RSE, BIRN, Politika, "
+        "Blic, B92, Nedeljnik, KRIK, CINS and more: search, headlines and articles"
     )
 
     level = "default"
@@ -213,7 +267,8 @@ class NewsChannel(Channel):
             "Latest headlines from one source or all covered outlets",
             (
                 Param("limit", "max headlines", required=False, type=int, default=10),
-                Param("source", "one of: " + " | ".join(_SOURCES) + " (default: all)",
+                Param("source", "all (default) | a group: " + " | ".join(_GROUPS)
+                      + " | one of: " + " | ".join(_SOURCES) + " | a comma list, e.g. krik,cins",
                       required=False),
             ),
             (("news-sites", "_latest"),),
@@ -233,11 +288,8 @@ class NewsChannel(Channel):
         return host_matches(url, *_NEWS_HOSTS)
 
     def validate_params(self, action: str, params: dict) -> None:
-        if action == "latest" and params.get("source") not in (None, "all", *_SOURCES):
-            raise ReachError(
-                BAD_INPUT,
-                f"source must be one of: all, {', '.join(_SOURCES)}",
-            )
+        if action == "latest":
+            _resolve_sources(params.get("source"))
 
     # ------------------------------------------------------------------ #
     # Unified entry backends
@@ -252,7 +304,9 @@ class NewsChannel(Channel):
             "Only pages from Serbian and regional news sites should rank first: "
             "n1info.rs (N1 Info), rts.rs (Radio Television of Serbia), danas.rs "
             "(Danas), nova.rs (Nova), vreme.com (Vreme), slobodnaevropa.org "
-            "(Radio Slobodna Evropa) and balkaninsight.com (BIRN/Balkan Insight). "
+            "(Radio Slobodna Evropa), balkaninsight.com (BIRN/Balkan Insight), politika.rs, "
+            "blic.rs, b92.net, nedeljnik.rs, krik.rs (KRIK), cins.rs (CINS), cenzolovka.rs, "
+            "radar.nova.rs, netokracija.rs and bizlife.rs. "
             "Exclude tourism sites, wikipedia and other domains."
         )
         text = _exa_call(
@@ -279,20 +333,46 @@ class NewsChannel(Channel):
             "rse": self._rse_latest,
             "birn": self._birn_latest,
         }
-        if source in (None, "all"):
-            return [fetchers[name] for name in _SOURCES]
-        return [fetchers[source]]
+        for name, feed in _MORE_FEEDS.items():
+            fetchers[name] = self._feed_fetcher(name, feed)
+        return [fetchers[name] for name in _resolve_sources(source)]
+
+    @staticmethod
+    def _feed_fetcher(name: str, feed: str):
+        def fetch(timeout: float) -> list:
+            return _parse_rss(_fetch(feed, timeout), f"{name}-rss")
+        return fetch
 
     def _latest(self, *, limit: int, timeout: float, source: str = "all") -> list:
-        items, errors = [], []
-        for fetch in self._sources(source):
+        fetchers = self._sources(source)
+
+        def load(fetch):
             try:
-                items.extend(fetch(timeout))
+                return fetch(timeout), None
             except ReachError as exc:
-                errors.append(exc)
-        if not items:
-            raise errors[0]
-        return items[:limit]
+                return None, exc
+
+        # Concurrent, but results keep the source order so the merge stays stable.
+        with ThreadPoolExecutor(max_workers=min(_FETCH_WORKERS, len(fetchers))) as pool:
+            results = list(pool.map(load, fetchers))
+        buckets = [items for items, _ in results if items]
+        errors = [error for _, error in results if error is not None]
+        if not buckets:
+            if errors:
+                raise errors[0]
+            raise ReachError(NOT_FOUND, "The selected news feeds have no headlines right now")
+        # Interleave sources one story at a time so a small limit spans several
+        # outlets instead of filling up from whichever source comes first.
+        items: list = []
+        depth = 0
+        while len(items) < limit and any(depth < len(bucket) for bucket in buckets):
+            for bucket in buckets:
+                if depth < len(bucket):
+                    items.append(bucket[depth])
+                    if len(items) >= limit:
+                        break
+            depth += 1
+        return items
 
     @staticmethod
     def _n1_latest(timeout: float) -> list:

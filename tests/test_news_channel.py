@@ -180,6 +180,15 @@ def test_latest_merges_all_sources_and_survives_one_failure():
     assert all(i["raw"]["source"] == "rts-listing" for i in items)
 
 
+def test_latest_all_interleaves_sources():
+    ch = NewsChannel()
+    with patch.object(news_mod, "_fetch", return_value=RSS_SAMPLE):
+        items = ch._latest(limit=6, timeout=10)
+    assert len(items) == 6
+    # One headline per RSS source, instead of the first source filling the list.
+    assert len({i["raw"]["source"] for i in items}) == 6
+
+
 def test_latest_fails_when_all_sources_fail():
     ch = NewsChannel()
     with patch.object(news_mod, "_fetch", side_effect=ReachError(UPSTREAM_BROKEN, "all down")):
@@ -245,3 +254,92 @@ def test_read_via_dispatcher_rejects_foreign_url():
     out = run_action(NewsChannel(), "read", {"target": "https://example.com/"})
     assert out["ok"] is False
     assert out["error"]["code"] == BAD_INPUT
+
+# --- more outlets, groups and source lists ---
+
+
+def _fetch_recorder():
+    """Stub `_fetch` with RSS_SAMPLE and record the requested URLs (thread-safe append)."""
+    seen = []
+
+    def fake(url, timeout):
+        seen.append(url)
+        return RSS_SAMPLE
+
+    return seen, fake
+
+
+def test_can_handle_matches_the_added_outlets():
+    ch = NewsChannel()
+    for url in [
+        "https://www.politika.rs/scc/clanak/812492/naslov",
+        "https://www.blic.rs/vesti/hronika/naslov/abc",
+        "https://www.b92.net/info/svet/294585/naslov",
+        "https://www.nedeljnik.rs/naslov/",
+        "https://www.krik.rs/naslov/",
+        "https://www.cins.rs/naslov/",
+        "https://www.cenzolovka.rs/etika/naslov/",
+        "https://radar.nova.rs/drustvo/naslov/",
+        "https://www.netokracija.rs/naslov-228343",
+        "https://bizlife.rs/naslov/",
+    ]:
+        assert ch.can_handle(url) is True, url
+    assert ch.can_handle("https://insajder.net/prenosimo/naslov") is False
+
+
+@pytest.mark.parametrize(("source", "label", "feed"), [
+    ("politika", "politika-rss", "https://www.politika.rs/rss/"),
+    ("krik", "krik-rss", "https://www.krik.rs/feed/"),
+    ("netokracija", "netokracija-rss", "https://www.netokracija.rs/feed"),
+])
+def test_latest_added_outlet_reads_its_own_feed(source, label, feed):
+    seen, fake = _fetch_recorder()
+    with patch.object(news_mod, "_fetch", side_effect=fake):
+        items = NewsChannel()._latest(limit=10, timeout=10, source=source)
+    assert seen == [feed]
+    assert {i["raw"]["source"] for i in items} == {label}
+
+
+def test_latest_group_and_comma_list():
+    seen, fake = _fetch_recorder()
+    with patch.object(news_mod, "_fetch", side_effect=fake):
+        items = NewsChannel()._latest(limit=10, timeout=10, source="istrazivacko")
+    assert {i["raw"]["source"] for i in items} == {"birn-rss", "krik-rss", "cins-rss"}
+    assert len(seen) == 3
+
+    seen, fake = _fetch_recorder()
+    with patch.object(news_mod, "_fetch", side_effect=fake):
+        items = NewsChannel()._latest(limit=10, timeout=10, source="politika, blic")
+    assert [i["raw"]["source"] for i in items] == ["politika-rss", "blic-rss"] * 2
+
+
+def test_latest_all_fetches_every_outlet_once_in_registry_order():
+    seen, fake = _fetch_recorder()
+    with patch.object(news_mod, "_fetch", side_effect=fake):
+        items = NewsChannel()._latest(limit=100, timeout=10)
+    assert len(seen) == len(set(seen)) == len(news_mod._SOURCES)
+    first_round = []
+    for item in items:
+        if item["raw"]["source"] in first_round:
+            break
+        first_round.append(item["raw"]["source"])
+    # RTS (listing scrape) has no items in an RSS document; every feed keeps its place.
+    assert first_round == [f"{name}-rss" for name in news_mod._SOURCES if name != "rts"]
+
+
+@pytest.mark.parametrize("source", ["index-tv", "politika,index-tv", "insajder", ","])
+def test_latest_rejects_unknown_sources_in_lists(source):
+    out = run_action(NewsChannel(), "latest", {"source": source})
+    assert out["ok"] is False
+    assert out["error"]["code"] == BAD_INPUT
+
+
+def test_search_keeps_results_from_the_added_outlets():
+    text = (
+        "Title: KRIK\nURL: https://www.krik.rs/prica/\nPublished: 2026-12-01\n\n"
+        "Title: Drugi\nURL: https://example.com/x\nPublished: 2026-12-02\n"
+    )
+    with patch("agent_reach.channels.web._exa_call", return_value=text) as call:
+        items = NewsChannel()._search(query="tender", limit=5, timeout=10)
+    assert [i["url"] for i in items] == ["https://www.krik.rs/prica/"]
+    assert "krik.rs" in call.call_args.args[1]["objective"]

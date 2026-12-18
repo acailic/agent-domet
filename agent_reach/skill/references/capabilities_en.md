@@ -14,12 +14,16 @@ Read this when the user asks "what can it get" or "is the result complete", or w
 |---|---|---|
 | news | RSS feeds and article pages are public | `latest`/`search`/`read`; `search` goes through Exa scoped to the listed domains, so it is not a search of all Serbian media |
 | factcheck | The RSS feeds of Raskrikavanje and Istinomer are public | `latest`/`search`/`read`; articles on `istinomer.rs` go through the web route |
-| infostud | Listing pages are public HTML | `search`/`read`: title, company, location, salary in RSD, deadline |
+| infostud | Listing pages are public HTML | `search`/`read`: title, company, location, salary in RSD, deadline; `search` puts ads with the query in the title first (`raw.match.title`), because the site matches the whole text and sorts by date |
 | startit | Listing pages are public HTML | `latest`/`search`/`read`; remote listings are rare, `NOT_FOUND` when there are none |
 | joberty | The public JSON API at `backend.joberty.com` | `search`/`latest`/`read`, with location, field, seniority and listing-age filters |
 | helloworld | Job and salary pages are public | `search`/`latest`/`read`/`wage`; `wage` gives one role's statistics in EUR |
 | startutfunds | The Innovation Fund program pages are public | `programs`/`search`/`read`; private VC funds have no public database |
 | nekretnine | The 4zida newest-listings sitemap is public | `search`/`latest`/`read`/`watch`; `latest` and `watch` cover 4zida only |
+| struja | EPS Distribucija publishes the planned outages as public HTML tables | `latest`/`search` by area, day and street (Latin or Cyrillic); planned outages only, today to +3 days, five areas; no unplanned faults |
+| kurs | The NBS exchange-rate list is public, with a CSV download for every day | `rates`/`convert` for any day up to today (on weekends the last list applies); official NBS rates only, no bank or exchange-office rates |
+| vreme | Open-Meteo and Meteoalarm are public JSON without keys | `forecast`/`air` for any place (Latin, Cyrillic or `lat,lon`), `warnings` for the eleven RHMZ regions; forecast and air are model data, not station readings; Open-Meteo is free for non-commercial use only |
+| opendata | The data.gov.rs uData API is public JSON without a key | `search` (a Latin query also runs in Cyrillic) and `read` (the dataset description and resource links: CSV, XLSX, JSON); it does not open the files |
 | kupujemprodajem | Search pages carry public SSR JSON | `search`/`read`; experimental: Cloudflare, and a robots.txt that restricts AI crawlers |
 | polovniautomobili | Listing pages are public | `search`/`read`; experimental: pages go through Jina Reader because of Cloudflare |
 | tiktokcharts | Tokchart's free worldwide top 10 is public | `top`: songs only, worldwide top 10, daily |

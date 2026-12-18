@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="#supported-platforms">Channels</a> · <a href="#quick-start">Quick Start</a> · <a href="#security">Security</a> · <a href="../README.md">Srpski</a>
+  <a href="#supported-platforms">Channels</a> · <a href="#quick-start">Quick Start</a> · <a href="#security">Security</a> · <a href="tutorials_en.md">Tutorials</a> · <a href="../README.md">Srpski</a>
 </p>
 
 <p align="center">
@@ -27,6 +27,10 @@ CLI agents such as Claude Code, Codex, Hermes Agent and OpenClaw come with web s
 - **Video and audio**: YouTube metadata, subtitles (manual and auto) and speech-to-text.
 - **Serbian and regional news**: N1 Info, RTS, Danas, Nova.rs, Vreme, Radio Slobodna Evropa and BIRN have no public search of their own; Agent Reach covers it and returns articles cleaned of navigation and cookie banners. Fact-checkers (Raskrikavanje, Istinomer) are available as a verification source.
 - **Serbian jobs, funding and real estate**: IT jobs with published salary data (Infostud, Startit, Joberty, HelloWorld.rs), real estate with new-listing alerts (4zida.rs, CityExpert, nekretnine.rs) and the official startup-funding programs (Innovation Fund, FID).
+- **Power outages**: EPS Distribucija planned outages by street, today to +3 days (Belgrade, Novi Sad, Kragujevac, Niš, Kraljevo).
+- **Exchange rates**: the official dinar rates of the National Bank of Serbia (middle, foreign-currency, cash) for any day, and amount conversion.
+- **Weather**: a forecast for any place, air quality (PM2.5, PM10) and official RHMZ warnings by region.
+- **Open data**: dataset search on data.gov.rs (budgets, air quality, registers) in Latin or Cyrillic, with download links (CSV, XLSX, JSON).
 - **TikTok trends**: the worldwide trending-songs chart, no login needed.
 - **Structured data**: GitHub repositories, issues and PRs with comments, instead of raw HTML.
 
@@ -37,6 +41,8 @@ agent-reach channels                          # which channels exist and what ea
 agent-reach news latest                       # agent-reach <channel> <action> [args]
 agent-reach read https://n1info.rs/vesti/...  # picks the channel from the link
 ```
+
+Step-by-step guides and ready-made recipes (news, jobs and salaries, apartments, a daily briefing, automatic alerts): **[Tutorials](tutorials_en.md)**.
 
 ### ✅ Before you start, you might want to know
 
@@ -55,15 +61,17 @@ Levels: **default** (works right after install), **optional** (`agent-reach add 
 
 #### news — Serbian and regional news
 
-Search and reading for N1 Info, RTS, Danas, Nova.rs, Vreme, Radio Slobodna Evropa (Serbian service) and BIRN/Balkan Insight (regional investigative reporting). Most outlets publish RSS; Agent Reach covers search because none of them has a public search endpoint it may call.
+Search and reading for 17 outlets: N1 Info, RTS, Danas, Nova.rs, Vreme, Radio Slobodna Evropa (Serbian service), BIRN/Balkan Insight, Politika, Blic, B92, Nedeljnik, KRIK, CINS, Cenzolovka, Radar, Netokracija (tech and startups) and Bizlife (business). Most outlets publish RSS; Agent Reach covers search because none of them has a public search endpoint it may call.
 
-- `latest [limit] [source]` — newest headlines. `source` picks one outlet: `n1` | `rts` | `danas` | `nova` | `vreme` | `rse` | `birn`; the default (`all`) merges every source (RSS feeds + the RTS front page; if one fails the others still work).
+- `latest [limit] [source]` — newest headlines. `source` picks one outlet (`n1` | `rts` | `danas` | `nova` | `vreme` | `rse` | `birn` | `politika` | `blic` | `b92` | `nedeljnik` | `krik` | `cins` | `cenzolovka` | `radar` | `netokracija` | `bizlife`), a group (`istrazivacko` = BIRN, KRIK, CINS; `biznis` = Bizlife, Netokracija) or a comma-separated list (`krik,cins`); the default (`all`) merges every source and interleaves them round-robin, so a small limit still spans several outlets (RSS feeds + the RTS front page; if one fails the others still work).
 - `search <query> [limit]` — article search through Exa, scoped to the domains above.
 - `read <url>` — full article text, cleaned of navigation and cookie banners; retries through the web route if the extracted text is too short.
 
 ```bash
 agent-reach news latest --limit 10
 agent-reach news latest --source birn --limit 5
+agent-reach news latest --source istrazivacko --limit 5
+agent-reach news latest --source politika,blic,b92 --limit 6
 agent-reach news search Beograd --limit 5
 agent-reach read https://n1info.rs/vesti/...
 ```
@@ -88,7 +96,7 @@ Note: `istinomer.rs` (where the feeds link) sits behind Cloudflare; articles fro
 
 The largest Serbian job board. Search goes through the site's own slug URLs (`/oglasi-za-posao-<query>?scope=full`) and handles Serbian diacritics (č→c, đ→dj, š→s).
 
-- `search <query> [limit]` — job listings: title, company, location, salary (RSD), category, posted date.
+- `search <query> [limit]` — job listings: title, company, location, salary (RSD), category, posted date. The site matches the whole ad text and sorts by date, so Agent Reach re-ranks the results: ads with the query words in the title, position or tags first, then those with them in the location, category or company, then the rest. `raw.match` says how many words were found (`title`, `other`); when page 1 has too few hits, pages 2 and 3 are read too.
 - `read <url>` — the full ad: job description, salary, company, location, application deadline, shift, CV requirement, remote/hybrid flags.
 
 ```bash
@@ -126,7 +134,7 @@ Joberty is a global IT job board with a strong Serbian presence. The site is an 
 
 ```bash
 agent-reach joberty search engineer --location "Remote (Serbia)"
-agent-reach joberty latest --domain DevOps --days 7D
+agent-reach joberty latest --days 7D
 agent-reach joberty read https://www.joberty.com/sr/job/.../84006
 ```
 
@@ -182,6 +190,74 @@ agent-reach read https://cityexpert.rs/prodaja-nekretnina/beograd/...
 ```
 
 Note: `latest` and `watch` cover 4zida (the only one of the three with a public newest-ads feed); CityExpert and nekretnine.rs are covered by `search` and `read`. Average price-per-square-meter pages live on 4zida at `/prosecna-cena-kvadrata-nekretnine/...` and can be read with `read <url>`.
+
+#### struja — planned power outages (EPS Distribucija)
+
+Planned power outages for today and the next three days, as EPS Distribucija publishes them for five areas: Belgrade, Novi Sad, Kragujevac, Niš and Kraljevo (with their branches, e.g. Jagodina, Čačak, Zaječar). The tables are in Cyrillic; search takes Latin or Cyrillic, with or without diacritics.
+
+- `latest [limit] [region] [day]` — every outage for an area and day. `region`: `all` | `beograd` | `novi-sad` | `kragujevac` | `nis` | `kraljevo`; `day`: `0`–`3` (0 = today) | `danas` | `sutra` | `prekosutra` | `all` | a date `YYYY-MM-DD`. Default: every area, all four days.
+- `search <query> [limit] [region] [day]` — outages for a street, settlement or municipality; every word of the query must match ("Nemanjina", "Немањина", "savski venac balkanska").
+
+Each item has the municipality, branch, date, time (`raw.start`/`raw.end`) and the list of streets and house numbers.
+
+```bash
+agent-reach struja search "Nemanjina"
+agent-reach struja search "Батајница" --day sutra
+agent-reach struja latest --region "Novi Sad" --day danas
+agent-reach struja latest --region kraljevo --day prekosutra
+```
+
+Note: planned outages only; EPS does not publish unplanned faults in these tables.
+
+#### kurs — NBS exchange rates
+
+The official dinar exchange rates from the National Bank of Serbia, for today or any earlier day. On weekends and holidays the last list before that day applies, and `raw.date` says which; future dates return `BAD_INPUT`. When the NBS site is down, the same data comes from kurs.resenje.org.
+
+- `rates [currency] [date] [kind]` — the rate list. `currency`: all (default) or comma-separated codes (`eur,usd,chf`); `date`: `YYYY-MM-DD`, `dd.mm.yyyy`, `danas` or `juce`; `kind`: `srednji` (middle, default), `devize` (buying and selling) or `efektiva` (cash).
+- `convert <amount> <currency> [to] [date]` — conversion at the middle rate; `to` defaults to RSD. Serbian words work too: `evra`, `dinara`, `dolara`, `franaka`.
+
+```bash
+agent-reach kurs rates --currency eur,usd,chf
+agent-reach kurs rates --currency EUR --kind efektiva
+agent-reach kurs rates --currency EUR --date 01.12.2026
+agent-reach kurs convert 100 evra
+agent-reach kurs convert 50000 dinara --to usd
+```
+
+Note: official NBS rates only; bank and exchange-office rates are not included.
+
+#### vreme — forecast, air quality and warnings
+
+Forecast and air quality come from Open-Meteo (model data, CC BY 4.0), and the RHMZ warnings from Meteoalarm. A place is given in Latin, Cyrillic or as `lat,lon`; Serbia is searched first, then the world.
+
+- `forecast <place> [days]` — current weather and a daily forecast (1–16 days, default 3): conditions, min/max temperature, precipitation and its probability, wind, sunrise and sunset.
+- `air <place>` — the current European Air Quality Index (EAQI) with its band (dobar … izuzetno loš), PM2.5, PM10, NO2, O3, SO2 and the highest EAQI in the next 24 hours.
+- `warnings [region] [level] [day]` — active RHMZ warnings, yellow and up by default. `region`: Banat, Bačka, Beograd, Istočna Srbija, Jugoistočna Srbija, Jugozapadna Srbija, Kosovo i Metohija, Pomoravlje, Srem, Šumadija, Zapadna Srbija; `level`: 1–4 or `zuto`, `narandzasto`, `crveno`; `day`: `danas`, `sutra`, `prekosutra` or `YYYY-MM-DD`. With no warnings it returns `NOT_FOUND`.
+
+```bash
+agent-reach vreme forecast Kragujevac --days 3
+agent-reach vreme forecast "Златибор" --days 1
+agent-reach vreme air Beograd
+agent-reach vreme warnings
+agent-reach vreme warnings --region Banat --day sutra
+```
+
+Note: Open-Meteo's free API is for non-commercial use only (up to 10,000 calls a day). Forecast and air quality are model data, not RHMZ or SEPA station readings.
+
+#### opendata — Serbian open data portal (data.gov.rs)
+
+Datasets from state bodies, cities and municipalities through the public uData API, without a key. The portal indexes Cyrillic text, so Agent Reach also runs a Latin query in Cyrillic (`budžet` → `буџет`) and merges the results.
+
+- `search <query> [limit]` — datasets: title, organization, formats (CSV, XLSX, JSON…), last change and a short description; `raw.title_latin` gives the title in Latin.
+- `read <url>` — the full dataset description, then each resource with its download link, format and size. `agent-reach read <data.gov.rs link>` works too.
+
+```bash
+agent-reach opendata search "budžet" --limit 5
+agent-reach opendata search "kvalitet vazduha"
+agent-reach opendata read https://data.gov.rs/sr/datasets/kvalitet-vazdukha/
+```
+
+Note: a query without diacritics (`budzet`) finds little, because it cannot be turned into Cyrillic reliably; write `budžet` or `буџет`. The channel does not open the files themselves.
 
 #### kupujemprodajem — classifieds (experimental)
 

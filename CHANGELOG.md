@@ -15,6 +15,15 @@ Srpski:
 - Novi srpski kanali: vesti (N1 Info, RTS i drugi regionalni izvori), provera činjenica, poslovi (Infostud, Startit, Joberty, HelloWorld), nekretnine, finansiranje startapa, KupujemProdajem i Polovni automobili.
 - Novi kanal sa TikTok trend listom pesama.
 - README je sada na srpskom, sa engleskim izdanjem; uputstvo za instalaciju instalira ovaj fork.
+- Kada besplatna Exa pretraga dostigne limit, pauziraju se samo pretrage preko Exa-e (u svim kanalima, sat vremena), a ne ceo kanal: `news latest`, `factcheck latest` i ostale akcije koje čitaju sajtove direktno rade i dalje.
+- Kanal `news` pokriva 17 redakcija: dodati su Politika, Blic, B92, Nedeljnik, KRIK, CINS, Cenzolovka, Radar, Netokracija i Bizlife; `latest --source` prima i grupu (`istrazivacko`, `biznis`) i listu odvojenu zarezima, a feedovi se preuzimaju paralelno.
+- Novi kanal `opendata`: pretraga skupova podataka na data.gov.rs latinicom ili ćirilicom (latinični upit se traži i ćirilicom) i `read` sa linkovima resursa.
+- `infostud search` preuređuje rezultate po relevantnosti: sajt traži po celom tekstu oglasa i ređa po datumu, pa su opšti upiti („programer“) davali prodajne oglase; sada idu prvo oglasi sa upitom u naslovu, poziciji ili tagovima (`raw.match`), uz do tri strane rezultata.
+- Novi kanal `vreme`: prognoza i kvalitet vazduha za bilo koje mesto (Open-Meteo, latinica, ćirilica ili `lat,lon`) i aktivna upozorenja RHMZ po regionima (Meteoalarm).
+- Novi kanal `kurs`: zvanična kursna lista NBS (srednji, devizni, efektiva) za bilo koji dan do danas i `convert` između dinara i drugih valuta; kada je sajt NBS nedostupan, isti podaci dolaze sa kurs.resenje.org.
+- Novi kanal `struja`: planirana isključenja struje EPS Distribucije za Beograd, Novi Sad, Kragujevac, Niš i Kraljevo, danas do +3 dana; `latest` po području i danu, `search` po ulici, latinicom ili ćirilicom.
+- Pretraga poslova (Infostud, HelloWorld) prihvata upite na ćirilici; ranije su odbijani kao prazni.
+- Novi tutorijali na srpskom i engleskom (`docs/tutorials.md`, `docs/tutorials_en.md`): primeri poruka agentu, recepti, dnevni pregled i automatska obaveštenja.
 
 English:
 
@@ -23,6 +32,15 @@ English:
 - New Serbian channels: news (N1 Info, RTS and other regional sources), fact-checking, jobs (Infostud, Startit, Joberty, HelloWorld), real estate, startup funding, KupujemProdajem and Polovni automobili.
 - A new channel for the TikTok trending-songs chart.
 - The README is now Serbian-first with an English edition; the install guide installs this fork.
+- When Exa's free search hits its limit, only searches through Exa are paused (in every channel, for an hour), not the whole channel: `news latest`, `factcheck latest` and other actions that read the sites directly keep working.
+- The `news` channel covers 17 outlets: Politika, Blic, B92, Nedeljnik, KRIK, CINS, Cenzolovka, Radar, Netokracija and Bizlife are added; `latest --source` also takes a group (`istrazivacko`, `biznis`) or a comma-separated list, and feeds are fetched concurrently.
+- New `opendata` channel: dataset search on data.gov.rs in Latin or Cyrillic (a Latin query also runs in Cyrillic) and `read` with resource links.
+- `infostud search` re-ranks by relevance: the site matches the whole ad text and sorts by date, so generic queries ("programer") returned sales ads; ads with the query in the title, position or tags now come first (`raw.match`), reading up to three result pages.
+- New `vreme` channel: a forecast and air quality for any place (Open-Meteo; Latin, Cyrillic or `lat,lon`) and active RHMZ warnings by region (Meteoalarm).
+- New `kurs` channel: the official NBS exchange-rate list (middle, foreign-currency, cash) for any day up to today and `convert` between dinars and other currencies; when the NBS site is down, the same data comes from kurs.resenje.org.
+- New `struja` channel: EPS Distribucija planned power outages for Belgrade, Novi Sad, Kragujevac, Niš and Kraljevo, today to +3 days; `latest` by area and day, `search` by street in Latin or Cyrillic.
+- Job search (Infostud, HelloWorld) accepts Cyrillic queries; they used to be rejected as empty.
+- New tutorials in Serbian and English (`docs/tutorials.md`, `docs/tutorials_en.md`): example agent prompts, recipes, a daily briefing and automatic alerts.
 
 ---
 

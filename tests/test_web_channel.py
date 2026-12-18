@@ -62,12 +62,18 @@ def test_exa_never_loops_after_two_truncated_reads():
 def test_exa_does_not_retry_http_limits_or_access_denials():
     import urllib.error
 
-    from agent_reach.channels.web import _exa_call
-    for code in (429, 403):
+    from agent_reach.channels.web import EXA_SCOPE, _exa_call
+    from agent_reach.runtime.result import ReachError
+
+    # 403 propagates to classify(); 429 is Exa's own limit: a provider-scoped RATE_LIMITED
+    # (checked last, because it pauses every later Exa call).
+    for code, raised in ((403, urllib.error.HTTPError), (429, ReachError)):
         with patch("agent_reach.channels.web.http_request", side_effect=urllib.error.HTTPError("https://mcp.exa.ai/mcp", code, "denied", {}, None)) as request:
-            with pytest.raises(urllib.error.HTTPError):
+            with pytest.raises(raised) as exc:
                 _exa_call("web_fetch_exa", {"urls": ["https://example.com"]}, 5)
         request.assert_called_once()
+        if code == 429:
+            assert exc.value.code == RATE_LIMITED and exc.value.scope == EXA_SCOPE
 
 
 @pytest.mark.parametrize(

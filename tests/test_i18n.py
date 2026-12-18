@@ -112,7 +112,7 @@ def _description(edition: str) -> str:
 #: A user says one of these, or pastes a link that carries it, to mean a Serbian source.
 SERBIAN_TRIGGERS = ("N1", "RTS", "Danas", "Nova", "Vreme", "RSE", "BIRN", "Raskrikavanje", "Istinomer",
                     "Infostud", "Startit", "Joberty", "HelloWorld.rs", "Fond za inovacionu delatnost",
-                    "4zida", "CityExpert", "nekretnine.rs", "KupujemProdajem", "PolovniAutomobili",
+                    "4zida", "CityExpert", "nekretnine.rs", "EPS", "NBS", "RHMZ", "data.gov.rs", "KupujemProdajem", "PolovniAutomobili",
                     "TikTok")
 
 
@@ -145,8 +145,8 @@ def test_rendered_skill_has_no_chinese_and_starts_with_the_serbian_channels(lang
         if not line.startswith("| "):
             break
         names.append(line.split("|")[1].strip())
-    serbian = [channel.name for channel in ALL_CHANNELS[:11]]
-    assert names[:11] == serbian
+    serbian = [channel.name for channel in ALL_CHANNELS[:15]]
+    assert names[:15] == serbian
 
 
 def test_skill_files_contain_no_chinese():

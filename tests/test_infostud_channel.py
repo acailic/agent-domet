@@ -90,6 +90,12 @@ def test_can_handle_matches_infostud_hosts():
         ("đurđevdan proslava", "djurdjevdan-proslava"),
         ("C++ developer", "c-developer"),
         ("!!!", ""),
+        # Cyrillic queries are transliterated, not dropped.
+        ("програмер", "programer"),
+        ("Шеф рачуноводства", "sef-racunovodstva"),
+        ("Ђурђевдан", "djurdjevdan"),
+        ("љубав њива џем", "ljubav-njiva-dzem"),
+        ("PHP програмер Ниш", "php-programer-nis"),
     ],
 )
 def test_slugify(query, expected):
@@ -224,3 +230,120 @@ def test_search_via_dispatcher():
     assert out["ok"] is True
     assert out["backend"] == "ssr-json"
     assert len(out["items"]) == 1
+
+# --- relevance ranking ---
+# The site matches the whole ad text and sorts by date, so generic queries put
+# unrelated ads first ("programer" → "Prodajni savetnik"). Search re-ranks.
+
+
+def _job(job_id, title, *, position=None, tags=(), location="Beograd", category="IT"):
+    return {
+        "id": job_id, "title": title, "companyName": f"Firma {job_id}", "location": location,
+        "url": f"https://poslovi.infostud.com/posao/x/firma/{job_id}",
+        "primaryCategory": {"name": category},
+        "standardizedPosition": {"name": position} if position else None,
+        "itTags": [{"name": tag} for tag in tags],
+        "textAdSnippet": "", "datePosted": "2026-12-10",
+    }
+
+
+SALES = _job(1, "Prodajni savetnik", position="Prodajni savetnik", category="trgovina, prodaja")
+PHP_DEV = _job(2, "PHP programer", position="programer", location="Niš")
+TAGGED = _job(3, "Backend Engineer", tags=("PHP", "Laravel"), location="Novi Sad")
+NIS_ONLY = _job(4, "Magacioner", location="Niš", category="magacin")
+INFLECTED = _job(5, "Tražimo programera", location="Beograd")
+
+
+def _pages(by_page, total):
+    def fake(url, timeout):
+        page = int(url.split("page=")[1]) if "page=" in url else 1
+        return _search_page(by_page.get(page, []), total=total)
+    return fake
+
+
+def test_search_puts_title_and_tag_matches_first():
+    page = _search_page([SALES, NIS_ONLY, TAGGED, PHP_DEV], total=4)
+    with patch.object(inf, "_fetch_page", return_value=page):
+        items = InfostudChannel()._search(query="PHP programer Niš", limit=10, timeout=20)
+    assert [i["raw"]["id"] for i in items] == [2, 3, 4, 1]
+    assert items[0]["raw"]["match"] == {"title": 2, "other": 1}  # php, programer; Niš
+    assert items[1]["raw"]["match"] == {"title": 1, "other": 0}
+    assert items[2]["raw"]["match"] == {"title": 0, "other": 1}
+    assert items[3]["raw"]["match"] == {"title": 0, "other": 0}
+
+
+def test_search_keeps_the_site_order_within_equal_scores():
+    first, second = _job(10, "Programer"), _job(11, "Programer")
+    page = _search_page([SALES, first, second], total=3)
+    with patch.object(inf, "_fetch_page", return_value=page):
+        items = InfostudChannel()._search(query="programer", limit=10, timeout=20)
+    assert [i["raw"]["id"] for i in items] == [10, 11, 1]
+
+
+def test_search_matches_cyrillic_and_inflected_words():
+    page = _search_page([SALES, INFLECTED], total=2)
+    with patch.object(inf, "_fetch_page", return_value=page):
+        items = InfostudChannel()._search(query="програмер", limit=10, timeout=20)
+    assert items[0]["raw"]["id"] == 5
+
+
+def test_search_reads_more_pages_when_the_first_has_too_few_matches():
+    calls = []
+    fake = _pages({1: [SALES, NIS_ONLY], 2: [SALES, TAGGED], 3: [PHP_DEV]}, total=90)
+
+    def recording(url, timeout):
+        calls.append(url)
+        return fake(url, timeout)
+
+    with patch.object(inf, "_fetch_page", side_effect=recording):
+        items = InfostudChannel()._search(query="php", limit=5, timeout=20)
+    assert sorted(calls) == sorted([
+        f"{inf._BASE}/oglasi-za-posao-php?scope=full",
+        f"{inf._BASE}/oglasi-za-posao-php?scope=full&page=2",
+        f"{inf._BASE}/oglasi-za-posao-php?scope=full&page=3",
+    ])
+    # Matches from later pages come first; a repeated ad appears once.
+    assert [i["raw"]["id"] for i in items] == [3, 2, 1, 4]
+
+
+def test_search_stops_at_the_first_page_with_enough_matches():
+    calls = []
+    page = _search_page([PHP_DEV, TAGGED], total=300)
+
+    def recording(url, timeout):
+        calls.append(url)
+        return page
+
+    with patch.object(inf, "_fetch_page", side_effect=recording):
+        InfostudChannel()._search(query="php", limit=2, timeout=20)
+    assert len(calls) == 1
+
+
+def test_search_survives_a_failed_extra_page():
+    def fake(url, timeout):
+        if "page=" in url:
+            raise ReachError(UPSTREAM_BROKEN, "HTTP 502")
+        return _search_page([SALES, PHP_DEV], total=90)
+
+    with patch.object(inf, "_fetch_page", side_effect=fake):
+        items = InfostudChannel()._search(query="php", limit=5, timeout=20)
+    assert [i["raw"]["id"] for i in items] == [2, 1]
+
+
+def test_search_with_only_short_words_keeps_the_site_order():
+    page = _search_page([SALES, PHP_DEV], total=2)
+    with patch.object(inf, "_fetch_page", return_value=page):
+        items = InfostudChannel()._search(query="IT", limit=5, timeout=20)
+    assert [i["raw"]["id"] for i in items] == [1, 2]
+
+
+@pytest.mark.parametrize(("word", "token", "expected"), [
+    ("programer", "programera", True),
+    ("programer", "programerka", True),
+    ("programera", "programer", True),
+    ("programer", "program", False),
+    ("nis", "administrator", False),
+    ("nis", "nis", True),
+])
+def test_word_matching_handles_inflection_without_overmatching(word, token, expected):
+    assert inf._word_matches(word, [token]) is expected

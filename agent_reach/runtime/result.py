@@ -50,11 +50,15 @@ _MAX_MESSAGE_CHARS = 500
 class ReachError(Exception):
     """A failure with a unified code; upstream messages and hints are passed through unchanged."""
 
-    def __init__(self, code: str, message: str, hint: Optional[str] = None):
+    def __init__(self, code: str, message: str, hint: Optional[str] = None,
+                 scope: Optional[str] = None):
         super().__init__(message)
         self.code = code
         self.message = message
         self.hint = hint
+        #: Set when the failure belongs to a provider shared by several channels
+        #: (e.g. "provider:exa"); a rate limit then pauses that provider, not the channel.
+        self.scope = scope
 
 
 def _clean(text: object) -> str:

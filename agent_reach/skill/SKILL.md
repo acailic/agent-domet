@@ -1,17 +1,18 @@
 ---
 name: agent-reach
 description: >
-  Samo-čitanje sa platformi: pretraga, čitanje, komentari, titlovi, poslovi i plate. Koristi
-  kad korisnik pomene ili nalepi link sa srpskih izvora: N1, RTS, Danas, Nova, Vreme, RSE, BIRN
-  (vesti); Raskrikavanje, Istinomer (provera činjenica); Infostud, Startit, Joberty,
-  HelloWorld.rs (poslovi, plate); Fond za inovacionu delatnost (startapi); 4zida, CityExpert,
-  nekretnine.rs (nekretnine); KupujemProdajem, PolovniAutomobili (oglasnici); TikTok trend
-  pesme; ili sa X/Twitter, Reddit, YouTube (titlovi, transkripcija), GitHub, LinkedIn,
-  Instagram, Facebook; ili kaže „nađi, pretraži, pogledaj, pročitaj“, a sopstvena pretraga ili
-  čitanje nije dostupno, ne uspeva ili ne daje ceo tekst; ili želi da instalira, doda ili ukloni
-  platformu, da se prijavi ili odjavi, da vidi status, da nadogradi ili ukloni Agent Reach.
-  Nikad ne objavljuje, ne komentariše, ne lajkuje, ne šalje poruke; ne prijavljuje se umesto
-  korisnika i ne traži lozinke. Javni sadržaj: prvo sopstveni alati; Reach dopunjuje ono što nedostaje.
+  Samo-čitanje: pretraga, čitanje, komentari, titlovi, poslovi, plate. Koristi kad korisnik
+  pomene ili nalepi link sa srpskih izvora: N1, RTS, Danas, Nova, Vreme, RSE, BIRN (vesti);
+  Raskrikavanje, Istinomer (provera činjenica); Infostud, Startit, Joberty, HelloWorld.rs
+  (poslovi, plate); Fond za inovacionu delatnost (startapi); 4zida, CityExpert, nekretnine.rs
+  (nekretnine); EPS (struja); NBS (kurs); RHMZ (vreme); data.gov.rs (otvoreni podaci);
+  KupujemProdajem, PolovniAutomobili (oglasnici); TikTok trend pesme; ili sa X/Twitter, Reddit,
+  YouTube (transkripcija), GitHub, LinkedIn, Instagram, Facebook; ili kaže „nađi, pretraži,
+  pročitaj“, a sopstvena pretraga ili čitanje ne uspeva ili ne daje ceo tekst; ili želi da
+  instalira, doda ili ukloni platformu, da se prijavi ili odjavi, vidi status, nadogradi ili
+  ukloni Agent Reach. Nikad ne objavljuje, ne komentariše, ne lajkuje, ne šalje poruke; ne
+  prijavljuje se umesto korisnika i ne traži lozinke. Javni sadržaj: prvo sopstveni alati;
+  Reach dopunjuje ono što nedostaje.
 metadata:
   homepage: https://github.com/acailic/agent-domet
   version: "{{VERSION}}"
@@ -48,7 +49,7 @@ agent-reach read <url>                    # bira kanal po linku
 | `NEED_LOGIN` | Zadrži postojeće rezultate i reci korisniku da je potrebna prijava; `agent-reach login <kanal>` otvara pregledač i korisnik se sam prijavljuje. Nikad se ne prijavljuj umesto korisnika i ne traži lozinku |
 | `UPSTREAM_BROKEN` | Platforma trenutno ne radi; `message` sadrži ono što je prijavljeno. Reci korisniku koja platforma nije dostupna i otprilike zašto, imenom platforme, bez imena alata; `agent-reach update` pokreni jednom, tek kad korisnik pristane, i samo ako poruka ukazuje na zastareo alat; nikad ne ponavljaj u petlji |
 | `TIMEOUT` | Proveri u kom stadijumu je pao poziv i status kanala (`agent-reach doctor --text`); ne ponavljaj i ne otvaraj prozore u petlji |
-| `RATE_LIMITED` | Platforma je ograničila broj zahteva; Reach je pauzirao kanal. Čekaj `retry_after_seconds`; ne menjaj backend |
+| `RATE_LIMITED` | Platforma je ograničila broj zahteva; Reach je pauzirao kanal. Čekaj `retry_after_seconds`; ne menjaj backend. Ako je limit Exa-in (poruka počinje sa „Exa“), pauzirane su samo pretrage preko Exa-e u svim kanalima, a ostale akcije (`latest`, `read`) rade; za pretragu koristi sopstveni alat |
 | `PLATFORM_BLOCKED` | Platforma traži verifikaciju (captcha ili provera rizika). Stani; korisnik to rešava na zvaničnoj stranici. Ne menjaj nalog ni backend |
 | `BUSY` | Pregledač je ostao popunjen i tokom 2 minuta čekanja u redu, ili korisnik ima otvoren prozor za prijavu. Pokušaj kasnije, ili kad korisnik kaže da se prijavio; ne zatvaraj prozor i ne menjaj profil |
 | `NOT_FOUND` | Sadržaj ne postoji; proveri link ili ID |
@@ -68,6 +69,11 @@ Prvi put kad se neki sajt koristi, ako je korisnikov Chrome povezan sa OpenCLI e
 - `factcheck`: članci sa `istinomer.rs` idu preko web rute jer je domen iza Cloudflare-a; `istinomer.org` daje HTML direktno.
 - `helloworld wage` vraća statistiku jedne pozicije u EUR, onako kako je sajt objavljuje; slug pošalji kao na sajtu (`senior-backend-developer`).
 - `nekretnine`: `latest` i `watch` pokrivaju samo 4zida; CityExpert i nekretnine.rs pokrivaju `search` i `read`.
+- `struja`: samo planirana isključenja EPS-a, danas do +3 dana, za pet područja (Beograd, Novi Sad, Kragujevac, Niš, Kraljevo); kvarove ne pokriva. `search` prihvata ulicu, naselje ili opštinu, latinicom ili ćirilicom.
+- `kurs`: zvanični kurs NBS (srednji, devize, efektiva) za bilo koji dan do danas; vikendom i praznikom važi poslednja lista, a `raw.date` kaže koja. `convert 100 EUR` računa po srednjem kursu; kursevi banaka i menjačnica nisu uključeni.
+- `vreme`: `forecast` i `air` primaju mesto latinicom, ćirilicom ili kao `lat,lon` (prvo se traži u Srbiji); to su podaci modela Open-Meteo, a ne merenja RHMZ. `warnings` daje aktivna upozorenja RHMZ (podrazumevano žuta i viša) po regionima (Banat, Bačka, Beograd, Srem, Šumadija…), ne po gradovima; kad ih nema, vraća `NOT_FOUND`.
+- `opendata`: data.gov.rs indeksira ćirilicu, pa se latinični upit traži i ćirilicom; upit bez dijakritika (`budzet`) nalazi malo, pa piši `budžet` ili `буџет`. `read` daje opis skupa i linkove resursa (CSV, XLSX, JSON); fajl otvori svojim alatom.
+- `infostud search`: sajt traži po celom tekstu oglasa i ređa po datumu; Reach prvo daje oglase sa upitom u naslovu, a `raw.match.title` 0 znači da se upit pojavljuje samo negde u tekstu oglasa.
 - `kupujemprodajem` i `polovniautomobili` su eksperimentalni: sajtovi su iza Cloudflare-a, pa su `UPSTREAM_BROKEN` i `PLATFORM_BLOCKED` mogući.
 - Šta svaka platforma nudi javno, a šta Reach dodaje, je u [Obim mogućnosti](references/capabilities.md): čitaj kad korisnik pita „šta može da dobije“ ili „da li je kompletno“, ili kad treba da proceniš potpunost.
 

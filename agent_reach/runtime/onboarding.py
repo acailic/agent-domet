@@ -49,6 +49,20 @@ _PUBLIC_ACCESS: Dict[str, Pair] = {
     'nekretnine': _pair(
         "The 4zida newest-listings sitemap is public; nekretnine.rs sits behind DataDome.",
         "Sitemap najnovijih oglasa na 4zidi je javan; nekretnine.rs su iza DataDome-a."),
+    'struja': _pair(
+        "EPS Distribucija publishes the planned outages as public HTML tables.",
+        "EPS Distribucija objavljuje planirana isključenja kao javne HTML tabele."),
+    'kurs': _pair(
+        "The NBS exchange-rate list is public, with a CSV download for every day.",
+        "Kursna lista NBS je javna, sa CSV preuzimanjem za svaki dan."),
+    'vreme': _pair(
+        "Open-Meteo (forecast, air quality) and Meteoalarm (RHMZ warnings) are public JSON "
+        "without keys; Open-Meteo's free API is for non-commercial use.",
+        "Open-Meteo (prognoza, kvalitet vazduha) i Meteoalarm (upozorenja RHMZ) su javni JSON "
+        "bez ključeva; besplatni Open-Meteo API je samo za nekomercijalnu upotrebu."),
+    'opendata': _pair(
+        "The data.gov.rs uData API is public JSON without a key.",
+        "uData API portala data.gov.rs je javni JSON bez ključa."),
     'kupujemprodajem': _pair(
         "Search pages carry public SSR JSON, but the site is behind Cloudflare and its "
         "robots.txt restricts AI crawlers.",
@@ -118,6 +132,23 @@ _CAPABILITY_LIMITS: Dict[str, List[Pair]] = {
                          "`search` and `read` only.",
                          "`latest` i `watch` pokrivaju samo 4zida; CityExpert i nekretnine.rs "
                          "pokrivaju samo `search` i `read`.")],
+    'struja': [_pair("Planned outages only, today to +3 days, for the five EPS areas (Belgrade, "
+                     "Novi Sad, Kragujevac, Niš, Kraljevo); no unplanned faults.",
+                     "Samo planirana isključenja, danas do +3 dana, za pet područja EPS-a "
+                     "(Beograd, Novi Sad, Kragujevac, Niš, Kraljevo); bez kvarova.")],
+    'kurs': [_pair("Official NBS rates only (middle, foreign-currency and cash); no commercial "
+                   "bank or exchange-office rates; no future dates.",
+                   "Samo zvanični kurs NBS (srednji, devizni i efektiva); bez kurseva banaka i "
+                   "menjačnica; bez budućih datuma.")],
+    'vreme': [_pair("Forecast and air quality are model data (Open-Meteo, CC BY 4.0), not RHMZ "
+                    "station readings; warnings cover RHMZ's eleven regions, not single towns.",
+                    "Prognoza i kvalitet vazduha su podaci modela (Open-Meteo, CC BY 4.0), a ne "
+                    "merenja stanica RHMZ; upozorenja pokrivaju jedanaest regiona RHMZ, a ne "
+                    "pojedinačna mesta.")],
+    'opendata': [_pair("The portal indexes Cyrillic text: a query without diacritics (budzet) "
+                       "finds little; `read` lists resource links, it does not open the files.",
+                       "Portal indeksira ćirilični tekst: upit bez dijakritika (budzet) nalazi "
+                       "malo; `read` daje linkove resursa, ne otvara same fajlove.")],
     'kupujemprodajem': [_pair("Experimental: the site uses Cloudflare and its robots.txt restricts "
                               "AI crawlers; personal low-rate use.",
                               "Eksperimentalno: sajt koristi Cloudflare, a robots.txt ograničava "
@@ -169,6 +200,10 @@ _QUICK_ACCESS: Dict[str, tuple] = {
     'helloworld': (_EVERYTHING, _NONE),
     'startutfunds': (_EVERYTHING, _NONE),
     'nekretnine': (_EVERYTHING, _NONE),
+    'struja': (_EVERYTHING, _NONE),
+    'kurs': (_EVERYTHING, _NONE),
+    'vreme': (_EVERYTHING, _NONE),
+    'opendata': (_EVERYTHING, _NONE),
     'kupujemprodajem': (_EVERYTHING_EXPERIMENTAL, _NONE),
     'polovniautomobili': (_EVERYTHING_EXPERIMENTAL, _NONE),
     'tiktokcharts': (_EVERYTHING_EXPERIMENTAL, _NONE),
@@ -201,6 +236,10 @@ _DISPLAY_NAMES: Dict[str, Pair] = {
     'helloworld': _pair("HelloWorld.rs", "HelloWorld.rs"),
     'startutfunds': _pair("Startup funding", "Finansiranje startapa"),
     'nekretnine': _pair("Real estate", "Nekretnine"),
+    'struja': _pair("Power outages (EPS)", "Isključenja struje (EPS)"),
+    'kurs': _pair("Exchange rates (NBS)", "Kursna lista (NBS)"),
+    'vreme': _pair("Weather and warnings", "Vreme i upozorenja"),
+    'opendata': _pair("Open data (data.gov.rs)", "Otvoreni podaci (data.gov.rs)"),
     'kupujemprodajem': _pair("KupujemProdajem", "KupujemProdajem"),
     'polovniautomobili': _pair("PolovniAutomobili", "PolovniAutomobili"),
     'tiktokcharts': _pair("TikTok trending songs", "TikTok trend pesme"),

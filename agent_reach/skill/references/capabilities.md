@@ -14,12 +14,16 @@
 |---|---|---|
 | news | RSS feedovi i stranice članaka su javni | `latest`/`search`/`read`; `search` je preko Exa-a ograničen na navedene domene, pa nije pretraga svih srpskih medija |
 | factcheck | RSS feedovi Raskrikavanja i Istinomera su javni | `latest`/`search`/`read`; članci sa `istinomer.rs` idu preko web rute |
-| infostud | Stranice oglasa su javan HTML | `search`/`read`: naslov, firma, lokacija, plata u RSD, rok |
+| infostud | Stranice oglasa su javan HTML | `search`/`read`: naslov, firma, lokacija, plata u RSD, rok; `search` prvo daje oglase sa upitom u naslovu (`raw.match.title`), jer sajt traži po celom tekstu i ređa po datumu |
 | startit | Stranice oglasa su javan HTML | `latest`/`search`/`read`; remote oglasi su retki, bez njih `NOT_FOUND` |
 | joberty | Javni JSON API na `backend.joberty.com` | `search`/`latest`/`read`, sa filterima lokacije, oblasti, senioriteta i starosti oglasa |
 | helloworld | Stranice oglasa i plata su javne | `search`/`latest`/`read`/`wage`; `wage` daje statistiku jedne pozicije u EUR |
 | startutfunds | Stranice programa Fonda za inovacionu delatnost su javne | `programs`/`search`/`read`; privatni VC fondovi nemaju javnu bazu |
 | nekretnine | Sitemap najnovijih oglasa na 4zidi je javan | `search`/`latest`/`read`/`watch`; `latest` i `watch` pokrivaju samo 4zida |
+| struja | EPS Distribucija objavljuje planirana isključenja kao javne HTML tabele | `latest`/`search` po području, danu i ulici (latinica ili ćirilica); samo planirana isključenja, danas do +3 dana, pet područja; bez kvarova |
+| kurs | Kursna lista NBS je javna, sa CSV preuzimanjem za svaki dan | `rates`/`convert` za bilo koji dan do danas (vikendom važi poslednja lista); samo zvanični kurs NBS, bez kurseva banaka i menjačnica |
+| vreme | Open-Meteo i Meteoalarm su javni JSON bez ključeva | `forecast`/`air` za bilo koje mesto (latinica, ćirilica ili `lat,lon`), `warnings` za jedanaest regiona RHMZ; prognoza i vazduh su podaci modela, ne merenja stanica; Open-Meteo je besplatan samo za nekomercijalnu upotrebu |
+| opendata | uData API portala data.gov.rs je javni JSON bez ključa | `search` (latinični upit ide i ćirilicom) i `read` (opis skupa i linkovi resursa: CSV, XLSX, JSON); same fajlove ne otvara |
 | kupujemprodajem | Stranice pretrage sadrže javan SSR JSON | `search`/`read`; eksperimentalno: Cloudflare i robots.txt koji ograničava AI crawlere |
 | polovniautomobili | Stranice oglasa su javne | `search`/`read`; eksperimentalno: stranice idu preko Jina Reader-a zbog Cloudflare-a |
 | tiktokcharts | Besplatna svetska top 10 lista na Tokchartu je javna | `top`: samo pesme, svetski top 10, dnevno |

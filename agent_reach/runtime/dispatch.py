@@ -102,6 +102,17 @@ def cooldown(channel: str) -> Optional[dict]:
     return None
 
 
+def pause_provider(scope: str, message: str) -> None:
+    """A provider shared by several channels (e.g. Exa) reported a rate limit.
+
+    The pause is stored under the provider's scope, not under a channel, so the
+    channels' other actions keep working; `cooldown(scope)` reads it back.
+    """
+    stamp = state.now()
+    state.mutate(lambda saved: saved.setdefault("cooldowns", {}).__setitem__(
+        scope, {"code": RATE_LIMITED, "message": message, "at": stamp}))
+
+
 def backend_pause(channel: Channel, action: str, backend: str) -> Optional[dict]:
     saved = state.load().get("backend_health", {}).get(channel.name, {}).get(action, {}).get(backend, {})
     if saved.get("fingerprint") != _fingerprint(channel):
@@ -124,7 +135,8 @@ def _remember(channel: Channel, action: str, backend: str, error: Optional[Reach
         elif error.code in BACKEND_PAUSE_SECONDS:
             # Store diagnostics only; no query, result, Cookie, or upstream raw text.
             health[backend] = {"code": error.code, "at": stamp, "fingerprint": signature}
-        if error is not None and error.code == RATE_LIMITED:
+        if error is not None and error.code == RATE_LIMITED and not error.scope:
+            # A provider-scoped limit (error.scope) was already recorded by pause_provider.
             saved.setdefault("cooldowns", {})[channel.name] = {
                 "code": RATE_LIMITED, "message": "Platform reported a rate limit", "at": stamp}
     state.mutate(change)

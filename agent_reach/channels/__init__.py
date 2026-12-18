@@ -14,15 +14,19 @@ from .infostud import InfostudChannel
 from .instagram import InstagramChannel
 from .joberty import JobertyChannel
 from .kupujemprodajem import KupujemProdajemChannel
+from .kurs import KursChannel
 from .linkedin import LinkedInChannel
 from .nekretnine import NekretnineChannel
 from .news import NewsChannel
+from .opendata import OpendataChannel
 from .polovniautomobili import PolovniAutomobiliChannel
 from .reddit import RedditChannel
 from .startit import StartitChannel
 from .startutfunds import StartutfundsChannel
+from .struja import StrujaChannel
 from .tiktokcharts import TikTokChartsChannel
 from .twitter import TwitterChannel
+from .vreme import VremeChannel
 from .web import WebChannel
 from .youtube import YouTubeChannel
 
@@ -38,6 +42,10 @@ ALL_CHANNELS: List[Channel] = [
     HelloWorldChannel(),
     StartutfundsChannel(),
     NekretnineChannel(),
+    StrujaChannel(),
+    KursChannel(),
+    VremeChannel(),
+    OpendataChannel(),
     KupujemProdajemChannel(),
     PolovniAutomobiliChannel(),
     TikTokChartsChannel(),
