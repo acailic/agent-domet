@@ -85,7 +85,7 @@ agent-reach vreme upozorenja
 | Predlog | Izvor | Provera | robots.txt | Napomena |
 |---|---|---|---|---|
 | `opendata` | data.gov.rs (uData API) | `/api/1/datasets/?q=` → 200 JSON, 3556 skupova; **`q=budzet` → 0, `q=буџет` → rezultati** | nema | upit transliterovati latinica → ćirilica (`lj`, `nj`, `dž` su dvoznaci, prihvatljiva aproksimacija) |
-| `zakoni` | Pravno-informacioni sistem RS | početna 200 | `/robots.txt` preusmerava (302); sadrži `Allow: /eli/rep/*` | čitanje po ELI linku; pretraga preko Exa-e ograničene na domen |
+| `zakoni` | Pravno-informacioni sistem RS | početna 200 | `/robots.txt` preusmerava (302); sadrži `Allow: /eli/rep/*` | čitanje po ELI linku; pretraga preko Exa-e ograničene na domen; 18.12.2026: i ELI stranica je JavaScript aplikacija (ista ljuska od 13 KB), pa tekst zakona traži pregledač |
 | `euprava` | eUprava (opisi usluga, postupci) | početna 200, 127 KB HTML | nije nađen | „kako da izvadim…“ pitanja; pretraga preko Exa-e po domenu |
 | — | sr.wikipedia API | `w/api.php?action=query&list=search` → 200 JSON | — | korisno, ali agenti već imaju opšti web |
 | — | Portal sudova (portal.sud.rs) | 200 | — | praćenje predmeta po broju — lični podaci, kasnije |
@@ -125,7 +125,7 @@ vrednosti `--source` (npr. `politika`, `blic`, `b92`, `krik`, `cins`, `insajder`
 | Cenoteka (cene u marketima) | 403 | isto |
 | AMSS (granični prelazi, stanje puteva) | 403 | isto |
 | Aerodrom Nikola Tesla (beg.aero) | 403 | isto |
-| Srbijavoz | 200, robots dozvoljava sve | red vožnje je obrazac; izvodljivost nije proverena **(hipoteza: srednje teško)** |
+| Srbijavoz | 200, robots dozvoljava sve (`webapi1.srbvoz.rs` nema robots.txt) | provereno 18.12.2026: stanice daje JSON (`/RedvoznjeSV/api/stanica/?term=`), presedanja `api/presedanje`, a direktni vozovi su na `/direktni/<od>/<šifra>/<do>/<šifra>/<dd.mm.yyyy>/<hhmm>/sr`; za Beograd Centar → Novi Sad stranica i API nisu vratili nijedan voz, pa izvor nije pouzdan za kanal dok se to ne razjasni |
 
 ## 5. Rangiranje (vrednost × izvodljivost, 1–5)
 

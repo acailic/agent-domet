@@ -38,6 +38,21 @@ kad su offline testovi zeleni; release gate traži žive dokaze po akciji
 
 ## Faza 1 — kanali za verifikaciju (javni API-ji, bez ključa)
 
+> **Status 18.12.2026** (grana `feat/phase1-verification-channels`). Pre implementacije
+> ponovo su provereni API-ji i robots.txt:
+>
+> - `hackernews` — **urađeno**: Algolia API (bez robots.txt; HN zabranjuje samo akcione
+>   putanje). Akcije `search`, `top` (umesto posebnog `show` tipa ima `--type show|ask`), `read`.
+> - `packagehealth` — **urađeno, samo OSV**: `vulns` i `read`. Akcija `versions` je izostavljena:
+>   `api.deps.dev/robots.txt` ima `Disallow: /`, a `pypi.org/robots.txt` zabranjuje
+>   `/pypi/*/json`. OSV daje isti advisory pod više id-jeva (GHSA, PYSEC, CVE), pa se spajaju
+>   po aliasima.
+> - `stackoverflow` — **ne gradi se**: `stackoverflow.com/robots.txt` ima `Disallow: /` za sve
+>   i `Content-signal: search=no, ai-train=no`; API nema robots.txt, ali je signal sajta jasan
+>   (isti princip kao izostavljeni Insajder).
+> - `appreviews` — **ne gradi se**: `itunes.apple.com/robots.txt` zabranjuje `/search*` i
+>   `/*/rss/*`, a `apps.apple.com/robots.txt` `*/search?*` i `/api/*`.
+
 Najveća vrednost po jedinici truda; svi API-ji živo provereni 17.12.2026
 (u istraživanju). Redosled implementacije: 1.1 → 1.4.
 
