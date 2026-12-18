@@ -137,3 +137,24 @@ def test_rendered_skill_has_no_chinese_and_starts_with_the_serbian_channels(lang
         names.append(line.split("|")[1].strip())
     serbian = [channel.name for channel in ALL_CHANNELS[:11]]
     assert names[:11] == serbian
+
+
+def test_skill_files_contain_no_chinese():
+    for path in sorted(SKILL_DIR.rglob("*.md")):
+        assert not has_cjk(path.read_text(encoding="utf-8")), path
+
+
+@pytest.mark.parametrize("edition", ["capabilities.md", "capabilities_en.md"])
+def test_capabilities_cover_every_registered_channel_in_registry_order(edition):
+    from agent_reach.channels import ALL_CHANNELS
+
+    text = (SKILL_DIR / "references" / edition).read_text(encoding="utf-8")
+    rows = [line for line in text.splitlines() if line.startswith("| ")]
+    assert [row.split("|")[1].strip() for row in rows[1:]] == [ch.name for ch in ALL_CHANNELS]
+
+
+@pytest.mark.parametrize("edition", ["SKILL.md", "SKILL_en.md"])
+def test_skill_editions_link_only_existing_references(edition):
+    text = (SKILL_DIR / edition).read_text(encoding="utf-8")
+    for target in re.findall(r"\]\((references/[^)]+)\)", text):
+        assert (SKILL_DIR / target).is_file(), target

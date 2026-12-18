@@ -1,13 +1,13 @@
-# 维护
+# Održavanje
 
-更新失败、浏览器起不来、渠道报错或用户要卸载时读这份。
+Čitaj ovo kad ažuriranje ne uspe, kad se pregledač ne pokreće, kad kanal prijavi grešku ili kad korisnik želi da ukloni program.
 
-- 更新：`agent-reach update` 升级 Agent Reach、已加渠道的工具和 skill；`agent-reach update --check` 只查有没有新版本。只在用户同意后执行。
-- 状态：`agent-reach doctor --text` 读本地状态，不联网；`agent-reach check <渠道> --text` 联网实测一次（`--search` 只测搜索/职位）。安装成功不等于实测通过。
-- 浏览器：`agent-reach browser status` 看状态，`browser setup` 准备内核和扩展，`browser stop` 关闭；CloakBrowser 下载失败后修好网络可 `browser setup --retry-cloak`。
-- 分清失败环节：依赖下载、浏览器连接、登录、网页加载、平台限流各是各的；网络超时不要说成登录失效。
-- 上游工具出错：记下错误和版本，用户同意后 `agent-reach update` 一次；不改上游工具的安装文件，不循环重试。
-- `PLATFORM_BLOCKED`、`RATE_LIMITED`、`NEED_LOGIN`、`BUSY` 停止本次尝试，等用户处理后再继续，不反复开窗。
-- 密钥和代理：`agent-reach configure groq-key | openai-key | proxy | github-token`，值由用户本人提供。
-- 端口冲突（`Port <n> belongs to an unmanaged browser`）：别的程序占了专用浏览器端口（默认 9222）。不要关掉用户的那个程序；用户同意后 `agent-reach configure browser-port <空闲端口>`。
-- 卸载：先 `agent-reach uninstall --dry-run` 给用户看范围，确认后 `agent-reach uninstall`。只删 Reach 自己装的东西，用户的其他文件和浏览器保留。
+- Ažuriranje: `agent-reach update` nadograđuje Agent Reach, alate dodatih kanala i skill; `agent-reach update --check` samo proverava da li postoji nova verzija. Pokreće se tek kad korisnik pristane.
+- Status: `agent-reach doctor --text` čita lokalno stanje, bez mreže; `agent-reach check <kanal> --text` jednom testira uživo (`--search` testira samo pretragu i poslove). Uspešna instalacija nije isto što i prošla proba.
+- Pregledač: `agent-reach browser status` prikazuje stanje, `browser setup` priprema jezgro i ekstenziju, `browser stop` zatvara; posle neuspelog preuzimanja CloakBrowser-a, kad se mreža popravi, `browser setup --retry-cloak`.
+- Razlikuj gde je došlo do greške: preuzimanje zavisnosti, veza sa pregledačem, prijava, učitavanje stranice i ograničenje broja zahteva su odvojeni; mrežni istek vremena nije istekla prijava.
+- Greška u uzvodnom alatu: zapiši grešku i verziju, pa pokreni `agent-reach update` jednom, kad korisnik pristane; ne menja se instalaciona datoteka uzvodnog alata i ne ponavlja se u petlji.
+- `PLATFORM_BLOCKED`, `RATE_LIMITED`, `NEED_LOGIN` i `BUSY` zaustavljaju ovaj pokušaj; nastavi se tek kad korisnik to reši, bez ponovnog otvaranja prozora.
+- Ključevi i proxy: `agent-reach configure groq-key | openai-key | proxy | github-token`; vrednosti unosi sam korisnik.
+- Sukob portova (`Port <n> belongs to an unmanaged browser`): drugi program zauzima port namenskog pregledača (podrazumevano 9222). Ne zatvaraj taj korisnikov program; kad korisnik pristane, `agent-reach configure browser-port <slobodan port>`.
+- Uklanjanje: prvo prikaži korisniku obim sa `agent-reach uninstall --dry-run`, pa tek posle potvrde pokreni `agent-reach uninstall`. Briše se samo ono što je Reach sam instalirao; ostali korisnikovi fajlovi i pregledači ostaju.
