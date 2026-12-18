@@ -27,6 +27,7 @@ from agent_reach.utils.process import utf8_subprocess_env
 
 from . import browser
 from .dispatch import DEFAULT_TIMEOUT, find_action, run_action
+from .i18n import message
 from .result import (
     BAD_INPUT,
     DEFAULT_HINTS,
@@ -328,12 +329,12 @@ def _cmd_management(head: str, args: Sequence[str]) -> int:
             try:
                 result = manage.setup()
             except ReachError as err:
-                sys.stdout.write(f"安装未完成：{err.code} {err.message}\n{err.hint or ''}\n")
+                sys.stdout.write(f"{message('setup_incomplete')}: {err.code} {err.message}\n{err.hint or ''}\n")
                 return 1
             sys.stdout.write(result['installation_report']['markdown'])
             report = result['installation_report']
             if report.get('path'):
-                sys.stdout.write(f"\n完整报告已保存：{report['path']}\n")
+                sys.stdout.write(f"\n{message('report_saved')}: {report['path']}\n")
             if report.get('write_error'):
                 sys.stdout.write(f"\n{report['write_error']}\n")
             return 0 if all(row['ok'] for row in result['default_channels']) else 1

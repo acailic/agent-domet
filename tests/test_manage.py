@@ -582,12 +582,12 @@ def test_setup_text_displays_compact_capability_table_and_keeps_json_mode(env, c
     assert text.startswith('早上好呀，想搜点什么？☀️\n')
     assert '| 平台 | 不登录可以查什么 | 需要登录后再试 |' in text
     assert text.count('|---|---|---|') == 1
-    assert '完整报告已保存：' in text
+    assert '\nFull report saved: ' in text
     assert not text.startswith('{')
     assert cli.main(['setup']) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload['ok']
-    assert payload['result']['installation_report']['markdown'] == text.split('\n完整报告已保存：')[0]
+    assert payload['result']['installation_report']['markdown'] == text.split('\nFull report saved: ')[0]
 
 
 def test_setup_receipt_never_overwrites_a_linked_foreign_file(env, tmp_path):
@@ -637,7 +637,7 @@ def test_uninstall_closes_the_browser_instead_of_refusing(env):
 
 
 def test_skill_lists_every_channel_and_has_no_placeholders(env):
-    for lang in ("zh", "en"):
+    for lang in ("sr", "en"):
         text = manage.render_skill(lang)
         assert "{{" not in text
         for ch in env["chans"]:

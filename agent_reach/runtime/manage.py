@@ -21,6 +21,7 @@ from agent_reach import __version__
 from agent_reach.utils.paths import home_dir
 
 from . import state, tools, update_notice
+from .i18n import message, ui_lang
 from .result import BAD_INPUT, NEED_SETUP, UPSTREAM_BROKEN, ReachError
 
 REPO = update_notice.REPO
@@ -417,25 +418,17 @@ def skill_dir() -> Path:
     return home_dir() / ".agents" / "skills" / SKILL_NAME
 
 
-def _skill_lang() -> str:
-    for var in ("AGENT_REACH_LANG", "LC_ALL", "LC_MESSAGES", "LANG"):
-        v = os.environ.get(var, "").strip().lower()
-        if v.startswith("en"):
-            return "en"
-    return "zh"
-
-
 def render_skill(lang: Optional[str] = None) -> str:
     from importlib.resources import files
 
-    lang = lang or _skill_lang()
+    lang = lang or ui_lang()
     template = files("agent_reach").joinpath("skill").joinpath("SKILL_en.md" if lang == "en" else "SKILL.md").read_text("utf-8")
     labels = {"default": "default", "optional": "optional", "experimental": "experimental"}
     rows = ["| channel | level | actions | login |", "|---|---|---|---|"]
     for ch in _channels():
         login = f"`agent-reach login {ch.name}`" if _has_login(ch) else "-"
         if ch.name == "reddit":
-            login = "浏览器路径按需" if lang == "zh" else "Browser path only, if required"
+            login = message("login_browser_path", lang)
         rows.append(f"| {ch.name} | {labels[ch.level]} | {', '.join(a.name for a in ch.actions)} | {login} |")
     return template.replace("{{CHANNEL_TABLE}}", "\n".join(rows)).replace("{{VERSION}}", __version__)
 

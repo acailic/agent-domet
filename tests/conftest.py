@@ -123,3 +123,9 @@ def isolated_xueqiu_cookie_jar(monkeypatch):
     monkeypatch.setattr(xueqiu, "_cookies_initialized", False)
     yield
     xueqiu._cookie_jar.clear()
+
+
+@pytest.fixture(autouse=True)
+def english_ui(monkeypatch):
+    """Tests assert English UI text whatever locale the machine runs; Serbian tests override."""
+    monkeypatch.setenv("AGENT_REACH_LANG", "en")

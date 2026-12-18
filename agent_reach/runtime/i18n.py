@@ -1,0 +1,61 @@
+"""Language of the text a user reads directly: the installation report and the skill.
+
+Serbian is the primary edition and English the second. Everything inside the
+JSON output stays English; this module only decides which edition to render.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+from typing import Dict, Optional
+
+#: Supported editions, primary first.
+LANGS = ("sr", "en")
+
+#: The explicit override, then the locale variables in order of precedence.
+_VARIABLES = ("AGENT_REACH_LANG", "LC_ALL", "LC_MESSAGES", "LANG")
+
+#: A language code at the start of a locale value, not followed by another letter.
+_LANGUAGE = re.compile(r"(sr|en)(?![a-z])")
+
+
+def _named(value: Optional[str]) -> Optional[str]:
+    """The supported language a locale value names, or None when it names none."""
+    lowered = (value or "").strip().lower()
+    match = _LANGUAGE.match(lowered)
+    return match.group(1) if match else None
+
+
+def ui_lang() -> str:
+    """'sr' or 'en': AGENT_REACH_LANG wins, then the locale; anything else is English."""
+    for name in _VARIABLES:
+        lang = _named(os.environ.get(name))
+        if lang:
+            return lang
+    return "en"
+
+
+#: Short UI strings outside the installation report, by message id and edition.
+MESSAGES: Dict[str, Dict[str, str]] = {
+    "setup_incomplete": {
+        "sr": "Instalacija nije završena",
+        "en": "Setup did not complete",
+    },
+    "report_saved": {"sr": "Puni izveštaj je sačuvan", "en": "Full report saved"},
+    "report_write_error": {
+        "sr": "Izveštaj o instalaciji nije mogao da se sačuva; cela tabela je i dalje u "
+              "installation_report.markdown.",
+        "en": "The installation report could not be saved; the full table is still in "
+              "installation_report.markdown.",
+    },
+    "login_browser_path": {
+        "sr": "Samo preko pregledača, ako je potrebno",
+        "en": "Browser path only, if required",
+    },
+}
+
+
+def message(message_id: str, lang: Optional[str] = None) -> str:
+    """One UI string in `lang` (default: the user's language)."""
+    return MESSAGES[message_id][lang or ui_lang()]
