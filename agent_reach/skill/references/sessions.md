@@ -25,14 +25,8 @@
 
 - Traži prijavu samo kad je stvarno vraćen `NEED_LOGIN` i kad preostali zadatak zaista zahteva taj put. Dugme za prijavu pored teksta nije zahtev za prijavu.
 - `agent-reach login <kanal>` otvara namenski pregledač na stranici za prijavu tog sajta, a korisnik se sam prijavljuje. Ti se ne prijavljuješ umesto korisnika, ne tražiš lozinku i ne ispisuješ kolačiće.
-- Ako `next` u rezultatu navodi dalje korake, uradi ih; neki kanali sa nativnim alatima (npr. Xueqiu) posle prijave traže još `agent-reach login <kanal> --sync`.
+- Ako `next` u rezultatu navodi dalje korake, uradi ih.
 - Kad korisnik završi, ponovo pokreni prvobitnu akciju da proveriš.
-
-## Razlike između platformi
-
-- Pretraga unutar Boss Zhipina ide preko OpenCLI-ja, u deljenom namenskom pregledaču. Ako detalj oglasa pogrešno traži prijavu zbog uzvodnog alata, ne traži od korisnika da se prijavljuje više puta.
-- Bilibili predaje postojeću prijavu zvaničnom alatu komandne linije Bilibilija samo pri čitanju titlova; obična pretraga ne priprema pregledač.
-- Akcije zajednice na Xueqiu zahtevaju prijavu; sesija ističe posle nekoliko sati, pa se korak prijave ponavlja.
 
 ## Odjava i uklanjanje
 

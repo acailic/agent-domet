@@ -69,8 +69,6 @@ The first time a site is used, if the user's Chrome is connected to the OpenCLI 
 - `helloworld wage` returns the statistics of one role in EUR, as the site publishes them; send the slug as on the site (`senior-backend-developer`).
 - `nekretnine`: `latest` and `watch` cover 4zida only; CityExpert and nekretnine.rs are covered by `search` and `read`.
 - `kupujemprodajem` and `polovniautomobili` are experimental: the sites sit behind Cloudflare, so `UPSTREAM_BROKEN` and `PLATFORM_BLOCKED` are possible.
-- Xiaohongshu read returns text descriptions only; never claim to understand the images or video.
-- When a Boss Zhipin search result has `salary_encoded=true`, never guess the salary digits; read the job link for the readable salary in the detail.
 - What each platform offers publicly and what Reach adds is in [Capability scope](references/capabilities_en.md): read it when the user asks "what can it get / is it complete" or you need to judge completeness.
 
 ## Channels

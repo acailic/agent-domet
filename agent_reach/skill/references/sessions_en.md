@@ -25,14 +25,8 @@ Read this when the user wants to log in, log out or switch accounts, or when a r
 
 - Ask for a login only when `NEED_LOGIN` was really returned and the remaining task really needs that path. A login button next to the text is not a request to log in.
 - `agent-reach login <channel>` opens the dedicated browser on that site's login page, and the user logs in themselves. You never log in for the user, never ask for a password and never print cookies.
-- When `next` in the result names further steps, do them; some channels with native tools (Xueqiu, for example) need `agent-reach login <channel> --sync` once more after the login.
+- When `next` in the result names further steps, do them.
 - When the user is done, run the original action again to verify.
-
-## Differences between platforms
-
-- In-site search on Boss Zhipin goes through OpenCLI, in the shared dedicated browser. When a job detail wrongly asks for a login because of the upstream tool, do not make the user log in again and again.
-- Bilibili hands an existing login to Bilibili's official command-line tool only when subtitles are read; an ordinary search prepares no browser.
-- Xueqiu community actions need a login; the session expires after a few hours, so the login step is repeated.
 
 ## Logging out and removing
 

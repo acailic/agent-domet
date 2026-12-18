@@ -69,8 +69,6 @@ Prvi put kad se neki sajt koristi, ako je korisnikov Chrome povezan sa OpenCLI e
 - `helloworld wage` vraća statistiku jedne pozicije u EUR, onako kako je sajt objavljuje; slug pošalji kao na sajtu (`senior-backend-developer`).
 - `nekretnine`: `latest` i `watch` pokrivaju samo 4zida; CityExpert i nekretnine.rs pokrivaju `search` i `read`.
 - `kupujemprodajem` i `polovniautomobili` su eksperimentalni: sajtovi su iza Cloudflare-a, pa su `UPSTREAM_BROKEN` i `PLATFORM_BLOCKED` mogući.
-- Xiaohongshu `read` vraća samo tekstualni opis; nikad ne tvrdi da razumeš slike ni video.
-- Kad rezultat pretrage na Boss Zhipinu ima `salary_encoded=true`, nikad ne pogodaj cifre plate; čitaj link oglasa za čitljivu platu u detaljima.
 - Šta svaka platforma nudi javno, a šta Reach dodaje, je u [Obim mogućnosti](references/capabilities.md): čitaj kad korisnik pita „šta može da dobije“ ili „da li je kompletno“, ili kad treba da proceniš potpunost.
 
 ## Kanali
