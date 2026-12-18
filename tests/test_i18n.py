@@ -91,3 +91,49 @@ def test_setup_text_console_lines_follow_the_ui_language(capsys, monkeypatch):
     monkeypatch.setattr(manage, "setup", broken)
     assert cli.main(["setup", "--text"]) == 1
     assert capsys.readouterr().out == "Instalacija nije završena: UPSTREAM_BROKEN install failed\n\n"
+
+
+def _description(edition: str) -> str:
+    """The folded `description` field of one skill edition's frontmatter."""
+    import yaml
+
+    text = (SKILL_DIR / edition).read_text(encoding="utf-8")
+    return yaml.safe_load(text.split("---\n", 2)[1])["description"]
+
+
+SERBIAN_TRIGGERS = ("N1", "RTS", "Danas", "Infostud", "Startit", "Joberty", "HelloWorld.rs",
+                    "Raskrikavanje", "Istinomer", "4zida", "CityExpert", "KupujemProdajem",
+                    "PolovniAutomobili", "TikTok")
+
+
+@pytest.mark.parametrize("edition", ["SKILL.md", "SKILL_en.md"])
+def test_skill_description_names_the_serbian_sources_and_stays_under_the_limit(edition):
+    description = _description(edition)
+    for name in SERBIAN_TRIGGERS:
+        assert name in description, f"{edition}: {name}"
+    assert len(description) <= 1024, edition  # the Agent Skills frontmatter limit
+
+
+@pytest.mark.parametrize("edition", ["SKILL.md", "SKILL_en.md"])
+def test_skill_routes_locally_and_names_its_own_fork(edition):
+    text = (SKILL_DIR / edition).read_text(encoding="utf-8")
+    assert "MCP" not in text
+    assert "Panniantong" not in text
+
+
+@pytest.mark.parametrize("lang", ["sr", "en"])
+def test_rendered_skill_has_no_chinese_and_starts_with_the_serbian_channels(lang):
+    from agent_reach.channels import ALL_CHANNELS
+    from agent_reach.runtime import manage
+
+    text = manage.render_skill(lang)
+    assert not has_cjk(text)
+    # The channel table is the one with this header; the error-code table comes earlier.
+    lines = text.splitlines()
+    names = []
+    for line in lines[lines.index("| channel | level | actions | login |") + 2:]:
+        if not line.startswith("| "):
+            break
+        names.append(line.split("|")[1].strip())
+    serbian = [channel.name for channel in ALL_CHANNELS[:11]]
+    assert names[:11] == serbian

@@ -1,16 +1,18 @@
 ---
 name: agent-reach
 description: >
-  Read-only access to platform content: search, read posts, view comments, fetch subtitles, stock quotes and jobs.
-  Use when the user mentions or pastes a link from Xiaohongshu, Bilibili, Twitter/X, Reddit,
-  YouTube (subtitles, transcripts), GitHub, V2EX, Xueqiu/stock quotes, LinkedIn/Boss Zhipin jobs,
-  Instagram, Facebook or Xiaoyuzhou podcasts; or says "search / look up / read this link" and your built-in
-  web search or fetch is unavailable, fails, or misses the body;
-  or wants to install, add/remove a platform, log in/out, check status, update or uninstall Agent Reach.
-  Does not: post, comment, like, message or any other write; never logs in for the user or asks for passwords.
-  Prefer your own tools for public content; Reach fills the gaps.
+  Read-only access to platform content: search, read, comments, subtitles, jobs and salaries.
+  Use when the user mentions or pastes a link from Serbian sources: N1, RTS, Danas, Nova, Vreme,
+  RSE, BIRN (news); Raskrikavanje, Istinomer (fact-checks); Infostud, Startit, Joberty,
+  HelloWorld.rs (jobs, salaries); Innovation Fund (startup funding); 4zida, CityExpert,
+  nekretnine.rs (real estate); KupujemProdajem, PolovniAutomobili (classifieds); TikTok trending
+  songs; or from X/Twitter, Reddit, YouTube (subtitles, transcripts), GitHub, LinkedIn, Instagram,
+  Facebook; or says "search, look up, read this" while your own web search or fetch is unavailable,
+  fails or misses the body; or wants to install, add or remove a platform, log in or out, check
+  status, update or uninstall Agent Reach. Never posts, comments, likes or messages; never logs in
+  for the user or asks for passwords. Public content: prefer your own tools; Reach fills the gaps.
 metadata:
-  homepage: https://github.com/Panniantong/Agent-Reach
+  homepage: https://github.com/acailic/agent-domet
   version: "{{VERSION}}"
 ---
 
@@ -20,18 +22,17 @@ One command for every platform: `agent-reach`. Read-only; prints one JSON object
 
 ## Choosing a route
 
-1. **Check for Agent Reach MCP first**: before acting, inspect the current session's tool list for mounted `agent-reach` MCP tools (such as `search`, `read`, `creator_inspect`, `people_resolve`, `trend_scan`).
-2. **MCP mounted and covers the target platform → use MCP directly**: call the MCP tools right away. Do **not** announce "using the agent-reach skill", read `references/*.md`, or run local `agent-reach` / `opencli` shell commands.
-3. **MCP not installed, or target local channel / private session is outside MCP coverage → use this local skill**: say "using the agent-reach skill (channel X)" first (once invoked, these rules apply for the whole session), then route as follows:
-   - For public content, use your own search/read tools first (optionally `site:domain`). Check body text, comments and subtitles separately; when they are enough, answer directly without adding channels or logging in.
-   - Use Reach when your tools are unavailable, the result lacks what the user needs, or the user wants a site action a channel declares. Unsure of actions and params? Run `agent-reach channels`.
-   - An added channel (a default one, or one added with `add`) sends search/read straight to its site tool. For channels not added yet, search/read first try anonymous public web access; results mark it with `backend: public-web`. `--backend public-web` limits to public web; `--backend <backend>` picks a site tool.
-   - A platform name or link only identifies the source; it never triggers install or login by itself.
-   - Snippets, page shells, comment counts and subtitle track lists are not body text, comments or subtitles; say which you have. If the user skips login, still deliver the public results already gathered.
+Use this local skill: say "using the agent-reach skill (channel X)" first (once invoked, these rules apply for the whole session), then route as follows:
+
+- For public content, use your own search/read tools first (optionally `site:domain`). Check body text, comments and subtitles separately; when they are enough, answer directly without adding channels or logging in.
+- Use Reach when your tools are unavailable, the result lacks what the user needs, or the user wants a site action a channel declares. Unsure of actions and params? Run `agent-reach channels`.
+- An added channel (a default one, or one added with `add`) sends search/read straight to its site tool. For channels not added yet, search/read first try anonymous public web access; results mark it with `backend: public-web`. `--backend public-web` limits to public web; `--backend <backend>` picks a site tool.
+- A platform name or link only identifies the source; it never triggers install or login by itself.
+- Snippets, page shells, comment counts and subtitle track lists are not body text, comments or subtitles; say which you have. If the user skips login, still deliver the public results already gathered.
 
 ```bash
 agent-reach channels                      # actions and params per channel
-agent-reach <channel> <action> [args]     # e.g. agent-reach bilibili search "rust async" --limit 5
+agent-reach <channel> <action> [args]     # e.g. agent-reach news search "inflacija" --limit 5
 agent-reach read <url>                    # picks the channel from the URL
 ```
 
@@ -43,8 +44,8 @@ agent-reach read <url>                    # picks the channel from the URL
 | error.code | What to do |
 |---|---|
 | `NEED_SETUP` | Missing dependency or key. Run `agent-reach add <channel>` as hinted; for a key, the user provides it, then `agent-reach configure <key>` |
-| `NEED_LOGIN` | Keep existing results and tell the user login is needed; `agent-reach login <channel>` opens the browser and the user logs in themselves. Never log in for them or ask for a password |
-| `UPSTREAM_BROKEN` | This platform is temporarily not working; `message` is what was reported. Tell the user which platform is unavailable and roughly why, by platform name, without naming tools; run `agent-reach update` once, after they agree, only if the message points to an outdated tool; never retry in a loop |
+| `NEED_LOGIN` | Keep existing results and tell the user login is needed; `agent-reach login <channel>` opens the browser and the user logs in themselves. Never log in for the user or ask for a password |
+| `UPSTREAM_BROKEN` | This platform is temporarily not working; `message` is what was reported. Tell the user which platform is unavailable and roughly why, by platform name, without naming tools; run `agent-reach update` once, after the user agrees, only if the message points to an outdated tool; never retry in a loop |
 | `TIMEOUT` | Check the failed stage and channel status (`agent-reach doctor --text`); do not retry or reopen windows in a loop |
 | `RATE_LIMITED` | The platform rate-limited; Reach paused the channel. Wait `retry_after_seconds`; do not switch backends |
 | `PLATFORM_BLOCKED` | The platform wants verification (captcha/risk check). Stop; the user resolves it on the official page. Do not switch accounts or backends |
@@ -58,13 +59,18 @@ On `PLATFORM_BLOCKED`, `RATE_LIMITED`, `NEED_LOGIN` or `BUSY`, stop this attempt
 
 All browser channels share one dedicated browser (CloakBrowser preferred, falling back to installed Chrome). It runs headless by default, closes after 10 idle minutes and reopens on the next call. Calls may run in parallel, including from subagents: up to 2 per platform and 4 in total run at once, the rest wait in line, and two searches on the same platform start at least 10 seconds apart.
 
-The first time a site is used, if the user's Chrome is connected to the OpenCLI extension, that site's login is copied once into the dedicated browser and reused afterwards; only that site is copied and the source browser is untouched. Only when the login has expired or there is no source to copy from does the user run `agent-reach login <channel>` and log in themselves. Refreshing, choosing a source and logging out are in [Sessions](references/sessions.md): read it when the user wants to log in, log out or switch accounts, or on `NEED_LOGIN`.
+The first time a site is used, if the user's Chrome is connected to the OpenCLI extension, that site's login is copied once into the dedicated browser and reused afterwards; only that site is copied and the source browser is untouched. Only when the login has expired or there is no source to copy from does the user run `agent-reach login <channel>` and log in themselves. Refreshing, choosing a source and logging out are in [Sessions](references/sessions_en.md): read it when the user wants to log in, log out or switch accounts, or on `NEED_LOGIN`.
 
 ## Platform notes
 
+- Startit has few remote listings: when there are none, `latest --rad remote` returns `NOT_FOUND`; for remote jobs use `joberty --location "Remote (Serbia)"`.
+- `factcheck`: articles on `istinomer.rs` go through the web route because the domain sits behind Cloudflare; `istinomer.org` serves HTML directly.
+- `helloworld wage` returns the statistics of one role in EUR, as the site publishes them; send the slug as on the site (`senior-backend-developer`).
+- `nekretnine`: `latest` and `watch` cover 4zida only; CityExpert and nekretnine.rs are covered by `search` and `read`.
+- `kupujemprodajem` and `polovniautomobili` are experimental: the sites sit behind Cloudflare, so `UPSTREAM_BROKEN` and `PLATFORM_BLOCKED` are possible.
 - Xiaohongshu read returns text descriptions only; never claim to understand the images or video.
 - When a Boss Zhipin search result has `salary_encoded=true`, never guess the salary digits; read the job link for the readable salary in the detail.
-- What each platform offers publicly and what Reach adds is in [Capability scope](references/capabilities.md): read it when the user asks "what can it get / is it complete" or you need to judge completeness.
+- What each platform offers publicly and what Reach adds is in [Capability scope](references/capabilities_en.md): read it when the user asks "what can it get / is it complete" or you need to judge completeness.
 
 ## Channels
 
@@ -90,7 +96,7 @@ After `agent-reach setup`, show `result.installation_report.markdown` to the use
 | Another AI should use it | `agent-reach skill link <that AI's skills folder>`; `agent-reach skill` shows where it is placed now |
 | An AI should not get it user-wide (e.g. registered per project) | `agent-reach skill unlink <that AI's skills folder>`; setup and update no longer put it back |
 
-Troubleshooting, browser maintenance and uninstall details are in [Maintenance](references/maintenance.md): read it when an update fails, the browser will not start, or the user wants to uninstall.
+Troubleshooting, browser maintenance and uninstall details are in [Maintenance](references/maintenance_en.md): read it when an update fails, the browser will not start, or the user wants to uninstall.
 
 ## When there is a new version
 
