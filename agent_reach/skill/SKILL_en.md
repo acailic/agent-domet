@@ -4,7 +4,8 @@ description: >
   Read-only access to platform content: search, read, comments, subtitles, jobs and salaries.
   Use when the user mentions or pastes a link from Serbian sources: N1, RTS, Danas, Nova, Vreme,
   RSE, BIRN (news); Raskrikavanje, Istinomer (fact-checks); Infostud, Startit, Joberty,
-  HelloWorld.rs (jobs, salaries); Innovation Fund (startup funding); 4zida, CityExpert,
+  HelloWorld.rs (jobs, salaries); the Innovation Fund / Fond za inovacionu delatnost (startup
+  funding); 4zida, CityExpert,
   nekretnine.rs (real estate); KupujemProdajem, PolovniAutomobili (classifieds); TikTok trending
   songs; or from X/Twitter, Reddit, YouTube (subtitles, transcripts), GitHub, LinkedIn, Instagram,
   Facebook; or says "search, look up, read this" while your own web search or fetch is unavailable,

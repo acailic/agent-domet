@@ -14,6 +14,9 @@ SKILL_DIR = ROOT / "agent_reach" / "skill"
 #: Chinese characters, Japanese kana and Korean hangul: none belongs in this fork's text.
 _CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]")
 
+#: Singular imperatives address the agent. The report is read by the user, whom it addresses formally.
+_SINGULAR_IMPERATIVE = re.compile(r"\b(?:nađi|čitaj|vidi|probaj|pretraži|proveri)\b")
+
 
 def has_cjk(text: str) -> bool:
     return _CJK.search(text) is not None
@@ -47,9 +50,14 @@ def test_ui_lang_picks_the_first_variable_that_names_a_language(clean_language_e
     assert i18n.ui_lang() == expected
 
 
-def test_ui_lang_needs_a_language_not_just_its_first_letters(clean_language_env):
-    clean_language_env.setenv("LANG", "environment")
-    assert i18n.ui_lang() == "en"
+@pytest.mark.parametrize(("variables", "expected"), [
+    ({"LANG": "environment"}, "en"),
+    ({"LC_ALL": "environ", "LANG": "sr_RS.UTF-8"}, "sr"),
+])
+def test_ui_lang_needs_a_language_not_just_its_first_letters(clean_language_env, variables, expected):
+    for name, value in variables.items():
+        clean_language_env.setenv(name, value)
+    assert i18n.ui_lang() == expected
 
 
 def test_every_message_exists_in_both_languages():
@@ -101,9 +109,11 @@ def _description(edition: str) -> str:
     return yaml.safe_load(text.split("---\n", 2)[1])["description"]
 
 
-SERBIAN_TRIGGERS = ("N1", "RTS", "Danas", "Infostud", "Startit", "Joberty", "HelloWorld.rs",
-                    "Raskrikavanje", "Istinomer", "4zida", "CityExpert", "KupujemProdajem",
-                    "PolovniAutomobili", "TikTok")
+#: A user says one of these, or pastes a link that carries it, to mean a Serbian source.
+SERBIAN_TRIGGERS = ("N1", "RTS", "Danas", "Nova", "Vreme", "RSE", "BIRN", "Raskrikavanje", "Istinomer",
+                    "Infostud", "Startit", "Joberty", "HelloWorld.rs", "Fond za inovacionu delatnost",
+                    "4zida", "CityExpert", "nekretnine.rs", "KupujemProdajem", "PolovniAutomobili",
+                    "TikTok")
 
 
 @pytest.mark.parametrize("edition", ["SKILL.md", "SKILL_en.md"])
@@ -154,10 +164,13 @@ def test_capabilities_cover_every_registered_channel_in_registry_order(edition):
 
 
 @pytest.mark.parametrize("edition", ["SKILL.md", "SKILL_en.md"])
-def test_skill_editions_link_only_existing_references(edition):
+def test_skill_editions_link_only_references_in_their_own_language(edition):
     text = (SKILL_DIR / edition).read_text(encoding="utf-8")
-    for target in re.findall(r"\]\((references/[^)]+)\)", text):
+    targets = re.findall(r"\]\((references/[^)]+)\)", text)
+    assert targets, edition
+    for target in targets:
         assert (SKILL_DIR / target).is_file(), target
+        assert target.endswith("_en.md") == edition.endswith("_en.md"), target
 
 
 def _setup_result(failing=()):
@@ -196,6 +209,47 @@ def test_installation_report_names_a_failed_install_and_the_language_defaults_to
     assert installation_report(_setup_result()) == installation_report(_setup_result(), "sr")
 
 
+def test_the_report_renders_the_upgrade_lines_in_both_languages():
+    from agent_reach.runtime.onboarding import installation_report
+
+    result = {**_setup_result(), "migration": {"suggested_channels": ["twitter"]},
+              "old_copies": {"removed": 1, "failed": [{"kind": "pipx", "path": "/x/agent-reach"}]}}
+    serbian = installation_report(result, "sr")
+    english = installation_report(result, "en")
+    assert "**Ova nadogradnja je došla sa stare verzije (1.5):**" in serbian
+    assert ("- Ranije ste koristili X / Twitter; ako želite da ih i dalje koristite, "
+            "recite „dodaj XX“.") in serbian
+    assert "- Stara kopija nije mogla da se obriše; pokrenite: `pipx uninstall agent-reach`" in serbian
+    assert "**This upgrade came from the old version (1.5):**" in english
+    assert '- You used to use X / Twitter; to keep using them, just say "add XX".' in english
+    assert "- An old copy could not be removed; run: `pipx uninstall agent-reach`" in english
+
+
+class _Clock:
+    """A stand-in for `datetime` that always reports the given hour."""
+
+    def __init__(self, hour: int):
+        self.hour = hour
+
+    def now(self):
+        return self
+
+
+@pytest.mark.parametrize(("hour", "serbian", "english"), [
+    (5, "Dobro jutro. Šta da potražimo? ☀️", "Good morning. What shall we look up? ☀️"),
+    (11, "Dobar dan. Šta da potražimo?", "Good day. What shall we look up?"),
+    (14, "Dobro popodne. Šta da potražimo?", "Good afternoon. What shall we look up?"),
+    (18, "Dobro veče. Šta da potražimo?", "Good evening. What shall we look up?"),
+    (23, "Kasno je. Šta da potražimo? 🌙", "It is late. What shall we look up? 🌙"),
+])
+def test_the_greeting_follows_the_local_hour_in_both_languages(monkeypatch, hour, serbian, english):
+    from agent_reach.runtime import onboarding
+
+    monkeypatch.setattr(onboarding, "datetime", _Clock(hour))
+    assert onboarding._local_greeting("sr") == serbian
+    assert onboarding._local_greeting("en") == english
+
+
 def test_report_tables_cover_exactly_the_registered_channels_in_both_editions():
     from agent_reach.channels import ALL_CHANNELS
     from agent_reach.runtime import onboarding
@@ -206,37 +260,57 @@ def test_report_tables_cover_exactly_the_registered_channels_in_both_editions():
     assert set(onboarding._CAPABILITY_LIMITS) <= names
 
 
+def test_the_serbian_report_cells_address_the_user_formally():
+    from agent_reach.runtime import onboarding
+
+    for name, cells in onboarding._QUICK_ACCESS.items():
+        for cell in cells:
+            assert not _SINGULAR_IMPERATIVE.search(cell["sr"]), (name, cell["sr"])
+
+
 def _pairs(value):
+    """Every language pair in a table cell, whatever holds it."""
     if isinstance(value, dict):
-        return [value]
-    return [pair for item in value for pair in _pairs(item)]
+        if set(value) == {"sr", "en"}:
+            return [value]
+        value = list(value.values())
+    if isinstance(value, (list, tuple)):
+        return [pair for item in value for pair in _pairs(item)]
+    return []
 
 
 def test_every_report_string_has_a_serbian_and_an_english_edition():
     from agent_reach.runtime import onboarding
 
     tables = (onboarding._PUBLIC_ACCESS, onboarding._CAPABILITY_LIMITS, onboarding._QUICK_ACCESS,
-              onboarding._DISPLAY_NAMES, onboarding._STATUS_LABELS, onboarding._TEXT)
+              onboarding._DISPLAY_NAMES, onboarding._STATUS_LABELS, onboarding._TEXT,
+              onboarding._UPGRADE_TEXT, onboarding._HEADER, onboarding._GREETINGS,
+              (onboarding._NIGHT_GREETING,))
     for table in tables:
-        for name, value in table.items():
-            pairs = _pairs(value) if not isinstance(value, str) else [onboarding._pair(value, value)]
-            assert pairs, name
+        rows = table.values() if isinstance(table, dict) else table
+        for row in rows:
+            pairs = _pairs(row)
+            assert pairs, row
             for pair in pairs:
-                assert set(pair) == {"sr", "en"}, (name, pair)
-                assert all(pair[lang].strip() for lang in ("sr", "en")), (name, pair)
+                assert set(pair) == {"sr", "en"}, pair
+                assert all(pair[lang].strip() for lang in ("sr", "en")), pair
 
 
-def test_setup_json_carries_english_only():
+def test_setup_json_carries_english_only(monkeypatch):
     from agent_reach.channels import ALL_CHANNELS
-    from agent_reach.runtime.onboarding import capability_summary
+    from agent_reach.runtime import onboarding
 
-    summary = capability_summary(ALL_CHANNELS, [{"channel": "twitter", "status": "needs_login"}])
+    monkeypatch.setenv("AGENT_REACH_LANG", "sr")  # a Serbian UI still gets an English setup JSON
+    summary = onboarding.capability_summary(
+        ALL_CHANNELS, [{"channel": "twitter", "status": "needs_login"}])
     assert [entry["channel"] for entry in summary["channels"]] == [ch.name for ch in ALL_CHANNELS]
-    assert "Reach" in summary["message"] and not has_cjk(summary["message"])
-    assert not has_cjk(summary["evidence_note"])
+    assert not has_cjk(summary["message"] + summary["evidence_note"])
+    assert "the tested action needs a login" in summary["message"]
     for entry in summary["channels"]:
-        assert not has_cjk(entry["public_access"]) and not any(has_cjk(x) for x in entry["limits"])
-        assert not has_cjk(entry["authentication"]["note"])
+        name = entry["channel"]
+        assert entry["public_access"] == onboarding._PUBLIC_ACCESS[name]["en"], name
+        assert entry["limits"] == [pair["en"] for pair in onboarding._CAPABILITY_LIMITS.get(name, [])], name
+        assert entry["authentication"]["note"] == onboarding._AUTHENTICATION_NOTE, name
 
 
 @pytest.mark.parametrize("module", [

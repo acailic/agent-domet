@@ -11,7 +11,7 @@ description: >
   čitanje nije dostupno, ne uspeva ili ne daje ceo tekst; ili želi da instalira, doda ili ukloni
   platformu, da se prijavi ili odjavi, da vidi status, da nadogradi ili ukloni Agent Reach.
   Nikad ne objavljuje, ne komentariše, ne lajkuje, ne šalje poruke; ne prijavljuje se umesto
-  korisnika i ne traži lozinke. Javni sadržaj: prvo sopstveni alati; Reach popunjava rupice.
+  korisnika i ne traži lozinke. Javni sadržaj: prvo sopstveni alati; Reach dopunjuje ono što nedostaje.
 metadata:
   homepage: https://github.com/acailic/agent-domet
   version: "{{VERSION}}"
@@ -40,7 +40,7 @@ agent-reach read <url>                    # bira kanal po linku
 ## Rezultati i greške
 
 - `ok: true` → sadržaj je u `items`; svaka stavka ima `title / url / author / published_at / text`, a sirovi podaci u `raw`.
-- `ok: false` → grani se po `error.code` i prati `error.hint`:
+- `ok: false` → postupaj prema `error.code` i prati `error.hint`:
 
 | error.code | Šta da uradiš |
 |---|---|

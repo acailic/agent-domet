@@ -1,7 +1,7 @@
 """Read-only session discovery and explicit connection choices. Never logs a user in.
 
 The installation report is shown to the user directly, so each of its strings exists in
-Serbian and English (`_pair` holds both editions). The setup JSON is always English.
+Serbian and English (`_pair` holds both editions). The rest of the setup JSON is English.
 Which edition is rendered is decided in runtime/i18n.py.
 """
 import json
@@ -143,7 +143,7 @@ _CAPABILITY_LIMITS: Dict[str, List[Pair]] = {
     'startit': [_pair("Remote listings are rare; with none, `latest --rad remote` returns NOT_FOUND.",
                       "Remote oglasi su retki; kad ih nema, `latest --rad remote` vraća NOT_FOUND.")],
     'helloworld': [_pair("`wage` returns one role's statistics in EUR, as the site publishes them.",
-                         "`wage` vraća statistiku jedne pozicije u EUR, onako kako ih sajt "
+                         "`wage` vraća statistiku jedne pozicije u EUR, onako kako je sajt "
                          "objavljuje.")],
     'startutfunds': [_pair("Private VC funds have no public database; use `search` or `web search`.",
                            "Privatni VC fondovi nemaju javnu bazu; koristite `search` ili "
@@ -225,33 +225,33 @@ _QUICK_ACCESS: Dict[str, tuple] = {
     'polovniautomobili': (_EVERYTHING_EXPERIMENTAL, _NONE),
     'tiktokcharts': (_EVERYTHING_EXPERIMENTAL, _NONE),
     'github': (_pair("✅ find projects, read docs, see discussions and comments",
-                     "✅ nađi projekte, čitaj dokumentaciju, vidi diskusije i komentare"), _NONE),
+                     "✅ nađite projekte, čitajte dokumentaciju, vidite diskusije i komentare"), _NONE),
     'youtube': (_pair("✅ find videos, read descriptions, read subtitles",
-                      "✅ nađi videe, čitaj opise, čitaj titlove"), _NONE),
+                      "✅ nađite videe, čitajte opise, čitajte titlove"), _NONE),
     'web': (_pair("✅ search, read pages", "✅ pretraga, čitanje stranica"), _NONE),
     'reddit': (_pair("✅ search posts, read bodies, see comments",
-                     "✅ pretraži objave, čitaj tekst, vidi komentare"), _NONE),
-    'linkedin': (_pair("✅ find jobs, read public details", "✅ nađi poslove, čitaj javne detalje"),
+                     "✅ pretražite objave, čitajte tekst, vidite komentare"), _NONE),
+    'linkedin': (_pair("✅ find jobs, read public details", "✅ nađite poslove, čitajte javne detalje"),
                  _pair("❌ in-site search", "❌ pretraga na sajtu")),
     'twitter': (_pair("✅ search snippets, try the original",
-                      "✅ izvodi iz pretrage, probaj original"),
+                      "✅ izvodi iz pretrage, probajte original"),
                 _pair("❌ search tweets, see activity, see replies",
                       "❌ pretraga tvitova, aktivnost, odgovori")),
     'facebook': (_pair("✅ search snippets", "✅ izvodi iz pretrage"),
                  _pair("❌ in-site search, see pages", "❌ pretraga na sajtu, stranice")),
-    'instagram': (_pair("✅ read bios", "✅ čitaj biografije"),
+    'instagram': (_pair("✅ read bios", "✅ čitajte biografije"),
                   _pair("❌ find users, see profiles, see posts",
-                        "❌ traži korisnike, vidi profile, vidi objave")),
-    'bilibili': (_pair("✅ find videos, read descriptions", "✅ nađi videe, čitaj opise"),
-                 _pair("❌ read subtitles", "❌ čitaj titlove")),
-    'xiaohongshu': (_pair("✅ search snippets, find links", "✅ izvodi iz pretrage, nađi linkove"),
+                        "❌ tražite korisnike, vidite profile, vidite objave")),
+    'bilibili': (_pair("✅ find videos, read descriptions", "✅ nađite videe, čitajte opise"),
+                 _pair("❌ read subtitles", "❌ čitajte titlove")),
+    'xiaohongshu': (_pair("✅ search snippets, find links", "✅ izvodi iz pretrage, nađite linkove"),
                     _pair("❌ in-site search, read bodies, see comments",
-                          "❌ pretraga na sajtu, čitaj tekst, vidi komentare")),
-    'boss': (_pair("✅ search titles, find links", "✅ pretraži naslove, nađi linkove"),
-             _pair("❌ in-site search, read details", "❌ pretraga na sajtu, čitaj detalje")),
-    'v2ex': (_pair("✅ read topics, see replies", "✅ čitaj teme, vidi odgovore"), _NONE),
-    'xueqiu': (_pair("✅ find stocks, check quotes", "✅ nađi deonice, proveri kotacije"),
-               _pair("❌ see hot posts, see hot stocks", "❌ vidi popularne postove i deonice")),
+                          "❌ pretraga na sajtu, čitajte tekst, vidite komentare")),
+    'boss': (_pair("✅ search titles, find links", "✅ pretražite naslove, nađite linkove"),
+             _pair("❌ in-site search, read details", "❌ pretraga na sajtu, čitajte detalje")),
+    'v2ex': (_pair("✅ read topics, see replies", "✅ čitajte teme, vidite odgovore"), _NONE),
+    'xueqiu': (_pair("✅ find stocks, check quotes", "✅ nađite deonice, proverite kotacije"),
+               _pair("❌ see hot posts, see hot stocks", "❌ vidite popularne postove i deonice")),
     'xiaoyuzhou': (_pair("🔑 transcription needs a key", "🔑 transkripcija traži ključ"), _NONE),
 }
 
@@ -393,8 +393,8 @@ _UPGRADE_TEXT: Dict[str, Pair] = {
                      "iskoristi prijavu iz vašeg Chrome-a."),
     'own_tools': _pair("- Command-line tools you installed yourself earlier (such as twitter-cli, "
                        "bili) were left as they are; nothing was deleted.",
-                       "- Komandne alate koje ste ranije sami instalirali (npr. twitter-cli, bili) "
-                       "ništa nije diralo; nisu obrisani."),
+                       "- Komandni alati koje ste ranije sami instalirali (npr. twitter-cli, bili) "
+                       "nisu dirani; ništa nije obrisano."),
     'suggested': _pair("- You used to use {names}; to keep using them, just say \"add XX\".",
                        "- Ranije ste koristili {names}; ako želite da ih i dalje koristite, recite "
                        "„dodaj XX“."),

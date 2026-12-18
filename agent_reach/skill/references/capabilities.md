@@ -5,7 +5,7 @@
 ## Tri nivoa
 
 - **Javna putanja koju agent može da proba**: agentov sopstveni alat za web, nativni alat ili javni interfejs možda već pokriva zadatak; ne traži instalaciju pregledača ni prijavu. Odgovori prema dokazu koji je stvarno dobijen.
-- **Šta Reach dodaje**: akcije koje tekuće izdanje objavljuje, vidite `agent-reach channels`. Kad je potrebno podešavanje, prvo se koristi sesija sačuvana u namenskom pregledaču; korisnik se sam prijavljuje tek kad izabrani put stvarno traži prijavu.
+- **Šta Reach dodaje**: akcije koje tekuće izdanje objavljuje, vidi `agent-reach channels`. Kad je potrebno podešavanje, prvo se koristi sesija sačuvana u namenskom pregledaču; korisnik se sam prijavljuje tek kad izabrani put stvarno traži prijavu.
 - **Provereno na ovom računaru**: samo akcije koje su nedavno uspele na lokalnoj probi; instalacija, sačuvana sesija i dostupnost mreže nisu isto što i uspeh akcije.
 
 ## Kanali u ovom izdanju
