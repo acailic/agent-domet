@@ -321,3 +321,10 @@ def test_setup_json_carries_english_only(monkeypatch):
 def test_code_outside_the_detectors_contains_no_chinese(module):
     path = ROOT / "agent_reach" / module
     assert not has_cjk(path.read_text(encoding="utf-8")), path
+
+
+def test_the_suite_stays_english_on_a_serbian_machine(monkeypatch):
+    """Other tests assert English UI text; the autouse fixture keeps them green on any locale."""
+    for var in ("LC_ALL", "LC_MESSAGES", "LANG"):
+        monkeypatch.setenv(var, "sr_RS.UTF-8")
+    assert i18n.ui_lang() == "en"

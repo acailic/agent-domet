@@ -43,15 +43,15 @@ class Web(_Base):
 
 
 class Vid(_Base):
-    name, level, actions, tools = "vid", "default", _actions(), ("bili-cli",)
+    name, level, actions, tools = "vid", "default", _actions(), ("cloakbrowser",)
 
 
-class Bili(_Base):
-    name, level, actions, tools = "bili", "optional", _actions(), ("bili-cli",)
+class Cap(_Base):
+    name, level, actions, tools = "cap", "optional", _actions(), ("cloakbrowser",)
 
 
-class Bili2(_Base):
-    name, level, actions, tools = "bili2", "optional", _actions(), ("bili-cli",)
+class Cap2(_Base):
+    name, level, actions, tools = "cap2", "optional", _actions(), ("cloakbrowser",)
 
 
 class Needy(_Base):
@@ -93,7 +93,7 @@ def env(monkeypatch):
     monkeypatch.setitem(tools.TOOLS, "mcporter", tools.Tool("mcporter", "npm", "mcporter", ("mcporter",), needs=("node",)))
     monkeypatch.setitem(tools._BY_COMMAND, "mcporter", tools.TOOLS["mcporter"])
     monkeypatch.setenv("PATH", os.environ.get("PATH", ""))  # cli.main extends PATH; restore it
-    chans = [Web(), Vid(), Bili(), Bili2(), Needy(), Site(), Site2(), Linky()]
+    chans = [Web(), Vid(), Cap(), Cap2(), Needy(), Site(), Site2(), Linky()]
     monkeypatch.setattr(manage, "_channels", lambda: chans)
     system = {}  # command -> path the "user's PATH" has
     monkeypatch.setattr(tools.shutil, "which", lambda c, *a, **k: system.get(c))
@@ -148,36 +148,41 @@ def _user_copy(env, command, version):
 
 
 def test_private_copy_wins_over_path(env):
-    env["system"]["bili"] = "/usr/bin/bili"
-    assert tools.resolve("bili") == "/usr/bin/bili"
-    tools.ensure("bili-cli")
-    assert tools.resolve("bili") == str(tools._private_bin(tools.TOOLS["bili-cli"], "bili"))
+    env["system"]["cloakbrowser"] = "/usr/bin/cloakbrowser"
+    assert tools.resolve("cloakbrowser") == "/usr/bin/cloakbrowser"
+    tools.ensure("cloakbrowser")
+    tools.ensure("node")
+    assert tools.resolve("npm") == str(
+        tools._private_bin(tools.TOOLS["node"], "npm"))
+    assert tools.resolve("cloakbrowser") == str(tools._private_bin(tools.TOOLS["cloakbrowser"], "cloakbrowser"))
 
 
 def test_install_records_the_installed_version_and_upgrade_reinstalls(env):
-    assert tools.ensure("bili-cli") == {"tool": "bili-cli", "owner": "agent-reach", "scope": "private",
+    assert tools.ensure("cloakbrowser") == {"tool": "cloakbrowser", "owner": "agent-reach", "scope": "private",
                                          "version": "1.2.3"}
-    tools.ensure("bili-cli")
-    assert env["installs"] == ["bili-cli"], "an installed tool is not reinstalled by add"
-    env["versions"]["bili-cli"] = "2.0.0"
-    tools.ensure("bili-cli", upgrade=True)
-    assert env["installs"] == ["bili-cli", "bili-cli"]
-    assert state.load()["tools"]["bili-cli"]["version"] == "2.0.0"
+    tools.ensure("cloakbrowser")
+    assert env["installs"] == ["cloakbrowser"], "an installed tool is not reinstalled by add"
+    env["versions"]["cloakbrowser"] = "2.0.0"
+    tools.ensure("cloakbrowser", upgrade=True)
+    assert env["installs"] == ["cloakbrowser", "cloakbrowser"]
+    assert state.load()["tools"]["cloakbrowser"]["version"] == "2.0.0"
 
 
 def test_old_record_without_version_gets_one_without_reinstall(env):
-    tools.ensure("bili-cli")
+    tools.ensure("cloakbrowser")
     data = state.load()
-    data["tools"]["bili-cli"] = {"spec": "bilibili-cli==0.6.2", "owner": "agent-reach", "scope": "private"}
+    data["tools"]["cloakbrowser"] = {"spec": "cloakbrowser==0.6.3", "owner": "agent-reach", "scope": "private"}
     state.save(data)
-    assert tools.ensure("bili-cli")["version"] == "1.2.3"
-    assert env["installs"] == ["bili-cli"]
+    assert tools.ensure("cloakbrowser")["version"] == "1.2.3"
+    assert env["installs"] == ["cloakbrowser"]
 
 
 def test_install_spec_uses_tested_versions_or_floor_and_exclude():
-    assert tools.install_spec(tools.TOOLS["bili-cli"]) == "bilibili-cli==0.6.2"
-    spec = tools.install_spec(tools.TOOLS["boss-agent-cli"])
-    assert "git+" not in spec and spec.endswith("/4c991b77086a203173bf08a4cb64a23af6514fe6.zip")
+    assert tools.install_spec(tools.TOOLS["cloakbrowser"]) == "cloakbrowser==0.6.3"
+    # Without a tested version, a floor or an exclusion, the spec is the plain package name.
+    assert tools.install_spec(tools.TOOLS["ffmpeg"]) == "imageio-ffmpeg"
+    url = "pkg @ https://example.invalid/pkg.zip"
+    assert tools.install_spec(tools.Tool("d", "pip", url, ("d",))) == url
     assert tools.install_spec(tools.Tool("y", "pip", "pkg", ("y",), floor="1.0", exclude=("1.5",))) == "pkg>=1.0,!=1.5"
     npm = tools.Tool("x", "npm", "pkg", ("x",), floor="1.0.0", exclude=("1.2.0", "1.1.0"))
     assert tools.install_spec(npm) == "pkg@>=1.0.0 <1.1.0 || >1.1.0 <1.2.0 || >1.2.0"
@@ -267,23 +272,23 @@ def test_browser_channel_add_never_opens_login_and_explicit_dedicated_remove_cle
 
 def test_remove_keeps_tool_still_used_by_another_channel(env):
     manage.remove("vid")
-    manage.add("bili")
-    manage.add("bili2")
-    assert manage.remove("bili")["removed_tools"] == []
-    assert tools.resolve("bili") is not None
-    assert manage.remove("bili2")["removed_tools"] == ["bili-cli"]
-    assert not tools.tool_dir("bili-cli").exists()
+    manage.add("cap")
+    manage.add("cap2")
+    assert manage.remove("cap")["removed_tools"] == []
+    assert tools.resolve("cloakbrowser") is not None
+    assert manage.remove("cap2")["removed_tools"] == ["cloakbrowser"]
+    assert not tools.tool_dir("cloakbrowser").exists()
 
 
 def test_default_channel_can_be_removed_and_stays_removed(env):
     manage.setup()
-    assert tools.tool_dir("bili-cli").exists()
+    assert tools.tool_dir("cloakbrowser").exists()
     out = manage.remove("vid")
-    assert out["removed"] is True and out["removed_tools"] == ["bili-cli"]
+    assert out["removed"] is True and out["removed_tools"] == ["cloakbrowser"]
     assert state.load()["removed_defaults"] == ["vid"]
     manage.setup()
     manage.sync()
-    assert not tools.tool_dir("bili-cli").exists() and _status("vid") == "not_added"
+    assert not tools.tool_dir("cloakbrowser").exists() and _status("vid") == "not_added"
     manage.add("vid")
     assert state.load()["removed_defaults"] == [] and _status("vid") == "unverified"
 
@@ -292,30 +297,30 @@ def test_default_channel_can_be_removed_and_stays_removed(env):
 
 
 def test_sync_upgrades_prunes_drops_and_reports(env):
-    manage.add("bili")
+    manage.add("cap")
     data = state.load()
     data["tools"]["old-tool"] = {"owner": "agent-reach", "scope": "private", "version": "0.1.0"}
     data["tools"]["user-thing"] = {"owner": "user", "scope": "global", "version": "1.0.0"}
-    data["channels"]["xiaoyuzhou"] = {"added_at": "2026-01-01T00:00:00Z"}
-    data["checks"]["bili"] = {"at": state.now(), "actions": {"search": False}, "codes": {"search": "NEED_LOGIN"},
+    data["channels"]["retired"] = {"added_at": "2026-01-01T00:00:00Z"}
+    data["checks"]["cap"] = {"at": state.now(), "actions": {"search": False}, "codes": {"search": "NEED_LOGIN"},
                               "previous": {"search": True}}
     state.save(data)
     (tools.tool_dir("old-tool") / "bin").mkdir(parents=True)
-    env["versions"]["bili-cli"] = "2.0.0"
+    env["versions"]["cloakbrowser"] = "2.0.0"
     out = manage.sync()
     assert out["removed_tools"] == ["old-tool"] and not tools.tool_dir("old-tool").exists()
-    assert set(state.load()["tools"]) == {"bili-cli"}, "records of unused user copies are dropped, the copies kept"
-    assert state.load()["tools"]["bili-cli"]["version"] == "2.0.0"
-    assert env["installs"].count("bili-cli") == 2, "shared tools upgrade once per sync"
-    assert out["dropped_channels"] == ["xiaoyuzhou"] and "xiaoyuzhou" not in state.load()["channels"]
-    assert any("xiaoyuzhou" in a for a in out["user_actions"])
-    assert any("log in to bili" in a for a in out["user_actions"]), "a login that worked before and now fails"
+    assert set(state.load()["tools"]) == {"cloakbrowser"}, "records of unused user copies are dropped, the copies kept"
+    assert state.load()["tools"]["cloakbrowser"]["version"] == "2.0.0"
+    assert env["installs"].count("cloakbrowser") == 2, "shared tools upgrade once per sync"
+    assert out["dropped_channels"] == ["retired"] and "retired" not in state.load()["channels"]
+    assert any("retired" in a for a in out["user_actions"])
+    assert any("log in to cap" in a for a in out["user_actions"]), "a login that worked before and now fails"
 
 
 def test_sync_does_not_ask_to_log_in_again_when_never_logged_in(env):
-    manage.add("bili")
+    manage.add("cap")
     data = state.load()
-    data["checks"]["bili"] = {"at": state.now(), "actions": {"search": False}, "codes": {"search": "NEED_LOGIN"},
+    data["checks"]["cap"] = {"at": state.now(), "actions": {"search": False}, "codes": {"search": "NEED_LOGIN"},
                               "previous": {}}
     state.save(data)
     assert not any("log in" in a for a in manage.sync()["user_actions"])
@@ -368,9 +373,9 @@ def test_update_from_a_non_uv_install_moves_itself_to_uv(env, monkeypatch, tmp_p
 
 def test_migration_suggests_channels_from_the_old_config(env):
     (state.root()).mkdir(parents=True, exist_ok=True)
-    (state.root() / "config.yaml").write_text("twitter_auth_token: t\nxueqiu_cookie: c\n")
+    (state.root() / "config.yaml").write_text("twitter_auth_token: t\n")
     result = manage.migrate()
-    assert result["suggested_channels"] == ["twitter", "xueqiu"]
+    assert result["suggested_channels"] == ["twitter"]
     assert result["retired_channels"] == ["rss", "exa_search"]
     assert state.load()["migration"] == result
 
@@ -427,11 +432,11 @@ def test_old_shared_venv_only_loses_agent_reach(monkeypatch, tmp_path):
 def test_update_without_new_release_still_upgrades_tools(env, monkeypatch):
     monkeypatch.setattr(manage, "update_check", lambda: {"current": "2.0.0", "latest": "2.0.0",
                                                          "update_available": False})
-    manage.add("bili")
-    env["versions"]["bili-cli"] = "3.0.0"
+    manage.add("cap")
+    env["versions"]["cloakbrowser"] = "3.0.0"
     out = manage.update()
     assert out["upgraded"] is False and isinstance(out["user_actions"], list)
-    assert state.load()["tools"]["bili-cli"]["version"] == "3.0.0"
+    assert state.load()["tools"]["cloakbrowser"]["version"] == "3.0.0"
 
 
 # ── update notice ──
@@ -481,52 +486,52 @@ def _status(name):
 
 
 def test_doctor_states(env):
-    assert _status("bili") == "not_added"
-    manage.add("bili")
-    assert _status("bili") == "unverified"
-    manage.run_checks(["bili"])
-    assert _status("bili") == "ready"
-    Bili.passes = False
+    assert _status("cap") == "not_added"
+    manage.add("cap")
+    assert _status("cap") == "unverified"
+    manage.run_checks(["cap"])
+    assert _status("cap") == "ready"
+    Cap.passes = False
     try:
-        manage.run_checks(["bili"])
-        assert _status("bili") == "broken"
+        manage.run_checks(["cap"])
+        assert _status("cap") == "broken"
     finally:
-        Bili.passes = True
+        Cap.passes = True
     data = state.load()
-    data["checks"]["bili"]["at"] = "2000-01-01T00:00:00Z"
-    data["checks"]["bili"]["evidence"]["search"]["at"] = "2000-01-01T00:00:00Z"
+    data["checks"]["cap"]["at"] = "2000-01-01T00:00:00Z"
+    data["checks"]["cap"]["evidence"]["search"]["at"] = "2000-01-01T00:00:00Z"
     state.save(data)
-    assert _status("bili") == "unverified"
+    assert _status("cap") == "unverified"
 
 
 def test_doctor_reports_missing_tool_and_shows_versions(env):
-    manage.add("bili")
-    assert {"tool": "bili-cli", "owner": "agent-reach", "scope": "private", "version": "1.2.3"} in manage.doctor()["tools"]
-    tools.remove_private("bili-cli")
-    assert _status("bili") == "needs_setup"
+    manage.add("cap")
+    assert {"tool": "cloakbrowser", "owner": "agent-reach", "scope": "private", "version": "1.2.3"} in manage.doctor()["tools"]
+    tools.remove_private("cloakbrowser")
+    assert _status("cap") == "needs_setup"
 
 
 def test_check_without_names_tests_only_default_and_added_channels(env):
-    manage.add("bili")
+    manage.add("cap")
     tested = {r["channel"] for r in manage.run_checks()["results"]}
-    assert tested == {"web", "vid", "bili"}
+    assert tested == {"web", "vid", "cap"}
 
 
 def test_doctor_marks_regressed_only_when_the_previous_check_passed(env):
-    manage.add("bili")
-    manage.run_checks(["bili"])
-    assert _doctor("bili")["regressed"] is False
-    Bili.passes = False
+    manage.add("cap")
+    manage.run_checks(["cap"])
+    assert _doctor("cap")["regressed"] is False
+    Cap.passes = False
     try:
-        manage.run_checks(["bili"])
-        assert _doctor("bili")["regressed"] is True
-        state.mutate(lambda data: data["tools"].__setitem__("bili-cli", {"version": "changed"}))
-        assert _doctor("bili")["status"] == "unverified"
-        assert _doctor("bili")["regressed"] is False, "stale evidence cannot prove regression"
-        manage.run_checks(["bili"])
-        assert _doctor("bili")["regressed"] is False, "an already-broken channel is not a regression"
+        manage.run_checks(["cap"])
+        assert _doctor("cap")["regressed"] is True
+        state.mutate(lambda data: data["tools"].__setitem__("cloakbrowser", {"version": "changed"}))
+        assert _doctor("cap")["status"] == "unverified"
+        assert _doctor("cap")["regressed"] is False, "stale evidence cannot prove regression"
+        manage.run_checks(["cap"])
+        assert _doctor("cap")["regressed"] is False, "an already-broken channel is not a regression"
     finally:
-        Bili.passes = True
+        Cap.passes = True
 
 
 def _doctor(name):
@@ -537,8 +542,8 @@ def _doctor(name):
 
 
 class Broken(_Base):
-    name, level, actions, tools = "broken", "default", _actions(), ("bili-cli",)
-    login_argv = ("bili", "login")
+    name, level, actions, tools = "broken", "default", _actions(), ("cloakbrowser",)
+    login_argv = ("cloakbrowser", "login")
 
 
 def test_setup_adds_default_channels_and_survives_a_failing_install(env, monkeypatch):
@@ -557,7 +562,7 @@ def test_setup_adds_default_channels_and_survives_a_failing_install(env, monkeyp
     assert result["logins"] == [{"channel": "broken", "command": "agent-reach login broken",
                                   "when": "only_if_required"}]
     optional = {c["channel"]: c["needs"] for c in result["optional_channels"]}
-    assert set(optional) == {"bili", "bili2", "needy", "site", "site2", "linky"}
+    assert set(optional) == {"cap", "cap2", "needy", "site", "site2", "linky"}
     assert optional["needy"] == [] and optional["site"] == ["login_if_required"]
     capabilities = {c["channel"]: c for c in result["capability_summary"]["channels"]}
     assert capabilities["site"]["reach_status"] == "not_added"
@@ -611,7 +616,7 @@ def test_setup_receipt_never_overwrites_a_linked_foreign_file(env, tmp_path):
 
 
 def test_uninstall_removes_only_what_we_own(env):
-    manage.add("bili")
+    manage.add("cap")
     root = state.root()
     from agent_reach.config import Config
     Config().set("test", 1)
@@ -620,12 +625,12 @@ def test_uninstall_removes_only_what_we_own(env):
     update_notice.write_cache({"latest": "1.0.0", "notes": ""})
     dry = manage.uninstall(dry_run=True)
     assert (root / "state.json").exists(), "dry run changes nothing"
-    assert str(tools.tool_dir("bili-cli")) in dry["removed"]
+    assert str(tools.tool_dir("cloakbrowser")) in dry["removed"]
     assert env["stopped"] == []
     manage.uninstall()
     assert not (root / "state.json").exists() and not (root / "config.yaml").exists()
     assert not update_notice.cache_path().exists()
-    assert not tools.tool_dir("bili-cli").exists()
+    assert not tools.tool_dir("cloakbrowser").exists()
     assert (root / "my-notes").exists() and (root / "tools" / "someone-elses-tool").exists()
 
 
@@ -785,10 +790,10 @@ def test_doctor_separates_needs_login_from_broken(env, monkeypatch):
     def need_login(self, **kw):
         raise ReachError("NEED_LOGIN", "log in")
 
-    monkeypatch.setattr(Bili, "_go", need_login)
-    manage.add("bili")
-    manage.run_checks(["bili"])
-    assert _status("bili") == "needs_login"
+    monkeypatch.setattr(Cap, "_go", need_login)
+    manage.add("cap")
+    manage.run_checks(["cap"])
+    assert _status("cap") == "needs_login"
 
 
 def test_remove_browser_channel_forgets_grants_and_only_its_login(env):
