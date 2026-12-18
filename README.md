@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="#kanali">Kanali</a> · <a href="#instalacija">Instalacija</a> · <a href="#upravljanje">Upravljanje</a> · <a href="#bezbednost">Bezbednost</a> · <a href="docs/tutorials.md">Tutorijali</a> · <a href="docs/README_en.md">English</a>
+  <a href="#brzi-početak">Brzi početak</a> · <a href="#kanali">Kanali</a> · <a href="#instalacija">Instalacija</a> · <a href="#upravljanje">Upravljanje</a> · <a href="#bezbednost">Bezbednost</a> · <a href="docs/tutorials.md">Tutorijali</a> · <a href="docs/README_en.md">English</a>
 </p>
 
 <p align="center">
@@ -16,9 +16,31 @@
 
 ---
 
+## Brzi početak
+
+1. Pošaljite ovu poruku svom AI agentu (Claude Code, Codex, Cursor…):
+
+   ```
+   Instaliraj Agent Reach: https://raw.githubusercontent.com/acailic/agent-domet/main/docs/install.md
+   ```
+
+2. Kad agent prikaže kratku potvrdu instalacije, pitajte ga običnim rečima, na primer:
+   - „Koje su danas glavne vesti?“
+   - „Nađi remote Python poslove u Srbiji.“
+   - „Koliki je danas kurs evra?“
+   - „Pročitaj ovaj članak i sažmi ga: <link>“
+
+Iz terminala dodajte `--text` za čitljiv ispis umesto JSON-a:
+
+```bash
+agent-reach news latest --limit 5 --text
+agent-reach kurs rates --currency eur --text
+agent-reach read https://n1info.rs/vesti/... --text
+```
+
 ## Šta je Agent Reach?
 
-Agent Reach je CLI koji AI agentu daje pristup sadržaju sa platformi do kojih agent inače ne može da dođe: X/Twitter, Reddit, YouTube, LinkedIn, GitHub, N1 Info i RTS. Agent pokreće jednu komandu, a alat ispisuje jedan JSON objekat (`ok`, `result`, `error.hint`) na stdout — bez parsiranja teksta.
+Agent Reach je CLI koji AI agentu daje pristup sadržaju sa platformi do kojih agent inače ne može da dođe: X/Twitter, Reddit, YouTube, LinkedIn, GitHub, N1 Info i RTS. Agent pokreće jednu komandu, a alat ispisuje jedan JSON objekat (`ok`, `result`, `error.hint`) na stdout — bez parsiranja teksta; ljudi uz `--text` dobijaju čitljiv ispis.
 
 ```bash
 agent-reach <kanal> <akcija> [argumenti]
@@ -28,8 +50,8 @@ Primeri koje možete pokrenuti odmah:
 
 ```bash
 agent-reach channels                          # lista kanala, akcija i parametara
-agent-reach news latest                       # najnoviji naslovi: N1 Info + RTS
-agent-reach news search Beograd --limit 5     # pretraga N1 Info i RTS članaka
+agent-reach news latest                       # najnoviji naslovi iz svih 17 redakcija
+agent-reach news search Beograd --limit 5     # pretraga članaka sa obuhvaćenih sajtova
 agent-reach read https://n1info.rs/vesti/...  # čitanje članka (kanal se bira po URL-u)
 agent-reach youtube subtitle <link> --lang en # titl videa kao tekst
 agent-reach github read yt-dlp/yt-dlp         # README repozitorijuma sa metapodacima
@@ -325,7 +347,7 @@ Ista poruka pokriva i instalaciju i nadogradnju. Agent sve radi sam; tokom proce
 
 - **Dozvola za izvršavanje komandi** — ako agent kaže da ne može da pokreće komande, uključite to u njegovim podešavanjima.
 - **uv** — mali alat za instalaciju CLI programa, bez administratorske lozinke. Ako ga nemate, agent ga prvo instalira i javi vam.
-- **Dodatni kanali** — posle instalacije agent prikazuje šta je uključeno (news, github, youtube, web) i šta još može da se doda.
+- **Dodatni kanali** — posle instalacije agent prikazuje kratku potvrdu: koliko je podrazumevanih kanala instalirano, nekoliko primera šta da ga pitate i kako da proverite status. Šta još može da se doda i punu tabelu mogućnosti dobijate kad zatražite.
 
 Zahtevi: Python 3.10 ili noviji; macOS, Linux ili Windows.
 

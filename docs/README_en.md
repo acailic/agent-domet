@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="#supported-platforms">Channels</a> · <a href="#quick-start">Quick Start</a> · <a href="#security">Security</a> · <a href="tutorials_en.md">Tutorials</a> · <a href="../README.md">Srpski</a>
+  <a href="#quick-start">Quick Start</a> · <a href="#supported-platforms">Channels</a> · <a href="#installation">Installation</a> · <a href="#security">Security</a> · <a href="tutorials_en.md">Tutorials</a> · <a href="../README.md">Srpski</a>
 </p>
 
 <p align="center">
@@ -16,6 +16,28 @@
 </p>
 
 ---
+
+## Quick Start
+
+1. Send this message to your AI agent (Claude Code, Codex, Cursor…):
+
+   ```
+   Install Agent Reach: https://raw.githubusercontent.com/acailic/agent-domet/main/docs/install.md
+   ```
+
+2. When the agent shows the short installation receipt, ask it in plain words, for example:
+   - "What are today's top news stories in Serbia?"
+   - "Find remote Python jobs in Serbia."
+   - "What is today's euro exchange rate?"
+   - "Read this article and summarize it: <link>"
+
+From the terminal, add `--text` for readable output instead of JSON:
+
+```bash
+agent-reach news latest --limit 5 --text
+agent-reach kurs rates --currency eur --text
+agent-reach read https://n1info.rs/vesti/... --text
+```
 
 ## Why Agent Reach?
 
@@ -38,7 +60,8 @@ Agent Reach installs and tests the tools behind these platforms for you, so your
 
 ```bash
 agent-reach channels                          # which channels exist and what each can do
-agent-reach news latest                       # agent-reach <channel> <action> [args]
+agent-reach news latest                       # agent-reach <channel> <action> [args]; JSON by default
+agent-reach news latest --limit 5 --text      # the same, readable for people
 agent-reach read https://n1info.rs/vesti/...  # picks the channel from the link
 ```
 
@@ -315,7 +338,7 @@ Default channels work right after install and can be removed (`agent-reach remov
 
 ---
 
-## Quick Start
+## Installation
 
 Send this to your agent:
 
@@ -329,7 +352,7 @@ The agent does the rest. Along the way you may be asked to:
 
 - **Let it run commands**: if the agent says it can't run commands, turn on command execution in its settings.
 - **Allow installing uv**: uv is a small tool that installs command-line programs; no admin password needed. The agent installs it first if it's missing and tells you.
-- **Pick optional channels**: afterwards the agent tells you what works now (news, GitHub, YouTube, web) and what else you can add. Pick now, or later just say "add reddit"; one command sets it up.
+- **Pick optional channels**: afterwards the agent shows a short receipt: how many default channels were installed, a few things to ask and how to check the status; the full capability table is there on request, along with what else you can add. Pick now, or later just say "add reddit"; one command sets it up.
 
 The installation report and the skill your agent receives exist in Serbian and English. By default they follow the system language: Serbian on Serbian systems, English everywhere else. Set `AGENT_REACH_LANG=sr` or `AGENT_REACH_LANG=en` to choose. The skill is a file written by `agent-reach setup`, `update` and `skill link`, so a language set later applies the next time one of them runs.
 
