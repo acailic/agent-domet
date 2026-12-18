@@ -12,3 +12,15 @@ def test_serbian_channels_come_first_then_the_global_ones():
     names = [channel.name for channel in ALL_CHANNELS]
     assert names[:11] == SERBIAN_DEFAULT + SERBIAN_EXPERIMENTAL
     assert names[11:19] == GLOBAL
+
+
+REMOVED = ("bilibili", "boss", "v2ex", "xiaohongshu", "xiaoyuzhou", "xueqiu")
+
+
+def test_the_chinese_channels_are_no_longer_registered():
+    from agent_reach.channels import get_channel
+
+    names = {channel.name for channel in ALL_CHANNELS}
+    assert not names & set(REMOVED)
+    assert all(get_channel(name) is None for name in REMOVED)
+    assert len(names) == 19

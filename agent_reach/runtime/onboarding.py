@@ -1,19 +1,13 @@
-"""Read-only session discovery and explicit connection choices. Never logs a user in.
+"""The installation report and the setup capability summary. Never logs a user in.
 
 The installation report is shown to the user directly, so each of its strings exists in
 Serbian and English (`_pair` holds both editions). The rest of the setup JSON is English.
 Which edition is rendered is decided in runtime/i18n.py.
 """
-import json
-import urllib.request
 from datetime import datetime
 from typing import Dict, List, Optional
-from urllib.parse import urlsplit
-
-from agent_reach.utils.url import host_matches
 
 from .i18n import ui_lang
-from .result import BAD_INPUT, ReachError
 
 Pair = Dict[str, str]
 
@@ -76,19 +70,6 @@ _PUBLIC_ACCESS: Dict[str, Pair] = {
         "comments, subtitles and timestamps.",
         "Javna pretraga i opisi mogu prvo da se pročitaju; nativni alati ponekad mogu da dohvate "
         "komentare, titlove i vremenske oznake."),
-    'bilibili': _pair(
-        "Public search, descriptions and statistics can be read first; some public endpoints "
-        "return comments and replies.",
-        "Javna pretraga, opisi i statistika mogu prvo da se pročitaju; neki javni endpointi "
-        "vraćaju komentare i odgovore."),
-    'xiaoyuzhou': _pair(
-        "Transcription needs a Groq key; installing the channel needs no login.",
-        "Transkripcija zahteva Groq ključ; instalacija kanala ne zahteva prijavu."),
-    'v2ex': _pair(
-        "Public topic bodies and some replies can be read first; completeness and paging need "
-        "a separate check.",
-        "Javne teme i deo odgovora mogu prvo da se pročitaju; potpunost i straničenje traže "
-        "posebnu proveru."),
     'reddit': _pair(
         "Public search, bodies and some comments can be read first; some public JSON includes "
         "comments and parent_id.",
@@ -99,11 +80,6 @@ _PUBLIC_ACCESS: Dict[str, Pair] = {
         "provide the reply stream.",
         "Izvodi iz javne pretrage i pojedinačni postovi mogu prvo da se probaju; javni "
         "embedovi ne daju niz odgovora."),
-    'xiaohongshu': _pair(
-        "The public discovery page may list note IDs and authors; this does not mean the body "
-        "or the comments are readable.",
-        "Javna stranica za otkrivanje može da izlista ID-jeve beležaka i autore; to ne znači da "
-        "su tekst i komentari čitljivi."),
     'instagram': _pair(
         "Public search or profile info can be tried first; the HTML may be only an app shell, "
         "so captions and comments are not verified.",
@@ -119,16 +95,6 @@ _PUBLIC_ACCESS: Dict[str, Pair] = {
         "2026-10-21, which does not guarantee every job is readable.",
         "Javni oglasi za posao mogu prvo da se pretraže i pročitaju; uzorak oglasa je pročitan "
         "bez prijave 2026-10-21, što ne garantuje da je svaki oglas čitljiv."),
-    'boss': _pair(
-        "Public job indexes and pages can be tried first; no anonymous acceptance was made "
-        "this round.",
-        "Javni indeksi i stranice oglasa mogu prvo da se probaju; ove runde nije bilo anonimne "
-        "provere."),
-    'xueqiu': _pair(
-        "Public stock quotes and name search can be tried first; community content is judged "
-        "by the chosen path.",
-        "Javne kotacije i pretraga naziva mogu prvo da se probaju; sadržaj zajednice se procenjuje "
-        "po izabranom putu."),
     'web': _pair(
         "Use the agent's own web search and fetch first; call Reach only for what is left.",
         "Prvo koristite sopstvenu pretragu i čitanje agenta; Reach zovite samo za ostatak."),
@@ -171,13 +137,6 @@ _CAPABILITY_LIMITS: Dict[str, List[Pair]] = {
                       "configured service and quota, and a login does not guarantee subtitles.",
                       "Titlovi zavise od dostupnih numera; transkripcija traži i podešen servis "
                       "sa kvotom, a prijava ne garantuje titlove.")],
-    'bilibili': [_pair("read returns metadata and the description; there is no separate comments "
-                       "action.",
-                       "`read` vraća metapodatke i opis; nema posebne akcije `comments`."),
-                 _pair("subtitle currently reads the subtitles of the first part; it may require "
-                       "a login and does not cover a whole multi-part video.",
-                       "`subtitle` čita titlove prvog dela; može da zahteva prijavu i ne pokriva "
-                       "ceo video sa više delova.")],
     'reddit': [_pair("read promises only the posts and comments it returns; no complete comment "
                      "tree, no commenting.",
                      "`read` obećava samo objave i komentare koje vraća; bez kompletnog stabla "
@@ -186,10 +145,6 @@ _CAPABILITY_LIMITS: Dict[str, List[Pair]] = {
                       "no posting.",
                       "`thread` pokriva samo odgovore koji su stvarno vraćeni; bez kompletnog niza "
                       "odgovora, bez objavljivanja.")],
-    'xiaohongshu': [_pair("Reports only the body, loaded comments and replies actually read; no "
-                          "complete export promised.",
-                          "Izveštava samo stvarno pročitan tekst, učitane komentare i odgovore; "
-                          "ne obećava kompletan izvoz.")],
     'instagram': [_pair("search finds users; there is no arbitrary post read or separate comments "
                         "action.",
                         "`search` traži korisnike; nema čitanje proizvoljne objave ni posebnu "
@@ -202,13 +157,6 @@ _CAPABILITY_LIMITS: Dict[str, List[Pair]] = {
                        "feed scraping.",
                        "Objavljuju se samo pretraga poslova i čitanje opisa posla; bez kontakata "
                        "ni čitanja feeda.")],
-    'boss': [_pair("Only job search and job-description reads are declared; a login does not "
-                   "guarantee the platform keeps allowing access.",
-                   "Objavljuju se samo pretraga poslova i čitanje opisa posla; prijava ne "
-                   "garantuje da platforma i dalje dozvoljava pristup.")],
-    'v2ex': [_pair("Whether replies are complete must be checked against paging and the count "
-                   "actually returned.",
-                   "Potpunost odgovora treba proveriti kroz straničenje i stvarni broj vraćenih.")],
 }
 
 # Public web options and authenticated Reach actions; detailed limits stay in capability_summary.
@@ -242,17 +190,6 @@ _QUICK_ACCESS: Dict[str, tuple] = {
     'instagram': (_pair("✅ read bios", "✅ čitajte biografije"),
                   _pair("❌ find users, see profiles, see posts",
                         "❌ tražite korisnike, vidite profile, vidite objave")),
-    'bilibili': (_pair("✅ find videos, read descriptions", "✅ nađite videe, čitajte opise"),
-                 _pair("❌ read subtitles", "❌ čitajte titlove")),
-    'xiaohongshu': (_pair("✅ search snippets, find links", "✅ izvodi iz pretrage, nađite linkove"),
-                    _pair("❌ in-site search, read bodies, see comments",
-                          "❌ pretraga na sajtu, čitajte tekst, vidite komentare")),
-    'boss': (_pair("✅ search titles, find links", "✅ pretražite naslove, nađite linkove"),
-             _pair("❌ in-site search, read details", "❌ pretraga na sajtu, čitajte detalje")),
-    'v2ex': (_pair("✅ read topics, see replies", "✅ čitajte teme, vidite odgovore"), _NONE),
-    'xueqiu': (_pair("✅ find stocks, check quotes", "✅ nađite deonice, proverite kotacije"),
-               _pair("❌ see hot posts, see hot stocks", "❌ vidite popularne postove i deonice")),
-    'xiaoyuzhou': (_pair("🔑 transcription needs a key", "🔑 transkripcija traži ključ"), _NONE),
 }
 
 _DISPLAY_NAMES: Dict[str, Pair] = {
@@ -275,12 +212,6 @@ _DISPLAY_NAMES: Dict[str, Pair] = {
     'twitter': _pair("X / Twitter", "X / Twitter"),
     'facebook': _pair("Facebook", "Facebook"),
     'instagram': _pair("Instagram", "Instagram"),
-    'bilibili': _pair("Bilibili", "Bilibili"),
-    'xiaohongshu': _pair("Xiaohongshu", "Xiaohongshu"),
-    'boss': _pair("Boss Zhipin", "Boss Zhipin"),
-    'v2ex': _pair("V2EX", "V2EX"),
-    'xueqiu': _pair("Xueqiu", "Xueqiu"),
-    'xiaoyuzhou': _pair("Xiaoyuzhou FM", "Xiaoyuzhou FM"),
 }
 
 _STATUS_LABELS: Dict[str, Pair] = {
@@ -303,9 +234,8 @@ _TEXT: Dict[str, Pair] = {
                    "Podrazumevane funkcije: {installed}/{total} spremno."),
     'install_failed': _pair("install failed", "instalacija nije uspela"),
     'kept_removed': _pair("kept removed by the user", "ostalo uklonjeno po izboru korisnika"),
-    'legend': _pair("✅ no login needed; ❌ try after logging in; 🔑 needs a key; — no extra login.",
-                    "✅ bez prijave; ❌ probajte posle prijave; 🔑 potreban ključ; — bez dodatne "
-                    "prijave."),
+    'legend': _pair("✅ no login needed; ❌ try after logging in; — no extra login.",
+                    "✅ bez prijave; ❌ probajte posle prijave; — bez dodatne prijave."),
     'tested': _pair("Tested and passing: {names}. The rest has not been live-tested one by one.",
                     "Testirano i prolazi: {names}. Ostalo nije pojedinačno testirano uživo."),
     'not_tested': _pair("Nothing has been live-tested one by one yet.",
@@ -385,15 +315,15 @@ _UPGRADE_TEXT: Dict[str, Pair] = {
                  "use \"Web\" to search and read pages.",
                  "- RSS pretplate i Exa pretraga celog weba više se ne nude posebno; za pretragu i "
                  "čitanje stranica koristite „Web“."),
-    'browser': _pair("- Platforms that need a login, such as Twitter and Xiaohongshu, now use Agent "
+    'browser': _pair("- Platforms that need a login, such as Twitter and Reddit, now use Agent "
                      "Reach's own dedicated browser; the first time, it tries to reuse the login "
                      "from your Chrome.",
-                     "- Platforme koje zahtevaju prijavu, kao Twitter i Xiaohongshu, sada koriste "
+                     "- Platforme koje zahtevaju prijavu, kao Twitter i Reddit, sada koriste "
                      "sopstveni namenski pregledač Agent Reach-a; pri prvom korišćenju pokušava da "
                      "iskoristi prijavu iz vašeg Chrome-a."),
-    'own_tools': _pair("- Command-line tools you installed yourself earlier (such as twitter-cli, "
-                       "bili) were left as they are; nothing was deleted.",
-                       "- Komandni alati koje ste ranije sami instalirali (npr. twitter-cli, bili) "
+    'own_tools': _pair("- Command-line tools you installed yourself earlier (such as twitter-cli) "
+                       "were left as they are; nothing was deleted.",
+                       "- Komandni alati koje ste ranije sami instalirali (npr. twitter-cli) "
                        "nisu dirani; ništa nije obrisano."),
     'suggested': _pair("- You used to use {names}; to keep using them, just say \"add XX\".",
                        "- Ranije ste koristili {names}; ako želite da ih i dalje koristite, recite "
@@ -467,8 +397,7 @@ def capability_summary(channels, statuses) -> dict:
         current = by_name.get(ch.name, {})
         names = [action.name for action in ch.actions]
         can_login = bool(ch.login_url or ch.login_argv)
-        auth_actions = {'bilibili': ['subtitle'], 'xueqiu': ['hot_posts', 'hot_stocks']}.get(
-            ch.name, names if can_login else [])
+        auth_actions = names if can_login else []
         entries.append({
             'channel': ch.name,
             'level': ch.level,
@@ -479,7 +408,7 @@ def capability_summary(channels, statuses) -> dict:
                                                                _DEFAULT_PUBLIC_ACCESS))['en'],
             'authentication': {
                 'when': 'only_if_required',
-                'may_enable_actions': [name for name in auth_actions if name in names],
+                'may_enable_actions': list(auth_actions),
                 'note': _AUTHENTICATION_NOTE,
             },
             'limits': [pair['en'] for pair in _CAPABILITY_LIMITS.get(ch.name, [])],
@@ -498,44 +427,3 @@ def capability_summary(channels, statuses) -> dict:
         'channels': entries,
         'message': '\n'.join(message),
     }
-
-
-def cdp_url():
-    from .browser import CDP_URL
-    return validate_cdp(CDP_URL)
-
-
-def validate_cdp(value):
-    try:
-        u = urlsplit(value)
-        valid = (u.scheme == 'http' and u.hostname in {'localhost', '127.0.0.1', '::1'}
-                 and u.port and not u.username and not u.password and not u.query
-                 and not u.fragment and u.path in ('', '/'))
-    except (TypeError, ValueError):
-        valid = False
-    if not valid:
-        raise ReachError(BAD_INPUT, 'CDP must be a loopback HTTP address with an explicit port')
-    return value.rstrip('/')
-
-
-def cdp_status():
-    url = cdp_url()
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    try:
-        with opener.open(url + '/json/list', timeout=2) as resp:
-            tabs = json.loads(resp.read(1024 * 1024))
-        found = isinstance(tabs, list) and any(
-            isinstance(t, dict) and t.get('type') == 'page'
-            and host_matches(t.get('url', ''), 'zhipin.com') for t in tabs)
-        return {'endpoint': url, 'connected': isinstance(tabs, list), 'boss_tab_present': bool(found)}
-    except (OSError, ValueError):
-        return {'endpoint': url, 'connected': False, 'boss_tab_present': False}
-
-
-def require_boss_cdp():
-    from . import browser, session_reuse
-    session_reuse.prepare("boss")
-    if not cdp_status()['boss_tab_present']:
-        browser.open_url('https://www.zhipin.com/web/geek/jobs')
-    browser.touch()
-    return browser.CDP_URL

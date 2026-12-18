@@ -6,8 +6,6 @@ Channel registry — every platform exposed by `agent-reach <channel> <action>`.
 from typing import List, Optional
 
 from .base import Channel
-from .bilibili import BilibiliChannel
-from .boss import BossChannel
 from .facebook import FacebookChannel
 from .factcheck import FactcheckChannel
 from .github import GitHubChannel
@@ -25,11 +23,7 @@ from .startit import StartitChannel
 from .startutfunds import StartutfundsChannel
 from .tiktokcharts import TikTokChartsChannel
 from .twitter import TwitterChannel
-from .v2ex import V2EXChannel
 from .web import WebChannel
-from .xiaohongshu import XiaoHongShuChannel
-from .xiaoyuzhou import XiaoyuzhouChannel
-from .xueqiu import XueqiuChannel
 from .youtube import YouTubeChannel
 
 #: Display order everywhere: Serbian default, Serbian experimental, global default,
@@ -55,12 +49,6 @@ ALL_CHANNELS: List[Channel] = [
     TwitterChannel(),
     FacebookChannel(),
     InstagramChannel(),
-    BilibiliChannel(),
-    XiaoHongShuChannel(),
-    BossChannel(),
-    V2EXChannel(),
-    XueqiuChannel(),
-    XiaoyuzhouChannel(),
 ]
 
 

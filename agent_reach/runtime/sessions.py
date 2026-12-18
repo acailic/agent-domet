@@ -8,7 +8,6 @@ under Agent Reach and nowhere else. Uninstall removes it with the rest of
 
 from __future__ import annotations
 
-import json
 import shutil
 from pathlib import Path
 
@@ -34,27 +33,12 @@ def session_dir(tool: str) -> Path:
 def session_env(tool: str) -> dict:
     """Environment overrides that make `tool` store its login in session_dir()."""
     home = str(session_dir(tool))
-    env = {"HOME": home, "USERPROFILE": home}
-    if tool == "bili-cli":
-        # bili-cli falls back to reading the user's own browser cookies with
-        # browser-cookie3, which on Windows finds them without HOME. Shadow that
-        # module so the import fails and bili-cli uses only its saved login.
-        env["PYTHONPATH"] = str(Path(__file__).parent / "no_browser_cookies")
-    return env
+    return {"HOME": home, "USERPROFILE": home}
 
 
 def has_login_state(tool: str) -> bool:
     """Whether saved login state exists (including required fields when known)."""
     root = sessions_root() / tool
-    if tool == "bili-cli":
-        # A QR flow can exit successfully while saving an empty credential.
-        # Read access requires sessdata; file presence alone is not a login.
-        try:
-            data = json.loads((root / ".bilibili-cli" / "credential.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return False
-        sessdata = data.get("sessdata") if isinstance(data, dict) else None
-        return isinstance(sessdata, str) and bool(sessdata.strip())
     return root.is_dir() and any(p.is_file() for p in root.rglob("*"))
 
 

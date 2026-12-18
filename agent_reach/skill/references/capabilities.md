@@ -31,11 +31,5 @@
 | twitter | Javni pojedinačni postovi na koje pretraga naiđe; deo zvaničnih javnih umetaka daje ceo tekst | `search`/`profile`/`tweets`/`thread`; čitljiv pojedinačni post ne znači da je niz odgovora čitljiv; ne garantuje kompletno stablo komentara |
 | facebook | Deo indeksa ili HTML izvodi; izvod može biti odsečen | `search`/`profile`; nema jedinstvene akcije za detalje ni komentare; izvod iz pretrage nije ceo tekst |
 | instagram | Deo indeksa i površni podaci profila; HTML ljuska aplikacije nije objava | `search` traži korisnike, `profile` čita profil, `posts` daje opise objava zadatog korisnika; nema jedinstvene akcije za komentare; ne tvrdi da razume slike ni video |
-| bilibili | Pretraga, opis; deo javnih interfejsa vraća komentare i ID-jeve roditelja | `search`/`read`/`hot`/`subtitle`; nema jedinstvene akcije `comments`; titlovi zavise od videa i puta pristupa |
-| xiaohongshu | Javne liste ili indeksi možda imaju ID beleške, autora i naslov; prazna polja se ne pogađaju | `search`/`read`/`comments`: tekstualni opis, komentari najvišeg nivoa i učitani odgovori; ne garantuje sve komentare, ne tvrdi da razume slike ni video |
-| boss | U indeksu pretrage možda ima sažetaka oglasa | `search`/`read` za listu oglasa i opis posla; cifre se ne pogađaju iz kodirane plate; rezervna mogućnost detalja zavisi od kanala |
-| v2ex | Tema, tekst i javni odgovori | `hot`/`node`/`read`/`user`; vraćeno je ono što je u ovom odgovoru; skriveni ili izostavljeni odgovori nisu garantovani |
-| xueqiu | Deo javnih kotacija i indeksa | `quote`/`search`/`hot_posts`/`hot_stocks`; kotacije i sadržaj zajednice posebno se proveravaju |
-| xiaoyuzhou | Naslov i opis epizode | `transcribe` pretvara celu epizodu u tekst; korisnik obezbeđuje Groq ključ (`agent-reach configure groq-key`) |
 
 Kad je prijava omogućena, kaži „ove akcije u pregledaču se mogu isprobati“, a ne „posle prijave rade svi komentari“. Ako korisnik preskoči prijavu, isporuči javni dokaz koji već postoji.

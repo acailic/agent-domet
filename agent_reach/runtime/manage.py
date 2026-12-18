@@ -84,7 +84,7 @@ def fingerprint(channel: str) -> str:
     relevant.update(name for action in ch.actions for name, _ in action.backends)
     session_revision = data.get("session_revisions", {}).get(channel)
     # A new browser port is a repair for browser channels: drop pauses and checks from the old port.
-    browser_port = cfg.get("browser_port") if relevant & {"opencli", "boss-agent-cli"} else None
+    browser_port = cfg.get("browser_port") if "opencli" in relevant else None
     value = [__version__, code_signature(), channel, profile_for(channel),
              cfg.get("proxy"), browser_port, session_revision,
              {k: data["tools"].get(k, {}).get("version") for k in sorted(relevant)}]
@@ -285,7 +285,7 @@ def _next_step(ch) -> Optional[str]:
     if ch.login_url or ch.login_argv:
         return ("Use existing public tools when they cover the task. "
                 f"If access requires login, run agent-reach login {ch.name} "
-                "to open the shared dedicated browser or native login flow.")
+                "to open the shared dedicated browser.")
     return " ".join(_sentence(p) for p in ch.setup_problems()) or None
 
 
@@ -645,10 +645,8 @@ def _skill_uninstall_targets() -> List[Path]:
 # ── setup / migrate ──
 
 #: 1.5 config keys and CLI tools that show which channels the user relied on.
-_LEGACY_KEYS = {"twitter_auth_token": "twitter", "twitter_ct0": "twitter", "xueqiu_cookie": "xueqiu",
-                "xhs_cookie": "xiaohongshu"}
-_LEGACY_COMMANDS = {"twitter": "twitter", "xhs": "xiaohongshu", "opencli": "xiaohongshu", "rdt": "reddit",
-                    "bili": "bilibili", "boss": "boss"}
+_LEGACY_KEYS = {"twitter_auth_token": "twitter", "twitter_ct0": "twitter"}
+_LEGACY_COMMANDS = {"twitter": "twitter", "rdt": "reddit"}
 #: 1.5 channels that 1.6 no longer has; the report says what replaces them.
 RETIRED_CHANNELS = ("rss", "exa_search")
 

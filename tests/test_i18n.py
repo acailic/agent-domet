@@ -313,13 +313,19 @@ def test_setup_json_carries_english_only(monkeypatch):
         assert entry["authentication"]["note"] == onboarding._AUTHENTICATION_NOTE, name
 
 
-@pytest.mark.parametrize("module", [
-    "runtime/i18n.py", "runtime/onboarding.py", "runtime/manage.py", "runtime/cli.py",
-    "runtime/sessions.py", "runtime/browser_watcher.py", "config.py", "utils/paths.py",
-    "channels/web.py", "channels/base.py",
-])
-def test_code_outside_the_detectors_contains_no_chinese(module):
-    path = ROOT / "agent_reach" / module
+#: The two modules that match Chinese-language login walls and captchas on purpose.
+DETECTORS = {"runtime/public_web.py", "backends/opencli.py"}
+PACKAGE_TEXT = sorted(
+    str(path.relative_to(ROOT / "agent_reach"))
+    for path in (ROOT / "agent_reach").rglob("*")
+    if path.suffix in (".py", ".md", ".sh")
+    and path.relative_to(ROOT / "agent_reach").as_posix() not in DETECTORS
+)
+
+
+@pytest.mark.parametrize("relative", PACKAGE_TEXT)
+def test_package_text_contains_no_chinese_outside_the_detectors(relative):
+    path = ROOT / "agent_reach" / relative
     assert not has_cjk(path.read_text(encoding="utf-8")), path
 
 

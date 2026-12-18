@@ -913,3 +913,28 @@ def test_update_reports_failed_new_copy_before_removing_old_install(
     assert "installed" in report["error"]["message"]
     assert "setup" in report["error"]["hint"] or "sync-only" in report["error"]["hint"]
     assert not any("uninstall" in cmd for cmd in calls), "keep the old copy until new setup succeeds"
+
+
+def test_update_drops_a_channel_this_version_no_longer_has_and_removes_its_private_tool(env):
+    state.mutate(lambda data: (
+        data["channels"].update({"bilibili": {"added_at": "2026-01-01T00:00:00Z"}}),
+        data["tools"].update({"bili-cli": {"owner": "agent-reach", "scope": "private",
+                                           "version": "0.6.2"}})))
+    (tools.tool_dir("bili-cli") / "bin").mkdir(parents=True)
+    out = manage.sync()
+    assert out["dropped_channels"] == ["bilibili"]
+    assert "bili-cli" in out["removed_tools"] and not tools.tool_dir("bili-cli").exists()
+    saved = state.load()
+    assert "bilibili" not in saved["channels"] and "bili-cli" not in saved["tools"]
+    assert any("bilibili" in action for action in out["user_actions"])
+    assert "bili-cli" not in tools.TOOLS, "the tool of a removed channel is no longer shipped"
+
+
+def test_migration_never_suggests_a_channel_that_is_not_registered(env, monkeypatch):
+    (state.root()).mkdir(parents=True, exist_ok=True)
+    (state.root() / "config.yaml").write_text(
+        "twitter_auth_token: t\nxueqiu_cookie: c\nxhs_cookie: x\n")
+    # every command an older release may have left on PATH is still there
+    monkeypatch.setattr(manage.shutil, "which", lambda cmd, *a, **k: f"/usr/bin/{cmd}")
+    result = manage.migrate()
+    assert result["suggested_channels"] == ["reddit", "twitter"]

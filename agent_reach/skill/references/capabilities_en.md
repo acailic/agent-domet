@@ -31,11 +31,5 @@ Read this when the user asks "what can it get" or "is the result complete", or w
 | twitter | Public single posts that search finds; some official public embeds return full text | `search`/`profile`/`tweets`/`thread`; a readable single post does not mean the reply stream is readable; no complete comment tree guaranteed |
 | facebook | Some index or HTML snippets; a snippet may be cut | `search`/`profile`; no unified detail or comments action; a search snippet is not full text |
 | instagram | Some index and shallow profile data; the HTML app shell is not a post | `search` finds users, `profile` reads a profile, `posts` gives the descriptions of a user's posts; no unified comments action; never claims to understand images or video |
-| bilibili | Search, description; some public endpoints return comments and parent IDs | `search`/`read`/`hot`/`subtitle`; no unified `comments` action; subtitles vary by video and access path |
-| xiaohongshu | Public lists or indexes may carry note ID, author and title; empty fields are never guessed | `search`/`read`/`comments`: text description, top-level comments and loaded replies; not all comments guaranteed, no claim of understanding images or video |
-| boss | Search indexes may hold job snippets | `search`/`read` for the listing and the job description; digits are never guessed from an encoded salary; the detail fallback depends on the channel |
-| v2ex | Topic, body and public replies | `hot`/`node`/`read`/`user`; what this response contains; hidden or missing replies are not guaranteed |
-| xueqiu | Some public quotes and index data | `quote`/`search`/`hot_posts`/`hot_stocks`; quotes and community content are verified separately |
-| xiaoyuzhou | Episode title and description | `transcribe` turns the whole episode into text; the user provides a Groq key (`agent-reach configure groq-key`) |
 
 When a login is available, say "these browser actions can be tried", not "all comments work after login". If the user skips the login, deliver the public evidence already gathered.
