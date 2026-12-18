@@ -1,7 +1,7 @@
 """Language of the text a user reads directly: the installation report and the skill.
 
-Serbian is the primary edition and English the second. Everything inside the
-JSON output stays English; this module only decides which edition to render.
+Serbian is the primary edition and English the second. Messages inside the JSON
+output are English; this module only decides which edition to render.
 """
 
 from __future__ import annotations

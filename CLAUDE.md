@@ -53,8 +53,9 @@ that prints exactly one JSON object per command so an AI agent never parses free
 - Read-only by design: no posting, commenting, liking or logging in on the user's behalf; never ask for passwords.
 - URLs: validate with `agent_reach/utils/url.py` (`normalize_public_http_url`, `host_matches`); public http(s) only.
 - Text a user reads directly (installation report, skill, references) has a Serbian (primary) and an
-  English edition; pick the language with `ui_lang()`, never by hand. JSON output, exceptions and
-  log lines are English.
+  English edition; pick the language with `ui_lang()`, never by hand. Messages in JSON output,
+  exceptions and log lines are English; the report text in the setup result
+  (`installation_report.markdown`, `write_error`) follows the UI language.
 - Code, identifiers, channel descriptions and commit subjects are English; README and user docs are
   Serbian-first with an English edition.
 - Commits follow Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`), usually without a scope.

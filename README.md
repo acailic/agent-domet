@@ -255,7 +255,7 @@ Ista poruka pokriva i instalaciju i nadogradnju. Agent sve radi sam; tokom proce
 
 Zahtevi: Python 3.10 ili noviji; macOS, Linux ili Windows.
 
-Izveštaj posle instalacije i uputstvo koje vaš agent dobija (skill) postoje na srpskom i engleskom. Podrazumevano prate jezik sistema: srpski za srpske sisteme, engleski za sve ostale. Jezik možete da odredite i promenljivom okruženja `AGENT_REACH_LANG=sr` ili `AGENT_REACH_LANG=en`.
+Izveštaj posle instalacije i uputstvo koje vaš agent dobija (skill) postoje na srpskom i engleskom. Podrazumevano prate jezik sistema: srpski za srpske sisteme, engleski za sve ostale. Jezik možete da odredite i promenljivom okruženja `AGENT_REACH_LANG=sr` ili `AGENT_REACH_LANG=en`. Skill je datoteka koju upisuju `agent-reach setup`, `update` i `skill link`, pa jezik izmenjen kasnije važi od sledećeg pokretanja neke od tih komandi.
 
 > ⚠️ Paket `agent-reach` na PyPI-ju nije ovaj projekat. Instalirajte isključivo preko `install.md` sa GitHub-a.
 
@@ -322,7 +322,7 @@ Za puni integracioni test u izolovanom okruženju (privremeni venv i `HOME`): `.
 
 ## Zahvalnost
 
-Agent Reach je fork projekta [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach), sa srpskim kanalima (vesti, fact-checking, poslovi, nekretnine, finansiranje startapa), `tiktokcharts` kanalom i srpskom lokalizacijom README-a.
+Agent Reach je fork projekta [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach), sa srpskim kanalima (vesti, fact-checking, poslovi, nekretnine, finansiranje startapa), `tiktokcharts` kanalom i izveštajem o instalaciji i skill-om na srpskom i engleskom.
 
 Korišćeni alati: [OpenCLI](https://github.com/jackwener/opencli) · [yt-dlp](https://github.com/yt-dlp/yt-dlp) · [Jina Reader](https://github.com/jina-ai/reader) · [Exa](https://exa.ai) · [GitHub CLI](https://cli.github.com) · [uv](https://docs.astral.sh/uv/)
 
