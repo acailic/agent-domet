@@ -194,7 +194,7 @@ def test_setup_text_console_lines_follow_the_ui_language(capsys, monkeypatch):
 - [ ] **Step 2: Run them to verify they fail**
 
 Run: `.venv/bin/python -m pytest tests/test_i18n.py -q`
-Expected: collection error, `ModuleNotFoundError: No module named 'agent_reach.runtime.i18n'`.
+Expected: collection error, `ImportError: cannot import name 'i18n' from 'agent_reach.runtime'` (the package exists, the module does not).
 
 - [ ] **Step 3: Create `i18n.py`**
 
@@ -1236,7 +1236,7 @@ def test_setup_json_carries_english_only():
 - [ ] **Step 2: Run them to verify they fail**
 
 Run: `.venv/bin/python -m pytest tests/test_i18n.py -q`
-Expected: 6 failures: `installation_report()` takes no `lang`, the Serbian title is absent, the tables miss the Serbian channels and have no editions.
+Expected: 5 failures: `installation_report()` takes no `lang` (the two language-parametrized report tests and the failed-install test), the tables miss the Serbian channels and have no editions. The setup JSON test passes already: that text was English before this phase.
 
 - [ ] **Step 3: Rewrite `onboarding.py`**
 
@@ -1873,7 +1873,7 @@ def test_code_outside_the_detectors_contains_no_chinese(module):
 - [ ] **Step 2: Run it to verify it fails**
 
 Run: `.venv/bin/python -m pytest tests/test_i18n.py -q -k code_outside`
-Expected: 4 failures: `runtime/sessions.py`, `config.py`, `utils/paths.py`, `channels/web.py`.
+Expected: 5 failures: `runtime/sessions.py`, `config.py`, `utils/paths.py`, `channels/web.py`, `channels/base.py`.
 
 - [ ] **Step 3: Translate the messages**
 
