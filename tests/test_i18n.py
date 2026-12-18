@@ -158,3 +158,82 @@ def test_skill_editions_link_only_existing_references(edition):
     text = (SKILL_DIR / edition).read_text(encoding="utf-8")
     for target in re.findall(r"\]\((references/[^)]+)\)", text):
         assert (SKILL_DIR / target).is_file(), target
+
+
+def _setup_result(failing=()):
+    """A setup result for the real registry: every default channel installed, or one failing."""
+    from agent_reach.channels import ALL_CHANNELS
+    from agent_reach.runtime.onboarding import capability_summary
+
+    defaults = [{"channel": ch.name, "ok": ch.name not in failing, "tools": [],
+                 "error": {"code": "UPSTREAM_BROKEN"}} for ch in ALL_CHANNELS if ch.level == "default"]
+    return {"version": "9.9.9", "default_channels": defaults,
+            "capability_summary": capability_summary(ALL_CHANNELS, [])}
+
+
+@pytest.mark.parametrize(("lang", "title", "header", "first_row"), [
+    ("sr", "**Agent Reach 9.9.9: instalacija je završena.**",
+     "| Platforma | Šta radi bez prijave | Šta probati posle prijave |", "| Vesti | ✅ sve, bez prijave | — |"),
+    ("en", "**Agent Reach 9.9.9: installation complete.**",
+     "| Platform | What works without a login | What to try after logging in |",
+     "| News | ✅ everything, no login | — |"),
+])
+def test_installation_report_exists_in_both_languages(lang, title, header, first_row):
+    from agent_reach.runtime.onboarding import installation_report
+
+    text = installation_report(_setup_result(), lang)
+    assert title in text and text.count(header) == 1
+    assert first_row in text
+    assert not has_cjk(text)
+
+
+def test_installation_report_names_a_failed_install_and_the_language_defaults_to_the_ui(monkeypatch):
+    from agent_reach.runtime.onboarding import installation_report
+
+    text = installation_report(_setup_result(failing={"infostud"}), "sr")
+    assert "Infostud (instalacija nije uspela: UPSTREAM_BROKEN)" in text
+    monkeypatch.setenv("AGENT_REACH_LANG", "sr")
+    assert installation_report(_setup_result()) == installation_report(_setup_result(), "sr")
+
+
+def test_report_tables_cover_exactly_the_registered_channels_in_both_editions():
+    from agent_reach.channels import ALL_CHANNELS
+    from agent_reach.runtime import onboarding
+
+    names = {channel.name for channel in ALL_CHANNELS}
+    for table in (onboarding._PUBLIC_ACCESS, onboarding._DISPLAY_NAMES, onboarding._QUICK_ACCESS):
+        assert set(table) == names
+    assert set(onboarding._CAPABILITY_LIMITS) <= names
+
+
+def _pairs(value):
+    if isinstance(value, dict):
+        return [value]
+    return [pair for item in value for pair in _pairs(item)]
+
+
+def test_every_report_string_has_a_serbian_and_an_english_edition():
+    from agent_reach.runtime import onboarding
+
+    tables = (onboarding._PUBLIC_ACCESS, onboarding._CAPABILITY_LIMITS, onboarding._QUICK_ACCESS,
+              onboarding._DISPLAY_NAMES, onboarding._STATUS_LABELS, onboarding._TEXT)
+    for table in tables:
+        for name, value in table.items():
+            pairs = _pairs(value) if not isinstance(value, str) else [onboarding._pair(value, value)]
+            assert pairs, name
+            for pair in pairs:
+                assert set(pair) == {"sr", "en"}, (name, pair)
+                assert all(pair[lang].strip() for lang in ("sr", "en")), (name, pair)
+
+
+def test_setup_json_carries_english_only():
+    from agent_reach.channels import ALL_CHANNELS
+    from agent_reach.runtime.onboarding import capability_summary
+
+    summary = capability_summary(ALL_CHANNELS, [{"channel": "twitter", "status": "needs_login"}])
+    assert [entry["channel"] for entry in summary["channels"]] == [ch.name for ch in ALL_CHANNELS]
+    assert "Reach" in summary["message"] and not has_cjk(summary["message"])
+    assert not has_cjk(summary["evidence_note"])
+    for entry in summary["channels"]:
+        assert not has_cjk(entry["public_access"]) and not any(has_cjk(x) for x in entry["limits"])
+        assert not has_cjk(entry["authentication"]["note"])
