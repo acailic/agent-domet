@@ -8,7 +8,6 @@ from typing import List, Optional
 from .base import Channel
 from .bilibili import BilibiliChannel
 from .boss import BossChannel
-from .douyin import DouyinChannel
 from .facebook import FacebookChannel
 from .factcheck import FactcheckChannel
 from .github import GitHubChannel
@@ -41,7 +40,6 @@ ALL_CHANNELS: List[Channel] = [
     FacebookChannel(),
     InstagramChannel(),
     BilibiliChannel(),
-    DouyinChannel(),
     XiaoHongShuChannel(),
     LinkedInChannel(),
     BossChannel(),

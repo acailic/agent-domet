@@ -23,7 +23,7 @@
 
 CLI agents such as Claude Code, Codex, Hermes Agent and OpenClaw come with web search and page fetching, but they mostly can't reach:
 
-- **Content behind a login**: X/Twitter search and profiles, Reddit posts with comments, LinkedIn job listings, Douyin videos and comments.
+- **Content behind a login**: X/Twitter search and profiles, Reddit posts with comments, LinkedIn job listings.
 - **Video and audio**: YouTube metadata, subtitles (manual and auto) and speech-to-text.
 - **Serbian and regional news**: N1 Info, RTS, Danas, Nova.rs, Vreme, Radio Slobodna Evropa and BIRN have no public search of their own; Agent Reach covers it and returns articles cleaned of navigation and cookie banners. Fact-checkers (Raskrikavanje, Istinomer) are available as a verification source.
 - **Serbian jobs, funding and real estate**: IT jobs with published salary data (Infostud, Startit, Joberty, HelloWorld.rs), real estate with new-listing alerts (4zida.rs, CityExpert, nekretnine.rs) and the official startup-funding programs (Innovation Fund, FID).
@@ -231,7 +231,6 @@ Same commands as the upstream project; use them when you don't need Serbian cont
 | web | default | web search, page reading (fallback) | nothing |
 | v2ex | default | hot topics, nodes, topics with replies, users | nothing |
 | bilibili | default | search, video info, trending, subtitles | nothing; subtitles need a login (QR scan) |
-| douyin | default | search videos, read a video's full text (speech and on-screen text), view comments | a Douyin login (QR scan) |
 | reddit | optional | search posts, read text/comments, browse a subreddit | login |
 | linkedin | optional | search jobs, read job details | public jobs need nothing; in-site search needs a login |
 | twitter | experimental | search tweets, profiles, user tweets, threads | login |
@@ -322,7 +321,7 @@ Tell your agent "Uninstall Agent Reach". It lists what would be removed first an
 
 Agent Reach is a fork of [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach), with Serbian channels added and a Serbian README.
 
-Tools used: [OpenCLI](https://github.com/jackwener/opencli) · [douyin-open-cli](https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli/douyin-open-cli-installation-guide.md) · [yt-dlp](https://github.com/yt-dlp/yt-dlp) · [Jina Reader](https://github.com/jina-ai/reader) · [Exa](https://exa.ai) · [GitHub CLI](https://cli.github.com) · [uv](https://docs.astral.sh/uv/)
+Tools used: [OpenCLI](https://github.com/jackwener/opencli) · [yt-dlp](https://github.com/yt-dlp/yt-dlp) · [Jina Reader](https://github.com/jina-ai/reader) · [Exa](https://exa.ai) · [GitHub CLI](https://cli.github.com) · [uv](https://docs.astral.sh/uv/)
 
 ## Feedback
 
