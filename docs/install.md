@@ -54,8 +54,8 @@ It upgrades the program, every added channel's tools and the skill. Tell the use
 
 ## Later
 
-- The user just says what they want, e.g. "add Xiaohongshu" → `agent-reach add <channel>`; "remove V2EX" → `agent-reach remove <channel>`.
-- Keys are entered by the user, e.g. a Groq key for Xiaoyuzhou transcription: `agent-reach configure groq-key`.
+- The user just says what they want, e.g. "add reddit" → `agent-reach add <channel>`; "remove linkedin" → `agent-reach remove <channel>`.
+- Keys are entered by the user, e.g. a Groq key for YouTube transcription: `agent-reach configure groq-key`.
 - Everything else (usage, login, browser) is covered by the installed skill.
 
 Problems and rolling back: [troubleshooting.md](troubleshooting.md).

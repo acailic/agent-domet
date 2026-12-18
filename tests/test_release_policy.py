@@ -214,3 +214,12 @@ def test_unrecorded_native_session_cannot_be_claimed_on_use():
     with pytest.raises(ReachError, match="Unrecorded"):
         session_dir("unknown")
     assert not state.owned_path(path)
+
+
+def test_rerecording_drops_waivers_of_actions_this_release_no_longer_has():
+    from scripts.record_release_acceptance import carried_waivers
+
+    gone = {"channel": "retired", "action": "search", "reason": "the channel was removed"}
+    kept = {"channel": "reddit", "action": "read", "reason": "blocked on the test machine"}
+    assert carried_waivers({"waived": [gone, kept]}, {("reddit", "read")}) == [kept]
+    assert carried_waivers({}, set()) == []

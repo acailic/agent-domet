@@ -231,8 +231,6 @@ Iste komande kao u upstream projektu; koriste se kada agentu ne treba srpski sad
 | github | podrazumevano | pretraga repozitorijuma, README, issue/PR sa komentarima | ništa |
 | youtube | podrazumevano | metapodaci, pretraga, titlovi, govor u tekst | `transcribe` traži Groq ili OpenAI ključ |
 | web | podrazumevano | web pretraga (Exa) i čitanje stranica (Jina Reader, rezerva Exa) | ništa |
-| v2ex | podrazumevano | vruće teme, nodovi, teme sa odgovorima, korisnici | ništa |
-| bilibili | podrazumevano | pretraga, metapodaci, trending, titlovi | titlovi traže prijavu (QR) |
 | reddit | opciono | pretraga postova, čitanje teksta/komentara, subreddit | prijava |
 | linkedin | opciono | pretraga poslova, detalji oglasa | javni oglasi bez prijave; pretraga traži prijavu |
 | twitter | eksperimentalno | pretraga tvitova, profili, tvitovi korisnika, niti | prijava |

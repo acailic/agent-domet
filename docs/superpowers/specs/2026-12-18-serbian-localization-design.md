@@ -1,7 +1,7 @@
 # Serbian localization: language layer and removal of the Chinese channels
 
 **Date:** 2026-12-18
-**Status:** design approved in conversation; implementation not started
+**Status:** phase 1 and phase 2 implemented, on `feat/serbian-language-layer` and on `feat/remove-chinese-channels` stacked on it; neither is merged into `main`
 **Scope:** `agent-domet` (the Serbian-first fork of Panniantong/Agent-Reach)
 
 ## Problem
@@ -276,19 +276,26 @@ longer in `TOOLS`. A test locks this in.
 `README.md`, `docs/README_en.md`, `llms.txt`, `docs/troubleshooting.md`,
 `docs/cloakbrowser.md`, `scripts/accept-search.py` and `scripts/record_release_acceptance.py`
 lose their v2ex, bilibili, boss and bili-cli lines. `CHANGELOG.md` gets its two bullets.
+The wheel check in `.github/workflows/pytest.yml` asserted two of the deleted files and
+`.github/release-acceptance.json` still listed their actions; both lose them, and
+`record_release_acceptance.py` carries a waiver over only for an action this release has.
 
 ## Deliberately untouched
 
 - The Chinese-LinkedIn-page workaround in `backends/opencli.py`.
 - The login-wall and captcha regular expressions.
+- The native-login layer: `runtime/sessions.py`, the `--sync` path of `login`, and the
+  `session`, `login_argv`, `logout_keys` and `needs_key` attributes of `Channel`. After
+  phase 2 no channel uses them; whether to delete the layer is a separate decision.
 - `docs/plans/` and the upstream part of `CHANGELOG.md`: history.
 - The text output of `agent-reach channels`, `doctor --text` and `check --text`: it is read
   by agents and stays English.
 
 ## Rollout and upstream policy
 
-- One spec, two plans, two branches: `feat/serbian-language-layer` merges into `main`
-  before `feat/remove-chinese-channels` starts.
+- One spec, two plans, two branches: `feat/remove-chinese-channels` starts from
+  `feat/serbian-language-layer` and stays stacked on it. Each merges into `main`, phase 1
+  first, and only on the user's word.
 - Before plan 1: the douyin removal that is now uncommitted becomes its own commit
   (`feat: remove the douyin channel`), once the gates pass with it. This happens only on
   the user's word.

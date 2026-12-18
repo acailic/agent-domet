@@ -27,7 +27,7 @@ that prints exactly one JSON object per command so an AI agent never parses free
 | `agent_reach/runtime/browser.py`, `tools.py`, `sessions.py`, `state.py` | Shared browser, external tool installs, per-channel login sessions, state ledger. |
 | `agent_reach/runtime/i18n.py` | `ui_lang()` (Serbian or English, from `AGENT_REACH_LANG` or the locale) and `MESSAGES`, the short UI strings outside the report. |
 | `agent_reach/channels/` | One module per platform; `base.py` defines `Channel`, `Action`, `Param`; `ALL_CHANNELS` in `__init__.py` is the registry. |
-| `agent_reach/backends/` | Adapters for external tools (OpenCLI, CloakBrowser, Boss CLI). |
+| `agent_reach/backends/` | Adapters for external tools (OpenCLI, CloakBrowser). |
 | `agent_reach/skill/` | The agent-facing skill in two editions, `SKILL.md` (Serbian) and `SKILL_en.md`, that `agent-reach setup` places into agent skill directories; references are `name.md` and `name_en.md`. |
 | `tests/` | Offline unit tests, `test_<channel>_channel.py` per channel. |
 
@@ -59,3 +59,11 @@ that prints exactly one JSON object per command so an AI agent never parses free
 - Code, identifiers, channel descriptions and commit subjects are English; README and user docs are
   Serbian-first with an English edition.
 - Commits follow Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`), usually without a scope.
+
+## Upstream merges
+
+- A conflict in a file this fork deleted (douyin and the Chinese channels) is resolved by keeping
+  the deletion.
+- Upstream changes that only concern a removed channel are dropped: its module, its rows in
+  `runtime/onboarding.py`, the skill references and the docs.
+- Upstream changes to shared code are kept, and the three gates decide.

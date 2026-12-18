@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 
 Srpski:
 
+- Uklonjeni su kineski kanali (Bilibili, Boss Zhipin, V2EX, Xiaohongshu, Xiaoyuzhou i Xueqiu) zajedno sa svojim alatima; ažuriranje uklanja dodate kanale i alate koje ovo izdanje više nema.
 - Izveštaj posle instalacije, uputstvo za agenta (skill) i prateći dokumenti su sada na srpskom i engleskom: srpski za srpske sisteme, engleski za ostale, a `AGENT_REACH_LANG` bira jezik. Srpski kanali dolaze prvi u listi kanala. Namenski pregledač koristi `en-US` locale.
 - Novi srpski kanali: vesti (N1 Info, RTS i drugi regionalni izvori), provera činjenica, poslovi (Infostud, Startit, Joberty, HelloWorld), nekretnine, finansiranje startapa, KupujemProdajem i Polovni automobili.
 - Novi kanal sa TikTok trend listom pesama.
@@ -17,6 +18,7 @@ Srpski:
 
 English:
 
+- The Chinese channels (Bilibili, Boss Zhipin, V2EX, Xiaohongshu, Xiaoyuzhou and Xueqiu) are removed together with their tools; an update drops added channels and tools this release no longer has.
 - The installation report, the agent skill and its reference documents are now Serbian and English: Serbian on Serbian systems, English elsewhere, with `AGENT_REACH_LANG` as the override. Serbian channels now come first in the channel list. The dedicated browser uses an `en-US` locale.
 - New Serbian channels: news (N1 Info, RTS and other regional sources), fact-checking, jobs (Infostud, Startit, Joberty, HelloWorld), real estate, startup funding, KupujemProdajem and Polovni automobili.
 - A new channel for the TikTok trending-songs chart.

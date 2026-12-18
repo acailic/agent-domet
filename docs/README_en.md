@@ -229,8 +229,6 @@ Same commands as the upstream project; use them when you don't need Serbian cont
 | github | default | search repos, read a repo/README, read issues and PRs with comments | nothing |
 | youtube | default | video info, search, subtitles, speech-to-text | nothing; speech-to-text needs a Groq or OpenAI key |
 | web | default | web search, page reading (fallback) | nothing |
-| v2ex | default | hot topics, nodes, topics with replies, users | nothing |
-| bilibili | default | search, video info, trending, subtitles | nothing; subtitles need a login (QR scan) |
 | reddit | optional | search posts, read text/comments, browse a subreddit | login |
 | linkedin | optional | search jobs, read job details | public jobs need nothing; in-site search needs a login |
 | twitter | experimental | search tweets, profiles, user tweets, threads | login |
