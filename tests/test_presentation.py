@@ -248,6 +248,8 @@ def test_terminal_style_follows_the_terminal_and_the_colour_variables(monkeypatc
     for name in ("FORCE_COLOR", "CLICOLOR_FORCE", "NO_COLOR"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("TERM", "xterm-256color")
+    # Windows asks the real console about ANSI colours; keep the test off it.
+    monkeypatch.setattr("agent_reach.runtime.presentation._ansi_ok", lambda: True)
     assert terminal_style(_Stream(False)) == PLAIN, "pipes and files stay plain"
     style = terminal_style(_Stream(True))
     assert style.pretty and style.color and 40 <= style.width <= 100
