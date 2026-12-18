@@ -123,6 +123,15 @@ def test_params_are_validated_and_defaulted_before_any_backend_runs():
     assert ch.calls[0][1]["limit"] == 3
 
 
+def test_a_limit_below_one_says_what_to_use_instead():
+    ch = FakeChannel()
+    error = run_action(ch, "search", {"query": "q", "limit": 0})["error"]
+    assert error["code"] == "BAD_INPUT"
+    assert error["message"] == "limit must be 1 or more, got 0"
+    assert error["hint"] == "Use --limit 1 or more, or leave it out for the default (3)."
+    assert ch.calls == []
+
+
 def test_unknown_action_lists_valid_actions():
     out = run_action(FakeChannel(), "nope", {})
     assert out["error"]["code"] == "BAD_INPUT"

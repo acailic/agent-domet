@@ -94,7 +94,10 @@ Odgovor uvek ima ista polja: `ok` (uspeh da/ne), `items` (rezultati: `title`, `u
 
 JSON je namenjen agentima. Za ljude, dodajte `--text` bilo kojoj akciji ili komandi `read`:
 dobijate numerisane rezultate sa naslovom, linkom, autorom i datumom i punim tekstom, bez
-JSON-a. Greška se ispisuje kao kod, poruka i sledeći korak.
+JSON-a. Greška se ispisuje kao kod, poruka i sledeći korak. U terminalu je ispis u bojama, sa
+zaglavljem (kanal, broj rezultata, trajanje), tekstom prelomljenim po širini prozora i datumima
+po lokalnom vremenu. Kada ga preusmerite u fajl ili drugi program, ostaje običan tekst.
+`NO_COLOR=1` isključuje boje, a `FORCE_COLOR=1` ih uključuje i van terminala (npr. za `less -R`).
 
 ```bash
 agent-reach news latest --source birn --limit 2 --text

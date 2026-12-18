@@ -55,6 +55,7 @@ MESSAGES: Dict[str, Dict[str, str]] = {
     },
     # `--text` output of actions and `read` (runtime/presentation.py).
     "no_results": {"sr": "Nema rezultata.", "en": "No results."},
+    "results": {"sr": "rezultati", "en": "results"},
     "untitled": {"sr": "(bez naslova)", "en": "(untitled)"},
     "error": {"sr": "Greška", "en": "Error"},
     "next_step": {"sr": "Sledeći korak", "en": "Next step"},

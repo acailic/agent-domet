@@ -94,7 +94,10 @@ The answer always has the same fields: `ok` (success yes/no), `items` (results: 
 
 JSON is meant for agents. For people, add `--text` to any action or to `read`: you get
 numbered results with the title, link, author and date and the full text, without JSON. An
-error prints as its code, message and next step.
+error prints as its code, message and next step. In a terminal the output is in colour, with a
+header (channel, result count, time taken), text wrapped to the window and dates in local time.
+Piped into a file or another program it stays plain text. `NO_COLOR=1` turns colours off and
+`FORCE_COLOR=1` turns them on outside a terminal (for `less -R`, say).
 
 ```bash
 agent-reach news latest --source birn --limit 2 --text

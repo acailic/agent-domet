@@ -56,7 +56,10 @@ def _validate(action: Action, params: Dict[str, Any]) -> Dict[str, Any]:
             except (TypeError, ValueError):
                 raise ReachError(BAD_INPUT, f"{p.name} must be {p.type.__name__}") from None
         if p.type is int and p.name in {"limit", "page"} and (not isinstance(value, int) or value < 1):
-            raise ReachError(BAD_INPUT, f"{p.name} must be a positive integer")
+            hint = f"Use --{p.name} 1 or more"
+            if p.default is not None:
+                hint += f", or leave it out for the default ({p.default})"
+            raise ReachError(BAD_INPUT, f"{p.name} must be 1 or more, got {value}", hint=hint + ".")
         clean[p.name] = value
     unknown = set(params) - {p.name for p in action.params}
     if unknown:

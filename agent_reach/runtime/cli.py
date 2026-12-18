@@ -53,7 +53,8 @@ For agents:
   agent-reach channels                    list channels, actions, params
   agent-reach <channel> <action> [args] [--text]   e.g. agent-reach github search python
   agent-reach read <url> [--text]         read a link with the matching channel
-  --text                                  readable output instead of JSON (same exit code)
+  --text                                  readable output instead of JSON (same exit code);
+                                          colours in a terminal, NO_COLOR=1 turns them off
   Search/read try declared public web routes first; --backend selects a site tool
   --backend public-web                  public access only; no browser fallback
 
@@ -78,7 +79,8 @@ Za agente:
   agent-reach channels                    lista kanala, akcija i parametara
   agent-reach <kanal> <akcija> [argumenti] [--text]   npr. agent-reach news latest --limit 5
   agent-reach read <url> [--text]         čita link kanalom koji ga prepoznaje
-  --text                                  čitljiv ispis umesto JSON-a (isti izlazni kod)
+  --text                                  čitljiv ispis umesto JSON-a (isti izlazni kod);
+                                          boje u terminalu, NO_COLOR=1 ih isključuje
   Pretraga i čitanje prvo idu javnim web putem; --backend bira alat sajta
   --backend public-web                  samo javni pristup, bez pregledača
 
@@ -152,9 +154,9 @@ def _emit(payload: dict, text: bool = False) -> int:
             payload["meta"] = {**(meta if isinstance(meta, dict) else {}), "update": info}
     encoding = getattr(sys.stdout, "encoding", None) or "utf-8"
     if text:
-        from .presentation import render
+        from .presentation import render, terminal_style
 
-        output = render(payload)
+        output = render(payload, style=terminal_style(sys.stdout))
         try:
             output.encode(encoding)
         except UnicodeEncodeError:
