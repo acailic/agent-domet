@@ -255,6 +255,8 @@ Ista poruka pokriva i instalaciju i nadogradnju. Agent sve radi sam; tokom proce
 
 Zahtevi: Python 3.10 ili noviji; macOS, Linux ili Windows.
 
+Izveštaj posle instalacije i uputstvo koje vaš agent dobija (skill) postoje na srpskom i engleskom. Podrazumevano prate jezik sistema: srpski za srpske sisteme, engleski za sve ostale. Jezik možete da odredite i promenljivom okruženja `AGENT_REACH_LANG=sr` ili `AGENT_REACH_LANG=en`.
+
 > ⚠️ Paket `agent-reach` na PyPI-ju nije ovaj projekat. Instalirajte isključivo preko `install.md` sa GitHub-a.
 
 ## Upravljanje

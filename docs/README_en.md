@@ -257,6 +257,8 @@ The agent does the rest. Along the way you may be asked to:
 - **Allow installing uv**: uv is a small tool that installs command-line programs; no admin password needed. The agent installs it first if it's missing and tells you.
 - **Pick optional channels**: afterwards the agent tells you what works now (news, GitHub, YouTube, web) and what else you can add. Pick now, or later just say "add reddit"; one command sets it up.
 
+The installation report and the skill your agent receives exist in Serbian and English. By default they follow the system language: Serbian on Serbian systems, English everywhere else. Set `AGENT_REACH_LANG=sr` or `AGENT_REACH_LANG=en` to choose.
+
 About logins: some platforms reuse the logins already on your computer. Want a specific account instead, such as a secondary one? Just tell your agent. The agent never logs in for you and never asks for your password.
 
 > ⚠️ The PyPI package named `agent-reach` is NOT this project. Don't install it from PyPI; use the GitHub URL in install.md.

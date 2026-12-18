@@ -25,9 +25,10 @@ that prints exactly one JSON object per command so an AI agent never parses free
 | `agent_reach/runtime/result.py` | The JSON envelope, `ReachError`, error codes, `FINAL_CODES`, `make_item()`. |
 | `agent_reach/runtime/manage.py` | `setup`/`add`/`remove`/`doctor`/`update`/`configure`, skill placement, saved state. |
 | `agent_reach/runtime/browser.py`, `tools.py`, `sessions.py`, `state.py` | Shared browser, external tool installs, per-channel login sessions, state ledger. |
+| `agent_reach/runtime/i18n.py` | `ui_lang()` (Serbian or English, from `AGENT_REACH_LANG` or the locale) and `MESSAGES`, the short UI strings outside the report. |
 | `agent_reach/channels/` | One module per platform; `base.py` defines `Channel`, `Action`, `Param`; `ALL_CHANNELS` in `__init__.py` is the registry. |
 | `agent_reach/backends/` | Adapters for external tools (OpenCLI, CloakBrowser, Boss CLI). |
-| `agent_reach/skill/` | The agent-facing `SKILL.md` (zh + en) that `agent-reach setup` places into agent skill directories. |
+| `agent_reach/skill/` | The agent-facing skill in two editions, `SKILL.md` (Serbian) and `SKILL_en.md`, that `agent-reach setup` places into agent skill directories; references are `name.md` and `name_en.md`. |
 | `tests/` | Offline unit tests, `test_<channel>_channel.py` per channel. |
 
 ## Adding or changing a channel
@@ -42,12 +43,18 @@ that prints exactly one JSON object per command so an AI agent never parses free
    with inline HTML/RSS fixtures; cover `can_handle()` and the dispatcher envelope.
 6. Document it in `README.md` (Serbian, primary), `docs/README_en.md` and `llms.txt`;
    Serbian channels come first, global ones last.
+7. Add it to both editions of the report tables in `runtime/onboarding.py` (display name, public
+   access, quick access) and to `skill/references/capabilities.md` and `capabilities_en.md`;
+   `tests/test_i18n.py` fails until both are complete.
 
 ## Conventions
 - Output contract: `{schema_version, ok, channel, action, backend, items, meta, error}`; exit code is 0 iff `ok`.
   Agents branch on `ok` and `error.code`.
 - Read-only by design: no posting, commenting, liking or logging in on the user's behalf; never ask for passwords.
 - URLs: validate with `agent_reach/utils/url.py` (`normalize_public_http_url`, `host_matches`); public http(s) only.
+- Text a user reads directly (installation report, skill, references) has a Serbian (primary) and an
+  English edition; pick the language with `ui_lang()`, never by hand. JSON output, exceptions and
+  log lines are English.
 - Code, identifiers, channel descriptions and commit subjects are English; README and user docs are
   Serbian-first with an English edition.
 - Commits follow Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`), usually without a scope.

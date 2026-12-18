@@ -7,6 +7,7 @@
 - [Installation Guide](https://github.com/acailic/agent-domet/blob/main/docs/install.md): agent-executable steps
 - Install from GitHub only, with uv: `uv tool install https://github.com/acailic/agent-domet/archive/refs/heads/main.zip`, then `agent-reach setup`. The PyPI package named `agent-reach` is NOT this project.
 - `setup` turns on the default channels and places one copy of the skill at `~/.agents/skills/agent-reach/SKILL.md`, linked into the skill folders of other AIs found on the machine; `agent-reach skill link <skills-dir>` adds another AI.
+- The installation report and the skill come in Serbian and English, chosen from the system locale (Serbian for `sr`, English otherwise); `AGENT_REACH_LANG=sr` or `=en` overrides. JSON output is always English.
 
 ## Commands
 
