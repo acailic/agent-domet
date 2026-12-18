@@ -1400,10 +1400,10 @@ from .i18n import ui_lang
 34-39	| bilibili |	| xiaoyuzhou | Episode title and description | `transcribe` turns the whole episode into text; the user provides a Groq key (`agent-reach configure groq-key`) |
 ```
 
-- [ ] **Step 4: Remove the two directories the deletions left empty**
+- [ ] **Step 4: Remove the two directories the deletions left behind**
 
-Run: `rmdir agent_reach/scripts agent_reach/runtime/no_browser_cookies`
-Expected: no output. Git does not track empty directories, so this changes no commit.
+Run: `rm -rf agent_reach/scripts agent_reach/runtime/no_browser_cookies`
+Expected: no output. Both hold at most a gitignored `__pycache__` of the deleted module, so this changes no commit.
 
 - [ ] **Step 5: Run the three gates**
 
