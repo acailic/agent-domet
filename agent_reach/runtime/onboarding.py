@@ -423,6 +423,113 @@ def installation_report(result: dict, lang: Optional[str] = None) -> str:
     return '\n'.join(lines) + '\n'
 
 
+#: Strings of the short installation summary, by id.
+_SUMMARY_TEXT: Dict[str, Pair] = {
+    # Counts follow a colon so the Serbian text needs no numeral agreement.
+    'installed': _pair("Agent Reach {version} — default channels installed: {n}.",
+                       "Agent Reach {version} — instalirani podrazumevani kanali: {n}."),
+    'partial': _pair("Agent Reach {version} — default channels installed: {n} of {total}; "
+                     "not installed: {failed}.",
+                     "Agent Reach {version} — instalirani podrazumevani kanali: {n} od {total}; "
+                     "nije instalirano: {failed}."),
+    'nothing': _pair("Agent Reach {version}: no default channel is installed yet.",
+                     "Agent Reach {version}: još nijedan podrazumevani kanal nije instaliran."),
+    'failed': _pair("Not installed:", "Nije instalirano:"),
+    'todo': _pair("Still to do:", "Još treba da uradite:"),
+    'try': _pair("Try asking your agent:", "Probajte da kažete agentu:"),
+    'tested': _pair("Live test passed for: {names}.", "Proba uživo je prošla za: {names}."),
+    'untested': _pair("Installed is not the same as live-tested; nothing has been live-tested "
+                      "yet.",
+                      "Instalirano ne znači i provereno uživo; još ništa nije testirano uživo."),
+    'status': _pair("More status: `agent-reach doctor --text`",
+                    "Detaljniji status: `agent-reach doctor --text`"),
+}
+
+#: Example requests for the summary, in preference order; only installed channels are used.
+_EXAMPLE_PROMPTS: Dict[str, Pair] = {
+    'news': _pair("\"What are today's top news stories in Serbia?\"",
+                  "„Koje su danas glavne vesti?“"),
+    'joberty': _pair("\"Find remote Python jobs in Serbia.\"",
+                     "„Nađi remote Python poslove u Srbiji.“"),
+    'kurs': _pair("\"What is today's euro exchange rate?\"", "„Koliki je danas kurs evra?“"),
+    'web': _pair("\"Read this link and summarize it: <link>\"",
+                 "„Pročitaj ovaj link i sažmi ga: <link>“"),
+    'infostud': _pair("\"Find driver jobs in Belgrade.\"", "„Nađi oglase za vozača u Beogradu.“"),
+    'vreme': _pair("\"What will the weather be like in Niš tomorrow?\"",
+                   "„Kakvo će vreme biti sutra u Nišu?“"),
+    'struja': _pair("\"Is a power outage planned on my street tomorrow?\"",
+                    "„Da li je sutra planirano isključenje struje u mojoj ulici?“"),
+    'youtube': _pair("\"Give me the subtitles of this YouTube video: <link>\"",
+                     "„Prepiši titl sa ovog YouTube videa: <link>“"),
+    'github': _pair("\"Find popular Python PDF libraries on GitHub.\"",
+                    "„Nađi popularne Python biblioteke za PDF na GitHub-u.“"),
+}
+_MAX_EXAMPLES = 3
+
+
+def installation_summary(result: dict, lang: Optional[str] = None) -> str:
+    """A short receipt for the user: what installed, what failed, what to try, what is left.
+
+    The full capability table stays in `installation_report`; this text never claims more
+    than the install rows show (installed is not live-tested).
+    """
+    lang = lang or ui_lang()
+
+    def name(channel: str) -> str:
+        return _DISPLAY_NAMES.get(channel, _pair(channel, channel))[lang]
+
+    rows = [row for row in result.get('default_channels') or [] if isinstance(row, dict)]
+    installed = [row['channel'] for row in rows if row.get('ok')]
+    failed = [row for row in rows if not row.get('ok')]
+    version = result.get('version', '')
+    if not installed:
+        title = _SUMMARY_TEXT['nothing'][lang].format(version=version)
+    elif failed:
+        title = _SUMMARY_TEXT['partial'][lang].format(version=version, n=len(installed),
+                                                      total=len(rows), failed=len(failed))
+    else:
+        title = _SUMMARY_TEXT['installed'][lang].format(version=version, n=len(installed))
+    lines = [title]
+
+    migration = result.get('migration')
+    if migration:
+        lines += ['', _UPGRADE_TEXT['title'][lang], _UPGRADE_TEXT['kept'][lang]]
+        suggested = [name(n) for n in (migration.get('suggested_channels') or [])]
+        if suggested:
+            lines.append(_UPGRADE_TEXT['suggested'][lang].format(names=', '.join(suggested)))
+        if (result.get('old_copies') or {}).get('removed'):
+            lines.append(_UPGRADE_TEXT['old_removed'][lang])
+
+    if failed:
+        lines += ['', _SUMMARY_TEXT['failed'][lang]]
+        for row in failed:
+            error = row.get('error') or {}
+            line = f"- {name(row.get('channel', '?'))}: {error.get('code', 'UNKNOWN')}"
+            if error.get('message'):
+                line += f" — {error['message']}"
+            lines.append(line)
+            if error.get('hint'):
+                lines.append(f"  {error['hint']}")
+
+    actions = [action for action in result.get('user_actions') or [] if action]
+    if actions:
+        lines += ['', _SUMMARY_TEXT['todo'][lang], *(f"- {action}" for action in actions)]
+
+    if installed:
+        examples = [prompt[lang] for channel, prompt in _EXAMPLE_PROMPTS.items()
+                    if channel in installed][:_MAX_EXAMPLES]
+        if examples:
+            lines += ['', _SUMMARY_TEXT['try'][lang], *(f"- {example}" for example in examples)]
+        entries = (result.get('capability_summary') or {}).get('channels') or []
+        verified = [name(entry['channel']) for entry in entries
+                    if isinstance(entry, dict) and entry.get('verified_actions')]
+        lines.append('')
+        lines.append(_SUMMARY_TEXT['tested'][lang].format(names=', '.join(verified)) if verified
+                     else _SUMMARY_TEXT['untested'][lang])
+    lines.append(_SUMMARY_TEXT['status'][lang])
+    return '\n'.join(lines) + '\n'
+
+
 def capability_summary(channels, statuses) -> dict:
     """Describe public options, declared actions and local evidence without any I/O.
 

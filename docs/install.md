@@ -29,7 +29,7 @@ agent-reach setup
 
 ## 2. Report to the user
 
-Show `result.installation_report.markdown` to the user as is. The program generates it; do not rewrite, reorder or add to it.
+Show `result.installation_report.summary` to the user as is: a short receipt of what was installed, a few example requests and how to check the status. If `summary` is missing (an older version), show `result.installation_report.markdown` instead. The program generates both; do not rewrite, reorder or add to them. Show the full capability table (`result.installation_report.markdown`, also saved at `result.installation_report.path`) only when the user asks for details.
 
 ## Update
 
@@ -37,7 +37,7 @@ Show `result.installation_report.markdown` to the user as is. The program genera
 agent-reach update
 ```
 
-It upgrades the program, every added channel's tools and the skill. Tell the user each line of `result.user_actions`, and show `result.installation_report.markdown` as is when it is present. If it fails, `error.hint` holds the exact command to run.
+It upgrades the program, every added channel's tools and the skill. Tell the user each line of `result.user_actions`. When `result.installation_report` is present, show its `summary` as is (or `markdown` when there is no `summary`), and the full `markdown` only on request. If it fails, `error.hint` holds the exact command to run.
 
 ## Upgrade from 1.5 or earlier
 
@@ -50,7 +50,7 @@ It upgrades the program, every added channel's tools and the skill. Tell the use
    ```
 3. Open a new shell and check `agent-reach version` prints JSON. If it still prints the old line, run `uv tool update-shell`, open a new shell and check again.
 4. Run `agent-reach setup`. It keeps `~/.agent-reach/config.yaml`, removes the old Agent Reach program (only Agent Reach itself, never the user's other tools) and refreshes the skill for every AI.
-5. Show `result.installation_report.markdown` to the user as is. It explains what changed and which old channels they can add back.
+5. Show `result.installation_report.summary` to the user as is (or `markdown` when there is no `summary`). It explains what changed and which old channels they can add back; the full table in `markdown` is for when the user asks for details.
 
 ## Later
 

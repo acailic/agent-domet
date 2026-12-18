@@ -583,6 +583,12 @@ def test_setup_text_displays_compact_capability_table_and_keeps_json_mode(env, c
     monkeypatch.setattr(onboarding, '_local_greeting', lambda lang=None: 'Dobro jutro. Šta da potražimo? ☀️')
 
     assert cli.main(['setup', '--text']) == 0
+    short = capsys.readouterr().out
+    assert 'agent-reach doctor --text' in short
+    assert '|---|---|---|' not in short
+    assert '\nFull report saved: ' in short
+
+    assert cli.main(['setup', '--text', '--details']) == 0
     text = capsys.readouterr().out
     assert text.startswith('Dobro jutro. Šta da potražimo? ☀️\n')
     assert '| Platform | What works without a login | What to try after logging in |' in text
@@ -593,6 +599,7 @@ def test_setup_text_displays_compact_capability_table_and_keeps_json_mode(env, c
     payload = json.loads(capsys.readouterr().out)
     assert payload['ok']
     assert payload['result']['installation_report']['markdown'] == text.split('\nFull report saved: ')[0]
+    assert payload['result']['installation_report']['summary'] == short.split('\nFull report saved: ')[0]
 
 
 def test_setup_receipt_never_overwrites_a_linked_foreign_file(env, tmp_path):

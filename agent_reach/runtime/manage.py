@@ -721,7 +721,7 @@ def setup() -> dict:
             added.append({"channel": ch.name, "ok": False, "tools": [],
                           "error": {"code": err.code, "message": err.message, "hint": err.hint}})
     optional = [_optional_entry(c) for c in _channels() if not is_added(c, data)]
-    from .onboarding import capability_summary, installation_report
+    from .onboarding import capability_summary, installation_report, installation_summary
 
     registered = _channels()
     current = [{"channel": c.name, **channel_status(c, state.load())} for c in registered]
@@ -740,7 +740,7 @@ def setup() -> dict:
     from agent_reach.utils.paths import PrivatePathError, atomic_write_private_text
 
     markdown = installation_report(result)
-    report = {"markdown": markdown, "path": None}
+    report = {"markdown": markdown, "summary": installation_summary(result), "path": None}
     try:
         state.remember_path(state.root() / "installation-report.md", "installation receipt")
         report["path"] = str(atomic_write_private_text(state.root() / "installation-report.md", markdown))

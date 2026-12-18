@@ -85,7 +85,7 @@ Kanali nivoa `default` se instaliraju podrazumevano i mogu da se uklone; ažurir
 
 ## Posle instalacije
 
-Posle `agent-reach setup`, prikaži korisniku `result.installation_report.markdown` onakav kakav je: bez dodavanja, izbacivanja, promene redosleda, dodatnog pozdrava ili tabela. Program ga generiše.
+Posle `agent-reach setup` (i posle `agent-reach update` kad vrati `installation_report`), prikaži korisniku `result.installation_report.summary` onakav kakav je; ako ga nema, prikaži `result.installation_report.markdown`. Bez dodavanja, izbacivanja, promene redosleda, dodatnog pozdrava ili tabela. Program ga generiše. Punu tabelu (`result.installation_report.markdown`, sačuvanu i na `installation_report.path`) prikaži samo kad korisnik zatraži detalje.
 
 ## Kad korisnik želi da upravlja Agent Reach-om
 

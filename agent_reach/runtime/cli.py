@@ -6,7 +6,8 @@ Management commands: setup, add, remove, login, logout, browser, skill, doctor,
 
 Everything prints one JSON object to stdout so agents never parse prose; logs
 go to stderr. Exit code 0 = ok, 1 = error. Exceptions for humans: `help`, and
-`--text` on setup / doctor / check. `login` shows the upstream's interactive
+`--text` on <channel> <action>, read, setup, doctor and check (readable text in the
+UI language; the exit code stays the same). `login` shows the upstream's interactive
 output (QR codes, prompts) on stderr so stdout still carries only the JSON.
 
 When a newer release is known (cached by an explicit update --check), every JSON object carries meta.update = {current, latest, notes}.
@@ -27,7 +28,7 @@ from agent_reach.utils.process import utf8_subprocess_env
 
 from . import browser
 from .dispatch import DEFAULT_TIMEOUT, find_action, run_action
-from .i18n import message
+from .i18n import MESSAGES, message, ui_lang
 from .result import (
     BAD_INPUT,
     DEFAULT_HINTS,
@@ -46,17 +47,18 @@ _MANAGEMENT = (
 #: Budget for rebuilding a session after a native login exited 0 with no credential.
 _RECOVER_TIMEOUT = 30.0
 
-HELP = """agent-reach — internet access for AI agents (all output is JSON)
+HELP_EN = """agent-reach — internet access for AI agents (JSON output; --text for people)
 
 For agents:
   agent-reach channels                    list channels, actions, params
-  agent-reach <channel> <action> [args]   e.g. agent-reach github search python
-  agent-reach read <url>                  read a link with the matching channel
+  agent-reach <channel> <action> [args] [--text]   e.g. agent-reach github search python
+  agent-reach read <url> [--text]         read a link with the matching channel
+  --text                                  readable output instead of JSON (same exit code)
   Search/read try declared public web routes first; --backend selects a site tool
   --backend public-web                  public access only; no browser fallback
 
 For the user:
-  agent-reach setup [--text]              install defaults and skill; --text displays the capability tables
+  agent-reach setup [--text [--details]]  install defaults and skill; --text prints a short receipt, --details the full table
   agent-reach add <channel>               install channel dependencies and prepare its browser
   agent-reach remove <channel>            remove a channel (defaults too) and what only it used
   agent-reach login|logout <channel>      log in (the user does it) / forget the login
@@ -69,6 +71,39 @@ For the user:
   agent-reach configure <key> [value]     groq-key | openai-key | proxy | github-token | browser-port
   agent-reach uninstall [--dry-run]       remove everything Agent Reach installed
 """
+
+HELP_SR = """agent-reach — pristup internetu za AI agente (JSON izlaz; --text za ljude)
+
+Za agente:
+  agent-reach channels                    lista kanala, akcija i parametara
+  agent-reach <kanal> <akcija> [argumenti] [--text]   npr. agent-reach news latest --limit 5
+  agent-reach read <url> [--text]         čita link kanalom koji ga prepoznaje
+  --text                                  čitljiv ispis umesto JSON-a (isti izlazni kod)
+  Pretraga i čitanje prvo idu javnim web putem; --backend bira alat sajta
+  --backend public-web                  samo javni pristup, bez pregledača
+
+Za korisnika:
+  agent-reach setup [--text [--details]]  instalira podrazumevane kanale i skill; --text ispisuje kratku potvrdu, --details punu tabelu
+  agent-reach add <kanal>                 instalira zavisnosti kanala i priprema pregledač
+  agent-reach remove <kanal>              uklanja kanal (i podrazumevani) i ono što je samo on koristio
+  agent-reach login|logout <kanal>        prijava (prijavljujete se vi) / zaboravljanje prijave
+  agent-reach browser setup|status|stop   deljeni pregledač bez prozora; prijava otvara prozor
+  agent-reach browser profiles|use ID     izbor postojećeg lokalnog izvora prijave
+  agent-reach skill [link|unlink <dir>]   gde je skill za agenta; poveže ga sa drugim AI-jem ili trajno ukloni
+  agent-reach doctor [--text]             status svih kanala i verzije instaliranih alata (bez mreže)
+  agent-reach check [kanal] [--text]      proba kanala uživo; --search proverava samo pretragu/poslove
+  agent-reach update [--check]            nadogradnja Agent Reach-a, alata dodatih kanala i skill-a
+  agent-reach configure <ključ> [vrednost] groq-key | openai-key | proxy | github-token | browser-port
+  agent-reach uninstall [--dry-run]       uklanja sve što je Agent Reach instalirao
+"""
+
+#: Backwards-compatible name: the English edition.
+HELP = HELP_EN
+
+
+def help_text(lang: Optional[str] = None) -> str:
+    """`agent-reach help` in the UI language."""
+    return HELP_SR if (lang or ui_lang()) == "sr" else HELP_EN
 
 
 def unified_channels() -> List[Channel]:
@@ -106,7 +141,8 @@ class _Parser(argparse.ArgumentParser):
 _SHOW_NOTICE = True
 
 
-def _emit(payload: dict) -> int:
+def _emit(payload: dict, text: bool = False) -> int:
+    """Print one result: JSON by default, readable text with `text` (same exit code)."""
     if _SHOW_NOTICE:
         from .update_notice import notice
 
@@ -114,14 +150,40 @@ def _emit(payload: dict) -> int:
         if info:
             meta = payload.get("meta")
             payload["meta"] = {**(meta if isinstance(meta, dict) else {}), "update": info}
-    output = json.dumps(payload, ensure_ascii=False)
-    try:
-        output.encode(getattr(sys.stdout, "encoding", None) or "utf-8")
-    except UnicodeEncodeError:
-        output = json.dumps(payload, ensure_ascii=True)
-    sys.stdout.write(output + "\n")
+    encoding = getattr(sys.stdout, "encoding", None) or "utf-8"
+    if text:
+        from .presentation import render
+
+        output = render(payload)
+        try:
+            output.encode(encoding)
+        except UnicodeEncodeError:
+            output = output.encode(encoding, errors="replace").decode(encoding)
+        sys.stdout.write(output)
+    else:
+        output = json.dumps(payload, ensure_ascii=False)
+        try:
+            output.encode(encoding)
+        except UnicodeEncodeError:
+            output = json.dumps(payload, ensure_ascii=True)
+        sys.stdout.write(output + "\n")
     sys.stdout.flush()
     return 0 if payload.get("ok") else 1
+
+
+def _take_text_flag(args: Sequence[str]) -> tuple:
+    """Remove `--text` before the first `--`; everything from `--` on stays literal."""
+    rest: List[str] = []
+    text = False
+    for index, arg in enumerate(args):
+        if arg == "--":
+            rest.extend(args[index:])
+            break
+        if arg == "--text":
+            text = True
+        else:
+            rest.append(arg)
+    return rest, text
 
 
 def _usage(channel: Channel, action: Action) -> str:
@@ -131,8 +193,10 @@ def _usage(channel: Channel, action: Action) -> str:
     return " ".join(parts)
 
 
-def _bad_input(channel: Optional[str], action: Optional[str], message: str) -> int:
-    return _emit(envelope(channel=channel, action=action, error=ReachError(BAD_INPUT, message)))
+def _bad_input(channel: Optional[str], action: Optional[str], message: str,
+               text: bool = False) -> int:
+    return _emit(envelope(channel=channel, action=action, error=ReachError(BAD_INPUT, message)),
+                 text)
 
 
 def _parse_action_args(action: Action, args: Sequence[str]) -> Dict[str, object]:
@@ -154,23 +218,27 @@ def _parse_action_args(action: Action, args: Sequence[str]) -> Dict[str, object]
 
 
 def _cmd_action(channel: Channel, args: Sequence[str]) -> int:
+    args, text = _take_text_flag(args)
     if not args or args[0].startswith("-"):
         valid = ", ".join(a.name for a in channel.actions)
-        return _bad_input(channel.name, None, f"missing action for {channel.name}; valid: {valid}")
+        return _bad_input(channel.name, None, f"missing action for {channel.name}; valid: {valid}",
+                          text)
     action = find_action(channel, args[0])
     if action is None:
         # Let run_action produce the standard unknown-action envelope.
-        return _emit(run_action(channel, args[0], {}))
+        return _emit(run_action(channel, args[0], {}), text)
     try:
         ns = _parse_action_args(action, args[1:])
     except _ArgError as exc:
-        return _bad_input(channel.name, action.name, f"{exc}; usage: {_usage(channel, action)}")
+        return _bad_input(channel.name, action.name, f"{exc}; usage: {_usage(channel, action)}",
+                          text)
     timeout = cast(float, ns.pop("timeout"))
     backend = cast(Optional[str], ns.pop("backend"))
-    return _emit(run_action(channel, action.name, ns, timeout=timeout, only_backend=backend))
+    return _emit(run_action(channel, action.name, ns, timeout=timeout, only_backend=backend), text)
 
 
 def _cmd_read(args: Sequence[str]) -> int:
+    args, text = _take_text_flag(args)
     parser = _Parser(prog="read", add_help=False)
     parser.add_argument("url")
     parser.add_argument("--backend", default=None)
@@ -178,7 +246,7 @@ def _cmd_read(args: Sequence[str]) -> int:
     try:
         ns = parser.parse_args(list(args))
     except _ArgError as exc:
-        return _bad_input(None, "read", f"{exc}; usage: agent-reach read <url>")
+        return _bad_input(None, "read", f"{exc}; usage: agent-reach read <url>", text)
     readers = [ch for ch in unified_channels() if find_action(ch, "read")]
     specific = [ch for ch in readers if ch.name != "web"]
     target = next((ch for ch in specific if ch.can_handle(ns.url)), None)
@@ -186,8 +254,9 @@ def _cmd_read(args: Sequence[str]) -> int:
         target = next((ch for ch in readers if ch.name == "web"), None) or target
     target = target or next((ch for ch in readers if ch.name == "web"), None)
     if target is None:
-        return _bad_input(None, "read", "no channel can read this URL")
-    return _emit(run_action(target, "read", {"target": ns.url}, timeout=ns.timeout, only_backend=ns.backend))
+        return _bad_input(None, "read", "no channel can read this URL", text)
+    return _emit(run_action(target, "read", {"target": ns.url}, timeout=ns.timeout,
+                            only_backend=ns.backend), text)
 
 
 def _cmd_channels(_args: Sequence[str]) -> int:
@@ -252,12 +321,14 @@ def _cmd_check(args: Sequence[str]) -> int:
     if ns.text:
         by_action: Dict[tuple, bool] = {}
         for r in out["results"]:
-            mark = "PASS" if r["passed"] else "FAIL"
+            mark = message("check_pass") if r["passed"] else message("check_fail")
             why = "" if r["passed"] else f"  {r['error']['code']}: {r['error']['message']}"
             sys.stdout.write(f"{mark}  {r['channel']} {r['action']} [{r['backend']}] {r['elapsed_ms']}ms{why}\n")
             key = (r["channel"], r["action"])
             by_action[key] = by_action.get(key, False) or r["passed"]
-        sys.stdout.write(f"\n{sum(by_action.values())}/{len(by_action)} actions working\n")
+        total = message("check_total").format(working=sum(by_action.values()),
+                                              total=len(by_action))
+        sys.stdout.write(f"\n{total}\n")
         return 0 if out["ok"] else 1
     return _emit({"schema_version": SCHEMA_VERSION, **out})
 
@@ -275,13 +346,22 @@ def _cmd_doctor(args: Sequence[str]) -> int:
         return _mgmt("doctor", manage.doctor)
     result = manage.doctor()
     sys.stdout.write(f"Agent Reach {result['version']}\n\n")
-    for c in result["channels"]:
+
+    def label(prefix: str, value: str) -> str:
+        key = f"{prefix}_{value}"
+        return message(key) if key in MESSAGES else value
+
+    rows = [(label("status", c["status"]), label("level", c["level"]), c) for c in result["channels"]]
+    status_width = max([12, *(len(status) for status, _, _ in rows)])
+    level_width = max([13, *(len(level) for _, level, _ in rows)])
+    for status, level, c in rows:
         extra = "; ".join(c["problems"]) or c.get("hint", "")
         if c["regressed"]:
-            extra = f"REGRESSED (worked at the previous check) {extra}"
-        sys.stdout.write(f"{c['status']:<12} {c['channel']:<12} {c['level']:<13} {extra}\n")
+            extra = f"{message('regressed')} {extra}"
+        sys.stdout.write(f"{status:<{status_width}} {c['channel']:<12} {level:<{level_width}} "
+                         f"{extra}\n")
     if result["tools"]:
-        sys.stdout.write("\nTools\n")
+        sys.stdout.write(f"\n{message('tools')}\n")
         for t in result["tools"]:
             sys.stdout.write(f"{t['tool']:<16} {str(t.get('version') or '?'):<12} {t.get('owner', '')}\n")
     return 0
@@ -307,6 +387,7 @@ def _cmd_management(head: str, args: Sequence[str]) -> int:
     parser = _Parser(prog=head, add_help=False)
     if head == "setup":
         parser.add_argument("--text", action="store_true")
+        parser.add_argument("--details", action="store_true")
     elif head in ("add", "remove"):
         parser.add_argument("channel")
         if head == "add":
@@ -325,14 +406,19 @@ def _cmd_management(head: str, args: Sequence[str]) -> int:
     except _ArgError as exc:
         return _bad_input(None, head, str(exc))
     if head == "setup":
+        if ns.details and not ns.text:
+            return _bad_input(None, head, message("details_needs_text", "en"))
         if ns.text:
             try:
                 result = manage.setup()
             except ReachError as err:
                 sys.stdout.write(f"{message('setup_incomplete')}: {err.code} {err.message}\n{err.hint or ''}\n")
                 return 1
-            sys.stdout.write(result['installation_report']['markdown'])
             report = result['installation_report']
+            if ns.details:
+                sys.stdout.write(report['markdown'])
+            else:
+                sys.stdout.write(report.get('summary') or report['markdown'])
             if report.get('path'):
                 sys.stdout.write(f"\n{message('report_saved')}: {report['path']}\n")
             if report.get('write_error'):
@@ -551,7 +637,7 @@ def main(argv: Sequence[str]) -> int:
     global _SHOW_NOTICE
 
     if not argv or argv[0] in ("help", "-h", "--help"):
-        sys.stdout.write(HELP)
+        sys.stdout.write(help_text())
         return 0
     from . import tools
 

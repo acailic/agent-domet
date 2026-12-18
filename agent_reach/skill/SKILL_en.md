@@ -85,7 +85,7 @@ The first time a site is used, if the user's Chrome is connected to the OpenCLI 
 
 ## After installation
 
-After `agent-reach setup`, show `result.installation_report.markdown` to the user as is: no additions, removals, reordering, extra greeting or tables. The program generates it.
+After `agent-reach setup` (and after `agent-reach update` when it returns `installation_report`), show `result.installation_report.summary` to the user as is; when it is missing, show `result.installation_report.markdown`. No additions, removals, reordering, extra greeting or tables. The program generates it. Show the full table (`result.installation_report.markdown`, also saved at `installation_report.path`) only when the user asks for details.
 
 ## When the user wants to manage Agent Reach
 

@@ -24,6 +24,9 @@ Srpski:
 - Novi kanal `struja`: planirana isključenja struje EPS Distribucije za Beograd, Novi Sad, Kragujevac, Niš i Kraljevo, danas do +3 dana; `latest` po području i danu, `search` po ulici, latinicom ili ćirilicom.
 - Pretraga poslova (Infostud, HelloWorld) prihvata upite na ćirilici; ranije su odbijani kao prazni.
 - Novi tutorijali na srpskom i engleskom (`docs/tutorials.md`, `docs/tutorials_en.md`): primeri poruka agentu, recepti, dnevni pregled i automatska obaveštenja.
+- Čitljiv ispis za ljude: `--text` uz bilo koju akciju ili `read` daje numerisane rezultate sa punim tekstom, a greške kao kod, poruku i sledeći korak; JSON ostaje podrazumevani izlaz. `help`, `doctor --text` i `check --text` prate jezik korisnika.
+- Posle instalacije agent prikazuje kratku potvrdu (`installation_report.summary`): šta je instalirano, šta nije, do tri primera pitanja i kako da se proveri status; puna tabela je u `installation_report.markdown` i na `setup --text --details`.
+- README ima „Brzi početak“ na vrhu, a tutorijali koriste `--text` umesto `jq`.
 
 English:
 
@@ -41,6 +44,9 @@ English:
 - New `struja` channel: EPS Distribucija planned power outages for Belgrade, Novi Sad, Kragujevac, Niš and Kraljevo, today to +3 days; `latest` by area and day, `search` by street in Latin or Cyrillic.
 - Job search (Infostud, HelloWorld) accepts Cyrillic queries; they used to be rejected as empty.
 - New tutorials in Serbian and English (`docs/tutorials.md`, `docs/tutorials_en.md`): example agent prompts, recipes, a daily briefing and automatic alerts.
+- Readable output for people: `--text` on any action or on `read` prints numbered results with the full text, and errors as code, message and next step; JSON stays the default. `help`, `doctor --text` and `check --text` follow the UI language.
+- After installation the agent shows a short receipt (`installation_report.summary`): what was installed, what was not, up to three example requests and how to check the status; the full table stays in `installation_report.markdown` and behind `setup --text --details`.
+- Both READMEs open with a quick start, and the tutorials use `--text` instead of `jq`.
 
 ---
 
