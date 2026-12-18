@@ -104,7 +104,7 @@ agent-reach news latest --source birn --limit 2 --text
 agent-reach read https://n1info.rs/vesti/... --text
 ```
 
-Ispis izgleda ovako (skraćeno):
+Ispis izgleda ovako (skraćeno; ovo je običan raspored, onakav kad se izlaz preusmeri u fajl):
 
 ```
 1. Serbia’s Year of Turmoil, Fire and Political Earthquake

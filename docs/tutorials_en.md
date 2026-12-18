@@ -104,7 +104,7 @@ agent-reach news latest --source birn --limit 2 --text
 agent-reach read https://n1info.rs/vesti/... --text
 ```
 
-The output looks like this (shortened):
+The output looks like this (shortened; this is the plain layout you get when piping into a file):
 
 ```
 1. Serbia’s Year of Turmoil, Fire and Political Earthquake
