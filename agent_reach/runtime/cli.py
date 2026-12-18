@@ -356,11 +356,12 @@ def _cmd_doctor(args: Sequence[str]) -> int:
     rows = [(label("status", c["status"]), label("level", c["level"]), c) for c in result["channels"]]
     status_width = max([12, *(len(status) for status, _, _ in rows)])
     level_width = max([13, *(len(level) for _, level, _ in rows)])
+    channel_width = max([12, *(len(c["channel"]) for _, _, c in rows)])
     for status, level, c in rows:
         extra = "; ".join(c["problems"]) or c.get("hint", "")
         if c["regressed"]:
             extra = f"{message('regressed')} {extra}"
-        sys.stdout.write(f"{status:<{status_width}} {c['channel']:<12} {level:<{level_width}} "
+        sys.stdout.write(f"{status:<{status_width}} {c['channel']:<{channel_width}} {level:<{level_width}} "
                          f"{extra}\n")
     if result["tools"]:
         sys.stdout.write(f"\n{message('tools')}\n")
