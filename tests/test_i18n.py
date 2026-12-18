@@ -237,3 +237,13 @@ def test_setup_json_carries_english_only():
     for entry in summary["channels"]:
         assert not has_cjk(entry["public_access"]) and not any(has_cjk(x) for x in entry["limits"])
         assert not has_cjk(entry["authentication"]["note"])
+
+
+@pytest.mark.parametrize("module", [
+    "runtime/i18n.py", "runtime/onboarding.py", "runtime/manage.py", "runtime/cli.py",
+    "runtime/sessions.py", "runtime/browser_watcher.py", "config.py", "utils/paths.py",
+    "channels/web.py", "channels/base.py",
+])
+def test_code_outside_the_detectors_contains_no_chinese(module):
+    path = ROOT / "agent_reach" / module
+    assert not has_cjk(path.read_text(encoding="utf-8")), path

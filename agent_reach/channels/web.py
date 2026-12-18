@@ -179,7 +179,7 @@ class WebChannel(Channel):
         return True  # Fallback — handles any URL
 
     def read(self, url: str, timeout: float = 30) -> str:
-        """通过 Jina Reader 读取网页，返回 Markdown 全文。"""
+        """Read the page through Jina Reader and return its Markdown body."""
         url = normalize_public_http_url(url)
         jina_url = f"https://r.jina.ai/{url}"
         req = urllib.request.Request(
@@ -194,8 +194,8 @@ class WebChannel(Channel):
             )
         if _is_antibot_page(body):
             raise RuntimeError(
-                "Jina Reader 返回了反爬验证页，未获取到目标内容；"
-                "请改用站点专用工具或浏览器读取"
+                "Jina Reader returned an anti-bot verification page instead of the content; "
+                "use the channel's site tool or the browser backend instead"
             )
         return body.decode("utf-8")
 
