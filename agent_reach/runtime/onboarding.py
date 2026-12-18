@@ -112,6 +112,12 @@ _PUBLIC_ACCESS: Dict[str, Pair] = {
     'web': _pair(
         "Use the agent's own web search and fetch first; call Reach only for what is left.",
         "Prvo koristite sopstvenu pretragu i čitanje agenta; Reach zovite samo za ostatak."),
+    'hackernews': _pair(
+        "The Algolia HN Search API is public JSON without a key.",
+        "Algolia HN Search API je javni JSON bez ključa."),
+    'packagehealth': _pair(
+        "The OSV.dev API is public JSON without a key.",
+        "OSV.dev API je javni JSON bez ključa."),
 }
 
 _CAPABILITY_LIMITS: Dict[str, List[Pair]] = {
@@ -188,6 +194,11 @@ _CAPABILITY_LIMITS: Dict[str, List[Pair]] = {
                        "feed scraping.",
                        "Objavljuju se samo pretraga poslova i čitanje opisa posla; bez kontakata "
                        "ni čitanja feeda.")],
+    'packagehealth': [_pair("An empty result means OSV knows no advisory, or the package name "
+                            "or ecosystem is wrong; it is not proof that a package is safe.",
+                            "Prazan rezultat znači da OSV ne zna ni za jedno upozorenje ili da je "
+                            "naziv paketa ili ekosistem pogrešan; to nije dokaz da je paket "
+                            "bezbedan.")],
 }
 
 # Public web options and authenticated Reach actions; detailed limits stay in capability_summary.
@@ -212,6 +223,8 @@ _QUICK_ACCESS: Dict[str, tuple] = {
     'youtube': (_pair("✅ find videos, read descriptions, read subtitles",
                       "✅ nađite videe, čitajte opise, čitajte titlove"), _NONE),
     'web': (_pair("✅ search, read pages", "✅ pretraga, čitanje stranica"), _NONE),
+    'hackernews': (_EVERYTHING, _NONE),
+    'packagehealth': (_EVERYTHING, _NONE),
     'reddit': (_pair("✅ search posts, read bodies, see comments",
                      "✅ pretražite objave, čitajte tekst, vidite komentare"), _NONE),
     'linkedin': (_pair("✅ find jobs, read public details", "✅ nađite poslove, čitajte javne detalje"),
@@ -246,6 +259,8 @@ _DISPLAY_NAMES: Dict[str, Pair] = {
     'github': _pair("GitHub", "GitHub"),
     'youtube': _pair("YouTube", "YouTube"),
     'web': _pair("Web", "Web"),
+    'hackernews': _pair("Hacker News", "Hacker News"),
+    'packagehealth': _pair("Package vulnerabilities (OSV)", "Ranjivosti paketa (OSV)"),
     'reddit': _pair("Reddit", "Reddit"),
     'linkedin': _pair("LinkedIn", "LinkedIn"),
     'twitter': _pair("X / Twitter", "X / Twitter"),

@@ -328,11 +328,22 @@ Same commands as the upstream project; use them when you don't need Serbian cont
 | github | default | search repos, read a repo/README, read issues and PRs with comments | nothing |
 | youtube | default | video info, search, subtitles, speech-to-text | nothing; speech-to-text needs a Groq or OpenAI key |
 | web | default | web search, page reading (fallback) | nothing |
+| hackernews | default | search stories and comments (Show HN, Ask HN), the front page, a story with its comment tree (Algolia API) | nothing |
+| packagehealth | default | known vulnerabilities of a package or one version, with the versions that fix them (OSV.dev; PyPI, npm, Go, crates.io, Maven…) | nothing |
 | reddit | optional | search posts, read text/comments, browse a subreddit | login |
 | linkedin | optional | search jobs, read job details | public jobs need nothing; in-site search needs a login |
 | twitter | experimental | search tweets, profiles, user tweets, threads | login |
 | facebook | experimental | search, profiles | login |
 | instagram | experimental | user search, profiles, user posts | login |
+
+```bash
+agent-reach hackernews search "postgres backup" --type ask --text
+agent-reach hackernews top --limit 5 --text
+agent-reach packagehealth vulns requests --version 2.19.0 --text
+agent-reach packagehealth vulns lodash --ecosystem npm --version 4.17.20 --text
+```
+
+An empty `packagehealth` result means OSV knows no advisory (or the package name is wrong), not that the package is safe.
 
 Default channels work right after install and can be removed (`agent-reach remove <channel>`); optional ones are turned on with "add XX".
 

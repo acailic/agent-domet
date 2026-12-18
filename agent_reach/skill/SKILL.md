@@ -1,18 +1,19 @@
 ---
 name: agent-reach
 description: >
-  Samo-čitanje: pretraga, čitanje, komentari, titlovi, poslovi, plate. Koristi kad korisnik
+  Samo-čitanje: pretraga, čitanje, komentari, titlovi. Koristi kad korisnik
   pomene ili nalepi link sa srpskih izvora: N1, RTS, Danas, Nova, Vreme, RSE, BIRN (vesti);
   Raskrikavanje, Istinomer (provera činjenica); Infostud, Startit, Joberty, HelloWorld.rs
   (poslovi, plate); Fond za inovacionu delatnost (startapi); 4zida, CityExpert, nekretnine.rs
   (nekretnine); EPS (struja); NBS (kurs); RHMZ (vreme); data.gov.rs (otvoreni podaci);
   KupujemProdajem, PolovniAutomobili (oglasnici); TikTok trend pesme; ili sa X/Twitter, Reddit,
-  YouTube (transkripcija), GitHub, LinkedIn, Instagram, Facebook; ili kaže „nađi, pretraži,
+  YouTube (transkripcija), GitHub, Hacker News, OSV (ranjivosti), LinkedIn, Instagram,
+  Facebook; ili kaže „nađi, pretraži,
   pročitaj“, a sopstvena pretraga ili čitanje ne uspeva ili ne daje ceo tekst; ili želi da
   instalira, doda ili ukloni platformu, da se prijavi ili odjavi, vidi status, nadogradi ili
   ukloni Agent Reach. Nikad ne objavljuje, ne komentariše, ne lajkuje, ne šalje poruke; ne
-  prijavljuje se umesto korisnika i ne traži lozinke. Javni sadržaj: prvo sopstveni alati;
-  Reach dopunjuje ono što nedostaje.
+  prijavljuje se umesto korisnika i ne traži lozinke. Javni sadržaj: prvo sopstveni alati,
+  Reach dopunjuje.
 metadata:
   homepage: https://github.com/acailic/agent-domet
   version: "{{VERSION}}"
@@ -73,6 +74,8 @@ Prvi put kad se neki sajt koristi, ako je korisnikov Chrome povezan sa OpenCLI e
 - `kurs`: zvanični kurs NBS (srednji, devize, efektiva) za bilo koji dan do danas; vikendom i praznikom važi poslednja lista, a `raw.date` kaže koja. `convert 100 EUR` računa po srednjem kursu; kursevi banaka i menjačnica nisu uključeni.
 - `vreme`: `forecast` i `air` primaju mesto latinicom, ćirilicom ili kao `lat,lon` (prvo se traži u Srbiji); to su podaci modela Open-Meteo, a ne merenja RHMZ. `warnings` daje aktivna upozorenja RHMZ (podrazumevano žuta i viša) po regionima (Banat, Bačka, Beograd, Srem, Šumadija…), ne po gradovima; kad ih nema, vraća `NOT_FOUND`.
 - `opendata`: data.gov.rs indeksira ćirilicu, pa se latinični upit traži i ćirilicom; upit bez dijakritika (`budzet`) nalazi malo, pa piši `budžet` ili `буџет`. `read` daje opis skupa i linkove resursa (CSV, XLSX, JSON); fajl otvori svojim alatom.
+- `hackernews`: `search` traži priče (podrazumevano), komentare, Show HN ili Ask HN, po relevantnosti ili `--sort date`; `top` je trenutna naslovna strana; `read` daje priču pa komentare redom (dubina u `raw.depth`, najviše 200).
+- `packagehealth vulns <paket> [--version X] [--ecosystem npm]`: upozorenja iz OSV-a sa verzijama koje ih ispravljaju (`raw.fixed`); podrazumevani ekosistem je PyPI. Prazan rezultat znači da OSV ne zna ni za jedno upozorenje ili da je naziv pogrešan, pa ga ne predstavljaj kao dokaz da je paket bezbedan.
 - `infostud search`: sajt traži po celom tekstu oglasa i ređa po datumu; Reach prvo daje oglase sa upitom u naslovu, a `raw.match.title` 0 znači da se upit pojavljuje samo negde u tekstu oglasa.
 - `kupujemprodajem` i `polovniautomobili` su eksperimentalni: sajtovi su iza Cloudflare-a, pa su `UPSTREAM_BROKEN` i `PLATFORM_BLOCKED` mogući.
 - Šta svaka platforma nudi javno, a šta Reach dodaje, je u [Obim mogućnosti](references/capabilities.md): čitaj kad korisnik pita „šta može da dobije“ ili „da li je kompletno“, ili kad treba da proceniš potpunost.

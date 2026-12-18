@@ -5,13 +5,14 @@ from agent_reach.channels import ALL_CHANNELS
 SERBIAN_DEFAULT = ["news", "factcheck", "infostud", "startit", "joberty", "helloworld",
                    "startutfunds", "nekretnine", "struja", "kurs", "vreme", "opendata"]
 SERBIAN_EXPERIMENTAL = ["kupujemprodajem", "polovniautomobili", "tiktokcharts"]
-GLOBAL = ["github", "youtube", "web", "reddit", "linkedin", "twitter", "facebook", "instagram"]
+GLOBAL = ["github", "youtube", "web", "hackernews", "packagehealth", "reddit", "linkedin",
+          "twitter", "facebook", "instagram"]
 
 
 def test_serbian_channels_come_first_then_the_global_ones():
     names = [channel.name for channel in ALL_CHANNELS]
     assert names[:15] == SERBIAN_DEFAULT + SERBIAN_EXPERIMENTAL
-    assert names[15:23] == GLOBAL
+    assert names[15:25] == GLOBAL
 
 
 REMOVED = ("bilibili", "boss", "v2ex", "xiaohongshu", "xiaoyuzhou", "xueqiu")
@@ -23,4 +24,4 @@ def test_the_chinese_channels_are_no_longer_registered():
     names = {channel.name for channel in ALL_CHANNELS}
     assert not names & set(REMOVED)
     assert all(get_channel(name) is None for name in REMOVED)
-    assert len(names) == 23
+    assert len(names) == 25

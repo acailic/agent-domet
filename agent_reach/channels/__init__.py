@@ -9,6 +9,7 @@ from .base import Channel
 from .facebook import FacebookChannel
 from .factcheck import FactcheckChannel
 from .github import GitHubChannel
+from .hackernews import HackernewsChannel
 from .helloworld import HelloWorldChannel
 from .infostud import InfostudChannel
 from .instagram import InstagramChannel
@@ -19,6 +20,7 @@ from .linkedin import LinkedInChannel
 from .nekretnine import NekretnineChannel
 from .news import NewsChannel
 from .opendata import OpendataChannel
+from .packagehealth import PackagehealthChannel
 from .polovniautomobili import PolovniAutomobiliChannel
 from .reddit import RedditChannel
 from .startit import StartitChannel
@@ -52,6 +54,8 @@ ALL_CHANNELS: List[Channel] = [
     GitHubChannel(),
     YouTubeChannel(),
     WebChannel(),
+    HackernewsChannel(),
+    PackagehealthChannel(),
     RedditChannel(),
     LinkedInChannel(),
     TwitterChannel(),

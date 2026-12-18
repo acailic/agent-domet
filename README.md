@@ -329,11 +329,22 @@ Iste komande kao u upstream projektu; koriste se kada agentu ne treba srpski sad
 | github | podrazumevano | pretraga repozitorijuma, README, issue/PR sa komentarima | ništa |
 | youtube | podrazumevano | metapodaci, pretraga, titlovi, govor u tekst | `transcribe` traži Groq ili OpenAI ključ |
 | web | podrazumevano | web pretraga (Exa) i čitanje stranica (Jina Reader, rezerva Exa) | ništa |
+| hackernews | podrazumevano | pretraga priča i komentara (Show HN, Ask HN), naslovna strana, priča sa stablom komentara (Algolia API) | ništa |
+| packagehealth | podrazumevano | poznate ranjivosti paketa ili jedne verzije, sa verzijama koje ih ispravljaju (OSV.dev; PyPI, npm, Go, crates.io, Maven…) | ništa |
 | reddit | opciono | pretraga postova, čitanje teksta/komentara, subreddit | prijava |
 | linkedin | opciono | pretraga poslova, detalji oglasa | javni oglasi bez prijave; pretraga traži prijavu |
 | twitter | eksperimentalno | pretraga tvitova, profili, tvitovi korisnika, niti | prijava |
 | facebook | eksperimentalno | pretraga, profili stranica | prijava |
 | instagram | eksperimentalno | pretraga korisnika, profili, objave korisnika | prijava |
+
+```bash
+agent-reach hackernews search "postgres backup" --type ask --text
+agent-reach hackernews top --limit 5 --text
+agent-reach packagehealth vulns requests --version 2.19.0 --text
+agent-reach packagehealth vulns lodash --ecosystem npm --version 4.17.20 --text
+```
+
+Prazan rezultat za `packagehealth` znači da OSV ne zna ni za jedno upozorenje (ili da je naziv paketa pogrešan), a ne da je paket sigurno bezbedan.
 
 ## Instalacija
 

@@ -62,6 +62,8 @@ Agent dobija uputstvo (skill) koje mu kaže kada i kako da koristi Agent Reach. 
 | „Ima li državnih fondova za moj startap?“ | `agent-reach startutfunds programs` |
 | „Prepiši mi titl sa ovog YouTube videa.“ | `agent-reach youtube subtitle <link> --lang sr` |
 | „Pročitaj mi ovaj članak: <link>“ | `agent-reach read <link>` |
+| „Šta se na Hacker News-u priča o Postgres backup-u?“ | `agent-reach hackernews search "postgres backup"` |
+| „Ima li poznatih ranjivosti u requests 2.19.0?“ | `agent-reach packagehealth vulns requests --version 2.19.0` |
 
 Saveti za bolje odgovore:
 

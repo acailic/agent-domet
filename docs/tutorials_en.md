@@ -62,6 +62,8 @@ The agent gets a skill that tells it when and how to use Agent Reach. You just a
 | "Are there public funds for my startup?" | `agent-reach startutfunds programs` |
 | "Transcribe the subtitles of this YouTube video." | `agent-reach youtube subtitle <link> --lang sr` |
 | "Read this article for me: <link>" | `agent-reach read <link>` |
+| "What does Hacker News say about Postgres backups?" | `agent-reach hackernews search "postgres backup"` |
+| "Are there known vulnerabilities in requests 2.19.0?" | `agent-reach packagehealth vulns requests --version 2.19.0` |
 
 Tips for better answers:
 

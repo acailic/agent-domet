@@ -27,6 +27,7 @@ Srpski:
 - Čitljiv ispis za ljude: `--text` uz bilo koju akciju ili `read` daje numerisane rezultate sa punim tekstom, a greške kao kod, poruku i sledeći korak; JSON ostaje podrazumevani izlaz. U terminalu je ispis u bojama i prelomljen po širini prozora (`NO_COLOR` isključuje boje). `help`, `doctor --text` i `check --text` prate jezik korisnika.
 - Posle instalacije agent prikazuje kratku potvrdu (`installation_report.summary`): šta je instalirano, šta nije, do tri primera pitanja i kako da se proveri status; puna tabela je u `installation_report.markdown` i na `setup --text --details`.
 - README ima „Brzi početak“ na vrhu, a tutorijali koriste `--text` umesto `jq`.
+- Novi svetski kanali: `hackernews` (pretraga priča i komentara, naslovna strana, priča sa komentarima, preko javnog Algolia API-ja) i `packagehealth` (poznate ranjivosti paketa ili verzije iz OSV.dev, sa verzijama koje ih ispravljaju; PyPI, npm, Go, crates.io, Maven…). Stack Overflow, recenzije iz App Store-a i deps.dev su izostavljeni jer ih robots.txt zabranjuje.
 
 English:
 
@@ -47,6 +48,7 @@ English:
 - Readable output for people: `--text` on any action or on `read` prints numbered results with the full text, and errors as code, message and next step; JSON stays the default. In a terminal it is coloured and wrapped to the window (`NO_COLOR` turns colours off). `help`, `doctor --text` and `check --text` follow the UI language.
 - After installation the agent shows a short receipt (`installation_report.summary`): what was installed, what was not, up to three example requests and how to check the status; the full table stays in `installation_report.markdown` and behind `setup --text --details`.
 - Both READMEs open with a quick start, and the tutorials use `--text` instead of `jq`.
+- New global channels: `hackernews` (story and comment search, the front page and a story with its comments, through the public Algolia API) and `packagehealth` (known vulnerabilities of a package or version from OSV.dev, with the versions that fix them; PyPI, npm, Go, crates.io, Maven…). Stack Overflow, App Store reviews and deps.dev are left out because their robots.txt disallows them.
 
 ---
 
