@@ -473,10 +473,12 @@ def installation_summary(result: dict, lang: Optional[str] = None) -> str:
     The full capability table stays in `installation_report`; this text never claims more
     than the install rows show (installed is not live-tested).
     """
+    from .presentation import clean
+
     lang = lang or ui_lang()
 
     def name(channel: str) -> str:
-        return _DISPLAY_NAMES.get(channel, _pair(channel, channel))[lang]
+        return clean(_DISPLAY_NAMES.get(channel, _pair(channel, channel))[lang])
 
     rows = [row for row in result.get('default_channels') or [] if isinstance(row, dict)]
     installed = [row['channel'] for row in rows if row.get('ok')]
@@ -504,14 +506,15 @@ def installation_summary(result: dict, lang: Optional[str] = None) -> str:
         lines += ['', _SUMMARY_TEXT['failed'][lang]]
         for row in failed:
             error = row.get('error') or {}
-            line = f"- {name(row.get('channel', '?'))}: {error.get('code', 'UNKNOWN')}"
+            # Install errors can carry output of external tools: no terminal escapes.
+            line = f"- {name(row.get('channel', '?'))}: {clean(error.get('code', 'UNKNOWN'))}"
             if error.get('message'):
-                line += f" — {error['message']}"
+                line += f" — {clean(error['message'])}"
             lines.append(line)
             if error.get('hint'):
-                lines.append(f"  {error['hint']}")
+                lines.append(f"  {clean(error['hint'])}")
 
-    actions = [action for action in result.get('user_actions') or [] if action]
+    actions = [clean(action) for action in result.get('user_actions') or [] if action]
     if actions:
         lines += ['', _SUMMARY_TEXT['todo'][lang], *(f"- {action}" for action in actions)]
 

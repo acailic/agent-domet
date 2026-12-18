@@ -257,6 +257,17 @@ def test_summary_keeps_user_actions_and_the_migration_notice():
     assert "old program copies were deleted" in text
 
 
+def test_summary_strips_terminal_escapes_from_install_errors():
+    result = _result(ok=("web",), failed=("news",), user_actions=["\x1b]0;x\x07Uradite ovo"])
+    result["default_channels"][1]["error"] = {"code": "UPSTREAM_BROKEN",
+                                              "message": "uv: \x1b[31mfailed\x1b[0m",
+                                              "hint": "\x1b[2Jretry"}
+    text = installation_summary(result, "en")
+    assert "\x1b" not in text
+    assert "- News: UPSTREAM_BROKEN — uv: failed\n  retry" in text
+    assert "- Uradite ovo" in text
+
+
 def test_summary_tolerates_a_sparse_result():
     assert installation_summary({}, "en").splitlines() == [
         "Agent Reach : no default channel is installed yet.",
