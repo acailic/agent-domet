@@ -98,7 +98,7 @@ RSS proveren (200, `application/rss+xml` ili `text/xml`):
 
 | Izvor | Feed | robots.txt | Profil |
 |---|---|---|---|
-| Politika | `politika.rs/rss/` | `*`: zabranjeno samo `/api/v1` | dnevni list |
+| Politika | `politika.rs/rss/` | **`*`: zabranjeno `*/rss`** (uz `/api/v1`, `*/CKEditor`, `/swift`; `Crawl-delay: 2`) — provera 21.12.2026; 18.12. je pogrešno pročitano kao samo `/api/v1`, pa je feed bio dodat u `news` i 21.12. uklonjen | dnevni list; čitanje i pretraga, bez feeda |
 | Blic | `blic.rs/rss/danasnje-vesti` | `Allow: /` | dnevni list |
 | B92 | `b92.net/info/rss/vesti.xml` | `*`: zabranjeno samo `/ajax` | portal |
 | Nedeljnik | `nedeljnik.rs/feed/` | — | nedeljnik |

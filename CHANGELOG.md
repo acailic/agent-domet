@@ -16,7 +16,7 @@ Srpski:
 - Novi kanal sa TikTok trend listom pesama.
 - README je sada na srpskom, sa engleskim izdanjem; uputstvo za instalaciju instalira ovaj fork.
 - Kada besplatna Exa pretraga dostigne limit, pauziraju se samo pretrage preko Exa-e (u svim kanalima, sat vremena), a ne ceo kanal: `news latest`, `factcheck latest` i ostale akcije koje čitaju sajtove direktno rade i dalje.
-- Kanal `news` pokriva 17 redakcija: dodati su Politika, Blic, B92, Nedeljnik, KRIK, CINS, Cenzolovka, Radar, Netokracija i Bizlife; `latest --source` prima i grupu (`istrazivacko`, `biznis`) i listu odvojenu zarezima, a feedovi se preuzimaju paralelno.
+- Kanal `news` pokriva 17 redakcija: dodati su Politika, Blic, B92, Nedeljnik, KRIK, CINS, Cenzolovka, Radar, Netokracija i Bizlife; `latest --source` prima i grupu (`istrazivacko`, `biznis`) i listu odvojenu zarezima, a feedovi se preuzimaju paralelno. Politika se pretražuje i čita, ali nema feed u `latest`, jer njen robots.txt zabranjuje `*/rss` za sve agente.
 - Novi kanal `opendata`: pretraga skupova podataka na data.gov.rs latinicom ili ćirilicom (latinični upit se traži i ćirilicom) i `read` sa linkovima resursa.
 - `infostud search` preuređuje rezultate po relevantnosti: sajt traži po celom tekstu oglasa i ređa po datumu, pa su opšti upiti („programer“) davali prodajne oglase; sada idu prvo oglasi sa upitom u naslovu, poziciji ili tagovima (`raw.match`), uz do tri strane rezultata.
 - Novi kanal `vreme`: prognoza i kvalitet vazduha za bilo koje mesto (Open-Meteo, latinica, ćirilica ili `lat,lon`) i aktivna upozorenja RHMZ po regionima (Meteoalarm).
@@ -37,7 +37,7 @@ English:
 - A new channel for the TikTok trending-songs chart.
 - The README is now Serbian-first with an English edition; the install guide installs this fork.
 - When Exa's free search hits its limit, only searches through Exa are paused (in every channel, for an hour), not the whole channel: `news latest`, `factcheck latest` and other actions that read the sites directly keep working.
-- The `news` channel covers 17 outlets: Politika, Blic, B92, Nedeljnik, KRIK, CINS, Cenzolovka, Radar, Netokracija and Bizlife are added; `latest --source` also takes a group (`istrazivacko`, `biznis`) or a comma-separated list, and feeds are fetched concurrently.
+- The `news` channel covers 17 outlets: Politika, Blic, B92, Nedeljnik, KRIK, CINS, Cenzolovka, Radar, Netokracija and Bizlife are added; `latest --source` also takes a group (`istrazivacko`, `biznis`) or a comma-separated list, and feeds are fetched concurrently. Politika is searched and read but has no feed in `latest`, because its robots.txt disallows `*/rss` for every agent.
 - New `opendata` channel: dataset search on data.gov.rs in Latin or Cyrillic (a Latin query also runs in Cyrillic) and `read` with resource links.
 - `infostud search` re-ranks by relevance: the site matches the whole ad text and sorts by date, so generic queries ("programer") returned sales ads; ads with the query in the title, position or tags now come first (`raw.match`), reading up to three result pages.
 - New `vreme` channel: a forecast and air quality for any place (Open-Meteo; Latin, Cyrillic or `lat,lon`) and active RHMZ warnings by region (Meteoalarm).

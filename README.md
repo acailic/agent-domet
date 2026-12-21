@@ -85,9 +85,9 @@ Nivoi: **podrazumevano** (radi odmah posle instalacije), **opciono** (`agent-rea
 
 #### news — srpske i regionalne vesti
 
-Pretraga i čitanje članaka iz 17 redakcija: N1 Info, RTS, Danas, Nova.rs, Vreme, Radio Slobodna Evropa (srpska služba), BIRN/Balkan Insight, Politika, Blic, B92, Nedeljnik, KRIK, CINS, Cenzolovka, Radar, Netokracija (tehnologija i startapi) i Bizlife (biznis). Većina ima RSS; pretragu pokriva Agent Reach jer nijedan sajt nema javnu pretragu koju može da pozove.
+Pretraga i čitanje članaka iz 17 redakcija: N1 Info, RTS, Danas, Nova.rs, Vreme, Radio Slobodna Evropa (srpska služba), BIRN/Balkan Insight, Politika, Blic, B92, Nedeljnik, KRIK, CINS, Cenzolovka, Radar, Netokracija (tehnologija i startapi) i Bizlife (biznis). Većina ima RSS; pretragu pokriva Agent Reach jer nijedan sajt nema javnu pretragu koju može da pozove. Politika se pretražuje i čita, ali nema svoj feed u `latest`: njen robots.txt zabranjuje `*/rss` za sve agente.
 
-- `latest [limit] [source]` — najnoviji naslovi. `source` bira jedan izvor (`n1` | `rts` | `danas` | `nova` | `vreme` | `rse` | `birn` | `politika` | `blic` | `b92` | `nedeljnik` | `krik` | `cins` | `cenzolovka` | `radar` | `netokracija` | `bizlife`), grupu (`istrazivacko` = BIRN, KRIK, CINS; `biznis` = Bizlife, Netokracija) ili listu odvojenu zarezima (`krik,cins`); podrazumevano (`all`) spaja sve izvore i naslove bira naizmenično (round-robin), pa lista sa malim limitom obuhvata više redakcija (RSS feedovi + naslovna strana RTS-a; ako jedan izvor padne, ostali i dalje rade).
+- `latest [limit] [source]` — najnoviji naslovi. `source` bira jedan izvor (`n1` | `rts` | `danas` | `nova` | `vreme` | `rse` | `birn` | `blic` | `b92` | `nedeljnik` | `krik` | `cins` | `cenzolovka` | `radar` | `netokracija` | `bizlife`), grupu (`istrazivacko` = BIRN, KRIK, CINS; `biznis` = Bizlife, Netokracija) ili listu odvojenu zarezima (`krik,cins`); podrazumevano (`all`) spaja sve izvore i naslove bira naizmenično (round-robin), pa lista sa malim limitom obuhvata više redakcija (RSS feedovi + naslovna strana RTS-a; ako jedan izvor padne, ostali i dalje rade).
 - `search <query> [limit]` — pretraga članaka preko Exa-a, ograničena na domene iznad.
 - `read <url>` — pun tekst članka, očišćen od navigacije i kolačića; ako je izvučeni tekst prekratak, pokušava se ponovo preko web rute.
 
@@ -95,7 +95,7 @@ Pretraga i čitanje članaka iz 17 redakcija: N1 Info, RTS, Danas, Nova.rs, Vrem
 agent-reach news latest --limit 10
 agent-reach news latest --source birn --limit 5
 agent-reach news latest --source istrazivacko --limit 5
-agent-reach news latest --source politika,blic,b92 --limit 6
+agent-reach news latest --source blic,b92,krik --limit 6
 agent-reach news search Beograd --limit 5
 agent-reach read https://n1info.rs/vesti/...
 ```

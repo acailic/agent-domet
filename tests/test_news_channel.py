@@ -288,7 +288,7 @@ def test_can_handle_matches_the_added_outlets():
 
 
 @pytest.mark.parametrize(("source", "label", "feed"), [
-    ("politika", "politika-rss", "https://www.politika.rs/rss/"),
+    ("blic", "blic-rss", "https://www.blic.rs/rss/danasnje-vesti"),
     ("krik", "krik-rss", "https://www.krik.rs/feed/"),
     ("netokracija", "netokracija-rss", "https://www.netokracija.rs/feed"),
 ])
@@ -309,8 +309,8 @@ def test_latest_group_and_comma_list():
 
     seen, fake = _fetch_recorder()
     with patch.object(news_mod, "_fetch", side_effect=fake):
-        items = NewsChannel()._latest(limit=10, timeout=10, source="politika, blic")
-    assert [i["raw"]["source"] for i in items] == ["politika-rss", "blic-rss"] * 2
+        items = NewsChannel()._latest(limit=10, timeout=10, source="blic, krik")
+    assert [i["raw"]["source"] for i in items] == ["blic-rss", "krik-rss"] * 2
 
 
 def test_latest_all_fetches_every_outlet_once_in_registry_order():
@@ -327,11 +327,23 @@ def test_latest_all_fetches_every_outlet_once_in_registry_order():
     assert first_round == [f"{name}-rss" for name in news_mod._SOURCES if name != "rts"]
 
 
-@pytest.mark.parametrize("source", ["index-tv", "politika,index-tv", "insajder", ","])
+@pytest.mark.parametrize("source", ["index-tv", "blic,index-tv", "insajder", ","])
 def test_latest_rejects_unknown_sources_in_lists(source):
     out = run_action(NewsChannel(), "latest", {"source": source})
     assert out["ok"] is False
     assert out["error"]["code"] == BAD_INPUT
+
+
+def test_politika_is_searched_and_read_but_its_feed_is_never_fetched():
+    """politika.rs/robots.txt disallows `*/rss` for every user agent (checked 2026-12-21)."""
+    assert "politika" not in news_mod._SOURCES
+    assert "politika.rs" in news_mod._NEWS_HOSTS and "politika.rs" in news_mod._PUBLIC_SCOPES
+    assert not any("politika.rs" in feed for feed in news_mod._MORE_FEEDS.values())
+    seen, fake = _fetch_recorder()
+    with patch.object(news_mod, "_fetch", side_effect=fake):
+        out = run_action(NewsChannel(), "latest", {"source": "politika"})
+    assert out["ok"] is False and out["error"]["code"] == BAD_INPUT
+    assert seen == []
 
 
 def test_search_keeps_results_from_the_added_outlets():

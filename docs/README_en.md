@@ -84,9 +84,9 @@ Levels: **default** (works right after install), **optional** (`agent-reach add 
 
 #### news — Serbian and regional news
 
-Search and reading for 17 outlets: N1 Info, RTS, Danas, Nova.rs, Vreme, Radio Slobodna Evropa (Serbian service), BIRN/Balkan Insight, Politika, Blic, B92, Nedeljnik, KRIK, CINS, Cenzolovka, Radar, Netokracija (tech and startups) and Bizlife (business). Most outlets publish RSS; Agent Reach covers search because none of them has a public search endpoint it may call.
+Search and reading for 17 outlets: N1 Info, RTS, Danas, Nova.rs, Vreme, Radio Slobodna Evropa (Serbian service), BIRN/Balkan Insight, Politika, Blic, B92, Nedeljnik, KRIK, CINS, Cenzolovka, Radar, Netokracija (tech and startups) and Bizlife (business). Most outlets publish RSS; Agent Reach covers search because none of them has a public search endpoint it may call. Politika is searched and read but has no feed in `latest`: its robots.txt disallows `*/rss` for every agent.
 
-- `latest [limit] [source]` — newest headlines. `source` picks one outlet (`n1` | `rts` | `danas` | `nova` | `vreme` | `rse` | `birn` | `politika` | `blic` | `b92` | `nedeljnik` | `krik` | `cins` | `cenzolovka` | `radar` | `netokracija` | `bizlife`), a group (`istrazivacko` = BIRN, KRIK, CINS; `biznis` = Bizlife, Netokracija) or a comma-separated list (`krik,cins`); the default (`all`) merges every source and interleaves them round-robin, so a small limit still spans several outlets (RSS feeds + the RTS front page; if one fails the others still work).
+- `latest [limit] [source]` — newest headlines. `source` picks one outlet (`n1` | `rts` | `danas` | `nova` | `vreme` | `rse` | `birn` | `blic` | `b92` | `nedeljnik` | `krik` | `cins` | `cenzolovka` | `radar` | `netokracija` | `bizlife`), a group (`istrazivacko` = BIRN, KRIK, CINS; `biznis` = Bizlife, Netokracija) or a comma-separated list (`krik,cins`); the default (`all`) merges every source and interleaves them round-robin, so a small limit still spans several outlets (RSS feeds + the RTS front page; if one fails the others still work).
 - `search <query> [limit]` — article search through Exa, scoped to the domains above.
 - `read <url>` — full article text, cleaned of navigation and cookie banners; retries through the web route if the extracted text is too short.
 
@@ -94,7 +94,7 @@ Search and reading for 17 outlets: N1 Info, RTS, Danas, Nova.rs, Vreme, Radio Sl
 agent-reach news latest --limit 10
 agent-reach news latest --source birn --limit 5
 agent-reach news latest --source istrazivacko --limit 5
-agent-reach news latest --source politika,blic,b92 --limit 6
+agent-reach news latest --source blic,b92,krik --limit 6
 agent-reach news search Beograd --limit 5
 agent-reach read https://n1info.rs/vesti/...
 ```

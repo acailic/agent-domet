@@ -128,9 +128,9 @@ The automation recipes (cron, daily briefing) filter the JSON with `jq`; only th
 
 ```bash
 agent-reach news latest --limit 10 --text                 # mixed across all outlets
-agent-reach news latest --source rts --limit 5 --text     # one outlet, e.g. n1, rts, politika, blic, b92, krik…
+agent-reach news latest --source rts --limit 5 --text     # one outlet, e.g. n1, rts, blic, b92, krik…
 agent-reach news latest --source istrazivacko --text      # a group: BIRN, KRIK, CINS (biznis = Bizlife, Netokracija)
-agent-reach news latest --source politika,blic --text     # several outlets, comma-separated
+agent-reach news latest --source blic,b92 --text          # several outlets, comma-separated
 agent-reach news search "Bor" --limit 5 --text            # search by topic (through Exa, see the note in section 5)
 agent-reach read https://n1info.rs/...    # full article text, without ads and cookie banners
 ```

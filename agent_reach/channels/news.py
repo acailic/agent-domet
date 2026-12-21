@@ -14,11 +14,12 @@ Public pages only, no login, no API keys:
 Feeds (checked 2026-12): n1info.rs/feed, danas.rs/rss/, nova.rs/feed/,
 vreme.com/rss/, slobodnaevropa.org/api/ (RSE/RL Serbian service top stories)
 and balkaninsight.com/feed/ (BIRN regional investigative reporting).
-Added 2026-12-18 (feeds and robots.txt checked that day): politika.rs/rss/,
-blic.rs/rss/danasnje-vesti, b92.net/info/rss/vesti.xml, nedeljnik.rs/feed/,
-krik.rs/feed/, cins.rs/feed/, cenzolovka.rs/feed/, radar.nova.rs/feed/,
-netokracija.rs/feed and bizlife.rs/feed/. Insajder is left out on purpose:
-its robots.txt disallows ClaudeBot, GPTBot and anthropic-ai.
+Added 2026-12-18 (feeds and robots.txt checked that day): blic.rs/rss/danasnje-vesti,
+b92.net/info/rss/vesti.xml, nedeljnik.rs/feed/, krik.rs/feed/, cins.rs/feed/,
+cenzolovka.rs/feed/, radar.nova.rs/feed/, netokracija.rs/feed and bizlife.rs/feed/.
+Insajder is left out on purpose: its robots.txt disallows ClaudeBot, GPTBot and anthropic-ai.
+Politika is searched and read only, never fetched as a feed: politika.rs/robots.txt
+disallows `*/rss` for every user agent (checked 2026-12-21).
 robots.txt status: these sites allow public pages; their internal /api/
 endpoints that robots.txt disallows are never touched here.
 """
@@ -53,9 +54,10 @@ _VREME_FEED = "https://www.vreme.com/rss/"
 #: Radio Slobodna Evropa (Serbian service) publishes its top-stories feed at /api/.
 _RSE_FEED = "https://www.slobodnaevropa.org/api/"
 _BIRN_FEED = "https://balkaninsight.com/feed/"
-#: RSS outlets added after the first seven: source name → feed URL.
+#: RSS outlets added after the first seven: source name → feed URL. politika.rs is
+#: searched and read, but its feed is never fetched: robots.txt disallows `*/rss`
+#: for every user agent (checked 2026-12-21).
 _MORE_FEEDS = {
-    "politika": "https://www.politika.rs/rss/",
     "blic": "https://www.blic.rs/rss/danasnje-vesti",
     "b92": "https://www.b92.net/info/rss/vesti.xml",
     "nedeljnik": "https://www.nedeljnik.rs/feed/",
@@ -264,7 +266,8 @@ class NewsChannel(Channel):
         ),
         Action(
             "latest",
-            "Latest headlines from one source or all covered outlets",
+            "Latest headlines from one source or all covered outlets; Politika has no feed "
+            "here (its robots.txt disallows it) and is search and read only",
             (
                 Param("limit", "max headlines", required=False, type=int, default=10),
                 Param("source", "all (default) | a group: " + " | ".join(_GROUPS)

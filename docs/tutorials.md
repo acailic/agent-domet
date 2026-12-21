@@ -128,9 +128,9 @@ potreban `jq` (`brew install jq` ili `sudo apt install jq`).
 
 ```bash
 agent-reach news latest --limit 10 --text                 # mešano iz svih redakcija
-agent-reach news latest --source rts --limit 5 --text     # jedan izvor, npr. n1, rts, politika, blic, b92, krik…
+agent-reach news latest --source rts --limit 5 --text     # jedan izvor, npr. n1, rts, blic, b92, krik…
 agent-reach news latest --source istrazivacko --text      # grupa: BIRN, KRIK, CINS (biznis = Bizlife, Netokracija)
-agent-reach news latest --source politika,blic --text     # više izvora, odvojeno zarezima
+agent-reach news latest --source blic,b92 --text          # više izvora, odvojeno zarezima
 agent-reach news search "Bor" --limit 5 --text            # pretraga po temi (preko Exa-e, vidi napomenu u odeljku 5)
 agent-reach read https://n1info.rs/...    # ceo tekst članka, bez reklama i kolačića
 ```
