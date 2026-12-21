@@ -325,7 +325,7 @@ Same commands as the upstream project; use them when you don't need Serbian cont
 
 | Channel | Level | What it does | Needs |
 |---|---|---|---|
-| github | default | search repos, read a repo/README, read issues and PRs with comments | nothing |
+| github | default | search repos and code, read a repo/README, read issues and PRs with comments | nothing; `code` needs a login (gh or a token) |
 | youtube | default | video info, search, subtitles, speech-to-text | nothing; speech-to-text needs a Groq or OpenAI key |
 | web | default | web search, page reading (fallback) | nothing |
 | hackernews | default | search stories and comments (Show HN, Ask HN), the front page, a story with its comment tree (Algolia API) | nothing |
@@ -344,6 +344,7 @@ agent-reach infoq latest --topic Java --limit 5 --text
 agent-reach infoq read https://www.infoq.com/news/2026/12/groundcover-investigations/ --text
 agent-reach packagehealth vulns requests --version 2.19.0 --text
 agent-reach packagehealth vulns lodash --ecosystem npm --version 4.17.20 --text
+agent-reach github code "class AsyncClient" --repo encode/httpx --lang Python --text
 ```
 
 An empty `packagehealth` result means OSV knows no advisory (or the package name is wrong), not that the package is safe.

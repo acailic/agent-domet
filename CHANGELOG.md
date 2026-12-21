@@ -29,6 +29,7 @@ Srpski:
 - README ima „Brzi početak“ na vrhu, a tutorijali koriste `--text` umesto `jq`.
 - Novi svetski kanali: `hackernews` (pretraga priča i komentara, naslovna strana, priča sa komentarima, preko javnog Algolia API-ja) i `packagehealth` (poznate ranjivosti paketa ili verzije iz OSV.dev, sa verzijama koje ih ispravljaju; PyPI, npm, Go, crates.io, Maven…). Stack Overflow, recenzije iz App Store-a i deps.dev su izostavljeni jer ih robots.txt zabranjuje.
 - Novi svetski kanal `infoq`: najnoviji članci InfoQ-a iz javnog RSS feeda, sa opcionalnim filterom teme (`--topic` traži deo slobodne oznake), i čitanje jednog članka.
+- `github code` traži tekst u fajlovima na GitHub-u, sa opcionalnim filterom jezika (`--lang`) i repozitorijuma (`--repo`); traži prijavu (gh ili token) i dozvoljava 10 zahteva u minuti, a bez prijave vraća `NEED_SETUP` sa uputstvom.
 
 English:
 
@@ -51,6 +52,7 @@ English:
 - Both READMEs open with a quick start, and the tutorials use `--text` instead of `jq`.
 - New global channels: `hackernews` (story and comment search, the front page and a story with its comments, through the public Algolia API) and `packagehealth` (known vulnerabilities of a package or version from OSV.dev, with the versions that fix them; PyPI, npm, Go, crates.io, Maven…). Stack Overflow, App Store reviews and deps.dev are left out because their robots.txt disallows them.
 - A new global channel `infoq`: the latest InfoQ articles from its public RSS feed, with an optional topic filter (`--topic` matches part of a free-form tag), and single-article reads.
+- `github code` searches text in files on GitHub, with an optional language (`--lang`) and repository (`--repo`) filter; it needs a login (gh or a token) and allows 10 requests per minute, and without a login it returns `NEED_SETUP` with guidance.
 
 ---
 

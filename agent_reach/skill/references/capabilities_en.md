@@ -27,7 +27,7 @@ Read this when the user asks "what can it get" or "is the result complete", or w
 | kupujemprodajem | Search pages carry public SSR JSON | `search`/`read`; experimental: Cloudflare, and a robots.txt that restricts AI crawlers |
 | polovniautomobili | Listing pages are public | `search`/`read`; experimental: pages go through Jina Reader because of Cloudflare |
 | tiktokcharts | Tokchart's free worldwide top 10 is public | `top`: songs only, worldwide top 10, daily |
-| github | Public repositories, README, issues and PRs | repository search, repository/issue/PR reads with returned comments; private access is judged separately |
+| github | Public repositories, README, issues and PRs | repository search, repository/issue/PR reads with returned comments; private access is judged separately; `code` searches text in files, needs a login (gh or a token) and allows 10 requests per minute |
 | youtube | Search, title, description; a native tool may get some comments and subtitle text | `search`/`read`/`subtitle`/`transcribe`; no unified `comments` action; a track list is not subtitle text, and without subtitles transcription depends on the tool |
 | web | The agent has its own search and page reading | Reach `search`/`read` is the anonymous fallback; snippets, page shells and verification pages are not full text |
 | hackernews | The Algolia HN Search API is public JSON without a key | `search` (stories, comments, Show HN, Ask HN; by relevance or date), `top` (the front page), `read` (a story with its comment tree, up to 200 comments) |

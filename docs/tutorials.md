@@ -65,6 +65,7 @@ Agent dobija uputstvo (skill) koje mu kaže kada i kako da koristi Agent Reach. 
 | „Šta se na Hacker News-u priča o Postgres backup-u?“ | `agent-reach hackernews search "postgres backup"` |
 | „Ima li poznatih ranjivosti u requests 2.19.0?“ | `agent-reach packagehealth vulns requests --version 2.19.0` |
 | „Šta ima novo o Javi na InfoQ-u?“ | `agent-reach infoq latest --topic Java` |
+| „Gde je httpx definisao AsyncClient?“ | `agent-reach github code "class AsyncClient" --repo encode/httpx` |
 
 Saveti za bolje odgovore:
 

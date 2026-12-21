@@ -78,6 +78,7 @@ The first time a site is used, if the user's Chrome is connected to the OpenCLI 
 - `packagehealth vulns <package> [--version X] [--ecosystem npm]`: OSV advisories with the versions that fix them (`raw.fixed`); the default ecosystem is PyPI. An empty result means OSV knows no advisory or the name is wrong, so never present it as proof that a package is safe.
 - `infostud search`: the site matches the whole ad text and sorts by date; Reach puts ads with the query in the title first, and `raw.match.title` 0 means the query appears only somewhere in the ad text.
 - `kupujemprodajem` and `polovniautomobili` are experimental: the sites sit behind Cloudflare, so `UPSTREAM_BROKEN` and `PLATFORM_BLOCKED` are possible.
+- `github code <text> [--lang Python] [--repo owner/repo]`: searches text in files; it needs a login (gh or a token) and allows 10 requests per minute, so do not retry in a loop. `raw.repository` and `raw.path` say where the hit is, and `text` holds the fragments.
 - What each platform offers publicly and what Reach adds is in [Capability scope](references/capabilities_en.md): read it when the user asks "what can it get / is it complete" or you need to judge completeness.
 
 ## Channels

@@ -76,9 +76,9 @@ _PUBLIC_ACCESS: Dict[str, Pair] = {
         "Besplatna svetska top 10 lista na Tokchartu je javna."),
     'github': _pair(
         "Public repositories, README files, issues, PRs and public comments can be read from "
-        "the web or through public APIs first.",
+        "the web or through public APIs first; code search needs a login (gh or a token).",
         "Javni repozitorijumi, README, issue-i, PR-ovi i javni komentari mogu prvo da se "
-        "pročitaju sa weba ili preko javnih API-ja."),
+        "pročitaju sa weba ili preko javnih API-ja; pretraga koda traži prijavu (gh ili token)."),
     'youtube': _pair(
         "Public search and descriptions can be read first; native tools can sometimes fetch "
         "comments, subtitles and timestamps.",
@@ -171,6 +171,8 @@ _CAPABILITY_LIMITS: Dict[str, List[Pair]] = {
                            "daily.",
                            "Samo pesme: besplatna lista pokriva svetski top 10 i osvežava se "
                            "dnevno.")],
+    'github': [_pair("Code search needs a login (gh or a token) and allows 10 requests per minute.",
+                     "Pretraga koda traži prijavu (gh ili token) i dozvoljava 10 zahteva u minuti.")],
     'youtube': [_pair("read returns metadata and the description; there is no separate comments "
                       "action.",
                       "`read` vraća metapodatke i opis; nema posebne akcije `comments`."),

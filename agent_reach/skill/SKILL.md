@@ -79,6 +79,7 @@ Prvi put kad se neki sajt koristi, ako je korisnikov Chrome povezan sa OpenCLI e
 - `packagehealth vulns <paket> [--version X] [--ecosystem npm]`: upozorenja iz OSV-a sa verzijama koje ih ispravljaju (`raw.fixed`); podrazumevani ekosistem je PyPI. Prazan rezultat znači da OSV ne zna ni za jedno upozorenje ili da je naziv pogrešan, pa ga ne predstavljaj kao dokaz da je paket bezbedan.
 - `infostud search`: sajt traži po celom tekstu oglasa i ređa po datumu; Reach prvo daje oglase sa upitom u naslovu, a `raw.match.title` 0 znači da se upit pojavljuje samo negde u tekstu oglasa.
 - `kupujemprodajem` i `polovniautomobili` su eksperimentalni: sajtovi su iza Cloudflare-a, pa su `UPSTREAM_BROKEN` i `PLATFORM_BLOCKED` mogući.
+- `github code <tekst> [--lang Python] [--repo vlasnik/repo]`: traži tekst u fajlovima; traži prijavu (gh ili token) i dozvoljava 10 zahteva u minuti, pa ne ponavljaj u petlji. `raw.repository` i `raw.path` kažu gde je pogodak, a `text` daje izvode.
 - Šta svaka platforma nudi javno, a šta Reach dodaje, je u [Obim mogućnosti](references/capabilities.md): čitaj kad korisnik pita „šta može da dobije“ ili „da li je kompletno“, ili kad treba da proceniš potpunost.
 
 ## Kanali

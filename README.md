@@ -326,7 +326,7 @@ Iste komande kao u upstream projektu; koriste se kada agentu ne treba srpski sad
 
 | Kanal | Nivo | Šta radi | Šta treba |
 |---|---|---|---|
-| github | podrazumevano | pretraga repozitorijuma, README, issue/PR sa komentarima | ništa |
+| github | podrazumevano | pretraga repozitorijuma i koda, README, issue/PR sa komentarima | ništa; `code` traži prijavu (gh ili token) |
 | youtube | podrazumevano | metapodaci, pretraga, titlovi, govor u tekst | `transcribe` traži Groq ili OpenAI ključ |
 | web | podrazumevano | web pretraga (Exa) i čitanje stranica (Jina Reader, rezerva Exa) | ništa |
 | hackernews | podrazumevano | pretraga priča i komentara (Show HN, Ask HN), naslovna strana, priča sa stablom komentara (Algolia API) | ništa |
@@ -345,6 +345,7 @@ agent-reach infoq latest --topic Java --limit 5 --text
 agent-reach infoq read https://www.infoq.com/news/2026/12/groundcover-investigations/ --text
 agent-reach packagehealth vulns requests --version 2.19.0 --text
 agent-reach packagehealth vulns lodash --ecosystem npm --version 4.17.20 --text
+agent-reach github code "class AsyncClient" --repo encode/httpx --lang Python --text
 ```
 
 Prazan rezultat za `packagehealth` znači da OSV ne zna ni za jedno upozorenje (ili da je naziv paketa pogrešan), a ne da je paket sigurno bezbedan.
