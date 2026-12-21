@@ -329,6 +329,7 @@ Same commands as the upstream project; use them when you don't need Serbian cont
 | youtube | default | video info, search, subtitles, speech-to-text | nothing; speech-to-text needs a Groq or OpenAI key |
 | web | default | web search, page reading (fallback) | nothing |
 | hackernews | default | search stories and comments (Show HN, Ask HN), the front page, a story with its comment tree (Algolia API) | nothing |
+| infoq | default | the latest InfoQ articles with a topic filter (RSS feed) and single-article reads | nothing |
 | packagehealth | default | known vulnerabilities of a package or one version, with the versions that fix them (OSV.dev; PyPI, npm, Go, crates.io, Maven…) | nothing |
 | reddit | optional | search posts, read text/comments, browse a subreddit | login |
 | linkedin | optional | search jobs, read job details | public jobs need nothing; in-site search needs a login |
@@ -339,6 +340,8 @@ Same commands as the upstream project; use them when you don't need Serbian cont
 ```bash
 agent-reach hackernews search "postgres backup" --type ask --text
 agent-reach hackernews top --limit 5 --text
+agent-reach infoq latest --topic Java --limit 5 --text
+agent-reach infoq read https://www.infoq.com/news/2026/12/groundcover-investigations/ --text
 agent-reach packagehealth vulns requests --version 2.19.0 --text
 agent-reach packagehealth vulns lodash --ecosystem npm --version 4.17.20 --text
 ```

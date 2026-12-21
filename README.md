@@ -330,6 +330,7 @@ Iste komande kao u upstream projektu; koriste se kada agentu ne treba srpski sad
 | youtube | podrazumevano | metapodaci, pretraga, titlovi, govor u tekst | `transcribe` traži Groq ili OpenAI ključ |
 | web | podrazumevano | web pretraga (Exa) i čitanje stranica (Jina Reader, rezerva Exa) | ništa |
 | hackernews | podrazumevano | pretraga priča i komentara (Show HN, Ask HN), naslovna strana, priča sa stablom komentara (Algolia API) | ništa |
+| infoq | podrazumevano | najnoviji članci InfoQ-a sa filterom teme (RSS feed) i čitanje jednog članka | ništa |
 | packagehealth | podrazumevano | poznate ranjivosti paketa ili jedne verzije, sa verzijama koje ih ispravljaju (OSV.dev; PyPI, npm, Go, crates.io, Maven…) | ništa |
 | reddit | opciono | pretraga postova, čitanje teksta/komentara, subreddit | prijava |
 | linkedin | opciono | pretraga poslova, detalji oglasa | javni oglasi bez prijave; pretraga traži prijavu |
@@ -340,6 +341,8 @@ Iste komande kao u upstream projektu; koriste se kada agentu ne treba srpski sad
 ```bash
 agent-reach hackernews search "postgres backup" --type ask --text
 agent-reach hackernews top --limit 5 --text
+agent-reach infoq latest --topic Java --limit 5 --text
+agent-reach infoq read https://www.infoq.com/news/2026/12/groundcover-investigations/ --text
 agent-reach packagehealth vulns requests --version 2.19.0 --text
 agent-reach packagehealth vulns lodash --ecosystem npm --version 4.17.20 --text
 ```

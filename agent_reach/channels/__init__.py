@@ -11,6 +11,7 @@ from .factcheck import FactcheckChannel
 from .github import GitHubChannel
 from .hackernews import HackernewsChannel
 from .helloworld import HelloWorldChannel
+from .infoq import InfoqChannel
 from .infostud import InfostudChannel
 from .instagram import InstagramChannel
 from .joberty import JobertyChannel
@@ -55,6 +56,7 @@ ALL_CHANNELS: List[Channel] = [
     YouTubeChannel(),
     WebChannel(),
     HackernewsChannel(),
+    InfoqChannel(),
     PackagehealthChannel(),
     RedditChannel(),
     LinkedInChannel(),
