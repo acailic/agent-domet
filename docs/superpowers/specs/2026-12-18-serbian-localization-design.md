@@ -1,7 +1,7 @@
 # Serbian localization: language layer and removal of the Chinese channels
 
 **Date:** 2026-12-18
-**Status:** phase 1 and phase 2 implemented, on `feat/serbian-language-layer` and on `feat/remove-chinese-channels` stacked on it; neither is merged into `main`
+**Status:** phase 1 and phase 2 implemented on `feat/serbian-language-layer` and on `feat/remove-chinese-channels` stacked on it, and merged into `main` on the user's word on 2026-12-18
 **Scope:** `agent-domet` (the Serbian-first fork of Panniantong/Agent-Reach)
 
 ## Problem
