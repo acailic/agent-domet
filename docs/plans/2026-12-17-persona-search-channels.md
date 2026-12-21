@@ -128,6 +128,30 @@ Najveća vrednost po jedinici truda; svi API-ji živo provereni 17.12.2026
 
 ## Faza 2 — lokalni izvori + postojeća infrastruktura
 
+> **Status 22.12.2026** (grana `feat/phase2-local-channels`; plan implementacije:
+> `docs/superpowers/plans/2026-12-22-phase2-local-channels.md`). Pre implementacije
+> ponovo su provereni izvori i robots.txt:
+>
+> - `poslodavac` — **urađeno na HelloWorld.rs + Joberty**: akcije `reviews company
+>   [--limit] [--source helloworld|joberty]`, `search company` i `read <url>` (stranica
+>   kompanije sa oba sajta). HelloWorld služi deset kartica utisaka i intervjua po stranici
+>   (`/utisci/<pomeraj>`, čitaju se najviše tri). Joberty ima javnu JSON rutu za utiske
+>   (`/api/v1/companies/all?search=` pa `/companies/<id>/reviews`), ali bez prijave daje samo
+>   dva najnovija utiska jedne vrste i ponavlja ih na svakoj sledećoj strani; svih šest vrsta je
+>   javno (o firmi, intervju, kultura, plata, proizvod, svrha), pa jedna firma daje najviše
+>   dvanaest utiska. Naziv firme se prvo poklapa sa srpskim podružnicama, jer Joberty istu firmu
+>   vodi po državama („Endava“ znači Endava Serbia, ne istoimeni unos u inostranstvu). Kanal je
+>   registrovan pre `joberty` i `helloworld`, jer preuzima samo njihove strane firmi.
+> - ogledalofirme.com — **ne gradi se**: pet utisaka po stranici, bez paginacije, bez
+>   robots.txt, previše tanki podaci za prvu verziju.
+> - `github code` — **urađeno**: `code query [--lang] [--repo] [--limit]`. Pretraga koda nema
+>   anonimni pristup i ima svoj limit (10 zahteva u minuti, živo provereno); bez prijave vraća
+>   `NEED_SETUP` sa uputstvom, a 403/429 se javlja kao `RATE_LIMITED`. Na mašini bez tokena
+>   `check` za REST backend prikazuje `NEED_SETUP`, što je ispravan rezultat za taj backend.
+> - `infoq` — **urađeno, samo RSS**: `latest [--topic] [--limit]` i `read` (članak iz HTML-a
+>   preko JSON-LD podataka, Jina kao rezerva). Oznake su slobodne i traže se po delu reči;
+>   www.infoq.com traži `Crawl-delay: 3`. Tech Radar nije rađen (struktura neproverena).
+
 ### 2.1 `poslodavac` (sve persone, SR) — level: default
 
 Lokalni favorit iz istraživanja: due diligence o firmama, jedina
