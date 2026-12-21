@@ -4,12 +4,12 @@ description: >
   Samo-čitanje: pretraga, čitanje, komentari, titlovi. Koristi kad korisnik
   pomene ili nalepi link sa srpskih izvora: N1, RTS, Danas, Nova, Vreme, RSE, BIRN (vesti);
   Raskrikavanje, Istinomer (provera činjenica); Infostud, Startit, Joberty, HelloWorld.rs
-  (poslovi, plate); Fond za inovacionu delatnost (startapi); 4zida, CityExpert, nekretnine.rs
+  (poslovi, plate, utisci); Fond za inovacionu delatnost (startapi); 4zida, CityExpert, nekretnine.rs
   (nekretnine); EPS (struja); NBS (kurs); RHMZ (vreme); data.gov.rs (otvoreni podaci);
   KupujemProdajem, PolovniAutomobili (oglasnici); TikTok trend pesme; ili sa X/Twitter, Reddit,
-  YouTube (transkripcija), GitHub, Hacker News, OSV (ranjivosti), LinkedIn, Instagram,
+  YouTube (transkripcija), GitHub, Hacker News, InfoQ, OSV (ranjivosti), LinkedIn, Instagram,
   Facebook; ili kaže „nađi, pretraži,
-  pročitaj“, a sopstvena pretraga ili čitanje ne uspeva ili ne daje ceo tekst; ili želi da
+  pročitaj“, a sopstvena pretraga ne uspeva ili ne daje ceo tekst; ili želi da
   instalira, doda ili ukloni platformu, da se prijavi ili odjavi, vidi status, nadogradi ili
   ukloni Agent Reach. Nikad ne objavljuje, ne komentariše, ne lajkuje, ne šalje poruke; ne
   prijavljuje se umesto korisnika i ne traži lozinke. Javni sadržaj: prvo sopstveni alati,
@@ -67,6 +67,7 @@ Prvi put kad se neki sajt koristi, ako je korisnikov Chrome povezan sa OpenCLI e
 ## Napomene o platformama
 
 - Startit ima malo remote oglasa: kad ih nema, `latest --rad remote` vraća `NOT_FOUND`; za remote poslove koristi `joberty --location "Remote (Serbia)"`.
+- `poslodavac reviews <kompanija>` spaja utiske sa HelloWorld.rs i Joberty-ja (`--source` uzima jedan sajt); `search` pronalazi kompaniju pod nazivom koji sajt koristi, a `read` čita stranicu kompanije. Ocene su skala samog sajta; to su utisci zaposlenih i kandidata, a ne zvanični podaci. Joberty bez prijave daje samo dva najnovija utiska svake vrste.
 - `factcheck`: članci sa `istinomer.rs` idu preko web rute jer je domen iza Cloudflare-a; `istinomer.org` daje HTML direktno.
 - `helloworld wage` vraća statistiku jedne pozicije u EUR, onako kako je sajt objavljuje; slug pošalji kao na sajtu (`senior-backend-developer`).
 - `nekretnine`: `latest` i `watch` pokrivaju samo 4zida; CityExpert i nekretnine.rs pokrivaju `search` i `read`.
@@ -75,9 +76,11 @@ Prvi put kad se neki sajt koristi, ako je korisnikov Chrome povezan sa OpenCLI e
 - `vreme`: `forecast` i `air` primaju mesto latinicom, ćirilicom ili kao `lat,lon` (prvo se traži u Srbiji); to su podaci modela Open-Meteo, a ne merenja RHMZ. `warnings` daje aktivna upozorenja RHMZ (podrazumevano žuta i viša) po regionima (Banat, Bačka, Beograd, Srem, Šumadija…), ne po gradovima; kad ih nema, vraća `NOT_FOUND`.
 - `opendata`: data.gov.rs indeksira ćirilicu, pa se latinični upit traži i ćirilicom; upit bez dijakritika (`budzet`) nalazi malo, pa piši `budžet` ili `буџет`. `read` daje opis skupa i linkove resursa (CSV, XLSX, JSON); fajl otvori svojim alatom.
 - `hackernews`: `search` traži priče (podrazumevano), komentare, Show HN ili Ask HN, po relevantnosti ili `--sort date`; `top` je trenutna naslovna strana; `read` daje priču pa komentare redom (dubina u `raw.depth`, najviše 200).
+- `infoq`: `latest` daje najnovije članke (oko 15 u feedu), a `--topic Java` filtrira slobodne oznake po delu reči; `read` čita jedan članak. Nema pretrage; robots.txt traži pauzu od 3 sekunde između zahteva, pa ne čitaj više članaka zaredom.
 - `packagehealth vulns <paket> [--version X] [--ecosystem npm]`: upozorenja iz OSV-a sa verzijama koje ih ispravljaju (`raw.fixed`); podrazumevani ekosistem je PyPI. Prazan rezultat znači da OSV ne zna ni za jedno upozorenje ili da je naziv pogrešan, pa ga ne predstavljaj kao dokaz da je paket bezbedan.
 - `infostud search`: sajt traži po celom tekstu oglasa i ređa po datumu; Reach prvo daje oglase sa upitom u naslovu, a `raw.match.title` 0 znači da se upit pojavljuje samo negde u tekstu oglasa.
 - `kupujemprodajem` i `polovniautomobili` su eksperimentalni: sajtovi su iza Cloudflare-a, pa su `UPSTREAM_BROKEN` i `PLATFORM_BLOCKED` mogući.
+- `github code <tekst> [--lang Python] [--repo vlasnik/repo]`: traži tekst u fajlovima; traži prijavu (gh ili token) i dozvoljava 10 zahteva u minuti, pa ne ponavljaj u petlji. `raw.repository` i `raw.path` kažu gde je pogodak, a `text` daje izvode.
 - Šta svaka platforma nudi javno, a šta Reach dodaje, je u [Obim mogućnosti](references/capabilities.md): čitaj kad korisnik pita „šta može da dobije“ ili „da li je kompletno“, ili kad treba da proceniš potpunost.
 
 ## Kanali

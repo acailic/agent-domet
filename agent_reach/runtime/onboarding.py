@@ -76,9 +76,9 @@ _PUBLIC_ACCESS: Dict[str, Pair] = {
         "Besplatna svetska top 10 lista na Tokchartu je javna."),
     'github': _pair(
         "Public repositories, README files, issues, PRs and public comments can be read from "
-        "the web or through public APIs first.",
+        "the web or through public APIs first; code search needs a login (gh or a token).",
         "Javni repozitorijumi, README, issue-i, PR-ovi i javni komentari mogu prvo da se "
-        "pročitaju sa weba ili preko javnih API-ja."),
+        "pročitaju sa weba ili preko javnih API-ja; pretraga koda traži prijavu (gh ili token)."),
     'youtube': _pair(
         "Public search and descriptions can be read first; native tools can sometimes fetch "
         "comments, subtitles and timestamps.",
@@ -118,6 +118,15 @@ _PUBLIC_ACCESS: Dict[str, Pair] = {
     'packagehealth': _pair(
         "The OSV.dev API is public JSON without a key.",
         "OSV.dev API je javni JSON bez ključa."),
+    'infoq': _pair(
+        "The RSS feed and the article pages are public; robots.txt asks for a 3 second pause "
+        "between requests.",
+        "RSS feed i stranice članaka su javni; robots.txt traži pauzu od 3 sekunde između zahteva."),
+    'poslodavac': _pair(
+        "HelloWorld.rs company pages are public HTML; Joberty's public JSON API answers without a "
+        "login or keys.",
+        "Stranice kompanija na HelloWorld.rs su javan HTML; javni JSON API Joberty-ja odgovara bez "
+        "prijave i bez ključeva."),
 }
 
 _CAPABILITY_LIMITS: Dict[str, List[Pair]] = {
@@ -167,6 +176,8 @@ _CAPABILITY_LIMITS: Dict[str, List[Pair]] = {
                            "daily.",
                            "Samo pesme: besplatna lista pokriva svetski top 10 i osvežava se "
                            "dnevno.")],
+    'github': [_pair("Code search needs a login (gh or a token) and allows 10 requests per minute.",
+                     "Pretraga koda traži prijavu (gh ili token) i dozvoljava 10 zahteva u minuti.")],
     'youtube': [_pair("read returns metadata and the description; there is no separate comments "
                       "action.",
                       "`read` vraća metapodatke i opis; nema posebne akcije `comments`."),
@@ -197,8 +208,18 @@ _CAPABILITY_LIMITS: Dict[str, List[Pair]] = {
     'packagehealth': [_pair("An empty result means OSV knows no advisory, or the package name "
                             "or ecosystem is wrong; it is not proof that a package is safe.",
                             "Prazan rezultat znači da OSV ne zna ni za jedno upozorenje ili da je "
-                            "naziv paketa ili ekosistem pogrešan; to nije dokaz da je paket "
-                            "bezbedan.")],
+                          "naziv paketa ili ekosistem pogrešan; to nije dokaz da je paket "
+                          "bezbedan.")],
+    'infoq': [_pair("There is no search: `latest` covers the 15 or so items of the feed, and "
+                    "`--topic` filters their free-form tags by substring.",
+                    "Nema pretrage: `latest` pokriva oko 15 stavki iz feeda, a `--topic` "
+                    "`--topic` filtrira njihove slobodne oznake po delu reči.")],
+    'poslodavac': [_pair("Reviews are what the two sites publish, each with its own rating scale and "
+                         "its own spelling of the company name; without a login Joberty gives only the "
+                         "two newest reviews of each type.",
+                         "Utisci su ono što ta dva sajta objavljuju, svaki sa svojom skalom ocena i "
+                         "svojim nazivom kompanije; Joberty bez prijave daje samo dva najnovija utiska "
+                         "svake vrste.")],
 }
 
 # Public web options and authenticated Reach actions; detailed limits stay in capability_summary.
@@ -225,6 +246,9 @@ _QUICK_ACCESS: Dict[str, tuple] = {
     'web': (_pair("✅ search, read pages", "✅ pretraga, čitanje stranica"), _NONE),
     'hackernews': (_EVERYTHING, _NONE),
     'packagehealth': (_EVERYTHING, _NONE),
+    'infoq': (_EVERYTHING, _NONE),
+    'poslodavac': (_pair("✅ read employee reviews and interview experiences",
+                         "✅ čitajte utiske zaposlenih i iskustva sa intervjua"), _NONE),
     'reddit': (_pair("✅ search posts, read bodies, see comments",
                      "✅ pretražite objave, čitajte tekst, vidite komentare"), _NONE),
     'linkedin': (_pair("✅ find jobs, read public details", "✅ nađite poslove, čitajte javne detalje"),
@@ -261,6 +285,8 @@ _DISPLAY_NAMES: Dict[str, Pair] = {
     'web': _pair("Web", "Web"),
     'hackernews': _pair("Hacker News", "Hacker News"),
     'packagehealth': _pair("Package vulnerabilities (OSV)", "Ranjivosti paketa (OSV)"),
+    'infoq': _pair("InfoQ", "InfoQ"),
+    'poslodavac': _pair("Employer reviews", "Utisci o poslodavcima"),
     'reddit': _pair("Reddit", "Reddit"),
     'linkedin': _pair("LinkedIn", "LinkedIn"),
     'twitter': _pair("X / Twitter", "X / Twitter"),

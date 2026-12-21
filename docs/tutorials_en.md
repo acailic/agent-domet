@@ -58,12 +58,15 @@ The agent gets a skill that tells it when and how to use Agent Reach. You just a
 | "How much is 250 euros in dinars at the NBS rate?" | `agent-reach kurs convert 250 evra` |
 | "What will the weather be like on Zlatibor this weekend?" | `agent-reach vreme forecast Zlatibor --days 4` |
 | "Is the air in Belgrade bad today?" | `agent-reach vreme air Beograd` |
+| "What do employees say about Endava?" | `agent-reach poslodavac reviews Endava --text` |
 | "Find open data on the Kragujevac budget." | `agent-reach opendata search "budžet Kragujevca"` |
 | "Are there public funds for my startup?" | `agent-reach startutfunds programs` |
 | "Transcribe the subtitles of this YouTube video." | `agent-reach youtube subtitle <link> --lang sr` |
 | "Read this article for me: <link>" | `agent-reach read <link>` |
 | "What does Hacker News say about Postgres backups?" | `agent-reach hackernews search "postgres backup"` |
 | "Are there known vulnerabilities in requests 2.19.0?" | `agent-reach packagehealth vulns requests --version 2.19.0` |
+| "What is new about Java on InfoQ?" | `agent-reach infoq latest --topic Java` |
+| "Where does httpx define AsyncClient?" | `agent-reach github code "class AsyncClient" --repo encode/httpx` |
 
 Tips for better answers:
 

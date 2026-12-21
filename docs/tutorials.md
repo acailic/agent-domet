@@ -58,12 +58,15 @@ Agent dobija uputstvo (skill) koje mu kaže kada i kako da koristi Agent Reach. 
 | „Koliko je 250 evra u dinarima po kursu NBS?“ | `agent-reach kurs convert 250 evra` |
 | „Kakvo će vreme biti vikendom na Zlatiboru?“ | `agent-reach vreme forecast Zlatibor --days 4` |
 | „Da li je danas vazduh u Beogradu loš?“ | `agent-reach vreme air Beograd` |
+| „Kakvi su utisci zaposlenih o Endavi?“ | `agent-reach poslodavac reviews Endava --text` |
 | „Nađi otvorene podatke o budžetu Kragujevca.“ | `agent-reach opendata search "budžet Kragujevca"` |
 | „Ima li državnih fondova za moj startap?“ | `agent-reach startutfunds programs` |
 | „Prepiši mi titl sa ovog YouTube videa.“ | `agent-reach youtube subtitle <link> --lang sr` |
 | „Pročitaj mi ovaj članak: <link>“ | `agent-reach read <link>` |
 | „Šta se na Hacker News-u priča o Postgres backup-u?“ | `agent-reach hackernews search "postgres backup"` |
 | „Ima li poznatih ranjivosti u requests 2.19.0?“ | `agent-reach packagehealth vulns requests --version 2.19.0` |
+| „Šta ima novo o Javi na InfoQ-u?“ | `agent-reach infoq latest --topic Java` |
+| „Gde je httpx definisao AsyncClient?“ | `agent-reach github code "class AsyncClient" --repo encode/httpx` |
 
 Saveti za bolje odgovore:
 

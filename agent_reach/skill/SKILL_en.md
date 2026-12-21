@@ -4,12 +4,11 @@ description: >
   Read-only: search, read, comments, subtitles. Use when the
   user mentions or pastes a link from Serbian sources: N1, RTS, Danas, Nova, Vreme, RSE, BIRN
   (news); Raskrikavanje, Istinomer (fact-checks); Infostud, Startit, Joberty, HelloWorld.rs
-  (jobs, salaries); Fond za inovacionu delatnost (startup funding); 4zida, CityExpert,
+  (jobs, salaries, reviews); Fond za inovacionu delatnost (startup funding); 4zida, CityExpert,
   nekretnine.rs (real estate); EPS (power outages); NBS (exchange rates); RHMZ (weather);
-  data.gov.rs (open data); KupujemProdajem, PolovniAutomobili (classifieds); TikTok trending
-  songs; or from X/Twitter, Reddit, YouTube (subtitles, transcripts), GitHub, Hacker News,
-  OSV (package vulnerabilities), LinkedIn, Instagram, Facebook; or says "search, look up, read this" while your own web search or fetch
-  fails or misses the body; or wants to install, add or remove a platform, log in or out, check
+  data.gov.rs (open data); KupujemProdajem, PolovniAutomobili (classifieds); TikTok trends; or from X/Twitter, Reddit, YouTube (subtitles, transcripts), GitHub, Hacker News,
+  InfoQ, OSV (package vulnerabilities), LinkedIn, Instagram, Facebook; or says "search, look up,
+  read this" when your own search or fetch fails or misses the body; or wants to install, add or remove a platform, log in or out, check
   status, update or uninstall Agent Reach. Never posts, comments, likes or messages; never logs
   in for the user or asks for passwords. Public content: prefer your own tools; Reach fills the
   gaps.
@@ -66,6 +65,7 @@ The first time a site is used, if the user's Chrome is connected to the OpenCLI 
 ## Platform notes
 
 - Startit has few remote listings: when there are none, `latest --rad remote` returns `NOT_FOUND`; for remote jobs use `joberty --location "Remote (Serbia)"`.
+- `poslodavac reviews <company>` merges reviews from HelloWorld.rs and Joberty (`--source` keeps one site); `search` finds a company under the name the site uses, and `read` reads a company page. Ratings are each site's own scale; these are employee and candidate opinions, not official data. Without a login Joberty gives only the two newest reviews of each type.
 - `factcheck`: articles on `istinomer.rs` go through the web route because the domain sits behind Cloudflare; `istinomer.org` serves HTML directly.
 - `helloworld wage` returns the statistics of one role in EUR, as the site publishes them; send the slug as on the site (`senior-backend-developer`).
 - `nekretnine`: `latest` and `watch` cover 4zida only; CityExpert and nekretnine.rs are covered by `search` and `read`.
@@ -74,9 +74,11 @@ The first time a site is used, if the user's Chrome is connected to the OpenCLI 
 - `vreme`: `forecast` and `air` take a place in Latin, Cyrillic or as `lat,lon` (Serbia is searched first); they are Open-Meteo model data, not RHMZ station readings. `warnings` returns active RHMZ warnings (yellow and up by default) by region (Banat, Bačka, Beograd, Srem, Šumadija…), not by town; with none it returns `NOT_FOUND`.
 - `opendata`: data.gov.rs indexes Cyrillic, so a Latin query also runs in Cyrillic; a query without diacritics (`budzet`) finds little, so write `budžet` or `буџет`. `read` returns the dataset description and resource links (CSV, XLSX, JSON); open a file with your own tools.
 - `hackernews`: `search` finds stories (default), comments, Show HN or Ask HN, by relevance or `--sort date`; `top` is the current front page; `read` returns the story, then its comments in order (depth in `raw.depth`, up to 200).
+- `infoq`: `latest` returns the newest articles (about 15 in the feed), and `--topic Java` filters the free-form tags by substring; `read` reads one article. There is no search; robots.txt asks for a 3 second pause between requests, so do not read many articles in a row.
 - `packagehealth vulns <package> [--version X] [--ecosystem npm]`: OSV advisories with the versions that fix them (`raw.fixed`); the default ecosystem is PyPI. An empty result means OSV knows no advisory or the name is wrong, so never present it as proof that a package is safe.
 - `infostud search`: the site matches the whole ad text and sorts by date; Reach puts ads with the query in the title first, and `raw.match.title` 0 means the query appears only somewhere in the ad text.
 - `kupujemprodajem` and `polovniautomobili` are experimental: the sites sit behind Cloudflare, so `UPSTREAM_BROKEN` and `PLATFORM_BLOCKED` are possible.
+- `github code <text> [--lang Python] [--repo owner/repo]`: searches text in files; it needs a login (gh or a token) and allows 10 requests per minute, so do not retry in a loop. `raw.repository` and `raw.path` say where the hit is, and `text` holds the fragments.
 - What each platform offers publicly and what Reach adds is in [Capability scope](references/capabilities_en.md): read it when the user asks "what can it get / is it complete" or you need to judge completeness.
 
 ## Channels

@@ -144,6 +144,23 @@ agent-reach startit search embedded
 
 Napomena: remote oglasi na Startitu su retki — kada ih nema, komanda vraća jasan `NOT_FOUND`, a za remote koristite Joberty filter ispod.
 
+#### poslodavac — utisci o poslodavcima (HelloWorld.rs, Joberty)
+
+Utisci zaposlenih i iskustva sa intervjua o kompanijama, sa dva sajta koja ih objavljuju bez prijave: HelloWorld.rs (javan HTML) i Joberty (javni JSON API, sa utiscima o firmi, intervjuima, kulturom i platama). Naziv kompanije se traži na svakom sajtu posebno, pa `reviews` spaja ono što oba znaju.
+
+- `reviews <kompanija> [limit] [source]` — utisci i iskustva sa intervjua: pozicija, ocena (skala 1–5), preporuka, plusevi i minusi, odgovor kompanije. `source` = `helloworld` | `joberty`.
+- `search <kompanija> [limit]` — kompanije na oba sajta, sa ocenom i brojem utisaka.
+- `read <url>` — utisci sa stranice kompanije (`helloworld.rs/kompanija/...` ili `joberty.com/sr/it-company/...`).
+
+```bash
+agent-reach poslodavac reviews Endava --limit 6 --text
+agent-reach poslodavac reviews "Vega IT" --source helloworld
+agent-reach poslodavac search HTEC
+agent-reach read https://www.helloworld.rs/kompanija/Endava/36/utisci
+```
+
+Napomena: to su mišljenja zaposlenih i kandidata onako kako su objavljena, a ne zvanični podaci. Joberty bez prijave daje samo dva najnovija utiska svake vrste (o firmi, intervju, kultura, plata…), najviše dvanaest; naziv kompanije se traži po srpskim podružnicama prvo, jer Joberty istu firmu vodi po državama.
+
 #### joberty — IT poslovi (Joberty)
 
 Joberty je svetski IT oglasnik sa jakom prisutnošću u Srbiji. Sajt je SPA, ali podatke daje preko javnog JSON API-ja (`backend.joberty.com`) — bez prijave i bez ključeva.
@@ -326,10 +343,11 @@ Iste komande kao u upstream projektu; koriste se kada agentu ne treba srpski sad
 
 | Kanal | Nivo | Šta radi | Šta treba |
 |---|---|---|---|
-| github | podrazumevano | pretraga repozitorijuma, README, issue/PR sa komentarima | ništa |
+| github | podrazumevano | pretraga repozitorijuma i koda, README, issue/PR sa komentarima | ništa; `code` traži prijavu (gh ili token) |
 | youtube | podrazumevano | metapodaci, pretraga, titlovi, govor u tekst | `transcribe` traži Groq ili OpenAI ključ |
 | web | podrazumevano | web pretraga (Exa) i čitanje stranica (Jina Reader, rezerva Exa) | ništa |
 | hackernews | podrazumevano | pretraga priča i komentara (Show HN, Ask HN), naslovna strana, priča sa stablom komentara (Algolia API) | ništa |
+| infoq | podrazumevano | najnoviji članci InfoQ-a sa filterom teme (RSS feed) i čitanje jednog članka | ništa |
 | packagehealth | podrazumevano | poznate ranjivosti paketa ili jedne verzije, sa verzijama koje ih ispravljaju (OSV.dev; PyPI, npm, Go, crates.io, Maven…) | ništa |
 | reddit | opciono | pretraga postova, čitanje teksta/komentara, subreddit | prijava |
 | linkedin | opciono | pretraga poslova, detalji oglasa | javni oglasi bez prijave; pretraga traži prijavu |
@@ -340,8 +358,11 @@ Iste komande kao u upstream projektu; koriste se kada agentu ne treba srpski sad
 ```bash
 agent-reach hackernews search "postgres backup" --type ask --text
 agent-reach hackernews top --limit 5 --text
+agent-reach infoq latest --topic Java --limit 5 --text
+agent-reach infoq read https://www.infoq.com/news/2026/12/groundcover-investigations/ --text
 agent-reach packagehealth vulns requests --version 2.19.0 --text
 agent-reach packagehealth vulns lodash --ecosystem npm --version 4.17.20 --text
+agent-reach github code "class AsyncClient" --repo encode/httpx --lang Python --text
 ```
 
 Prazan rezultat za `packagehealth` znači da OSV ne zna ni za jedno upozorenje (ili da je naziv paketa pogrešan), a ne da je paket sigurno bezbedan.

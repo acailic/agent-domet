@@ -143,6 +143,23 @@ agent-reach startit search embedded
 
 Note: remote listings on Startit are rare — when there are none the command returns a clear `NOT_FOUND`; use the Joberty filter below for remote work.
 
+#### poslodavac — employer reviews (HelloWorld.rs, Joberty)
+
+Employee reviews and interview experiences about companies, from the two sites that publish them without a login: HelloWorld.rs (public HTML) and Joberty (public JSON API, with reviews about the company, interviews, culture and salaries). The company name is looked up on each site separately, so `reviews` merges what both know.
+
+- `reviews <company> [limit] [source]` — reviews and interview experiences: position, rating (1–5 scale), recommendation, pros and cons, company reply. `source` = `helloworld` | `joberty`.
+- `search <company> [limit]` — companies on both sites, with their rating and review count.
+- `read <url>` — the reviews of a company page (`helloworld.rs/kompanija/...` or `joberty.com/sr/it-company/...`).
+
+```bash
+agent-reach poslodavac reviews Endava --limit 6 --text
+agent-reach poslodavac reviews "Vega IT" --source helloworld
+agent-reach poslodavac search HTEC
+agent-reach read https://www.helloworld.rs/kompanija/Endava/36/utisci
+```
+
+Note: these are employee and candidate opinions as published, not official data. Without a login Joberty gives only the two newest reviews of each type (about the company, interview, culture, salary…), twelve at most; a company name is matched against Serbian offices first, because Joberty lists the same company per country.
+
 #### joberty — IT jobs (Joberty)
 
 Joberty is a global IT job board with a strong Serbian presence. The site is an SPA, but it serves its data through a public JSON API (`backend.joberty.com`) — no login, no keys.
@@ -325,10 +342,11 @@ Same commands as the upstream project; use them when you don't need Serbian cont
 
 | Channel | Level | What it does | Needs |
 |---|---|---|---|
-| github | default | search repos, read a repo/README, read issues and PRs with comments | nothing |
+| github | default | search repos and code, read a repo/README, read issues and PRs with comments | nothing; `code` needs a login (gh or a token) |
 | youtube | default | video info, search, subtitles, speech-to-text | nothing; speech-to-text needs a Groq or OpenAI key |
 | web | default | web search, page reading (fallback) | nothing |
 | hackernews | default | search stories and comments (Show HN, Ask HN), the front page, a story with its comment tree (Algolia API) | nothing |
+| infoq | default | the latest InfoQ articles with a topic filter (RSS feed) and single-article reads | nothing |
 | packagehealth | default | known vulnerabilities of a package or one version, with the versions that fix them (OSV.dev; PyPI, npm, Go, crates.io, Maven…) | nothing |
 | reddit | optional | search posts, read text/comments, browse a subreddit | login |
 | linkedin | optional | search jobs, read job details | public jobs need nothing; in-site search needs a login |
@@ -339,8 +357,11 @@ Same commands as the upstream project; use them when you don't need Serbian cont
 ```bash
 agent-reach hackernews search "postgres backup" --type ask --text
 agent-reach hackernews top --limit 5 --text
+agent-reach infoq latest --topic Java --limit 5 --text
+agent-reach infoq read https://www.infoq.com/news/2026/12/groundcover-investigations/ --text
 agent-reach packagehealth vulns requests --version 2.19.0 --text
 agent-reach packagehealth vulns lodash --ecosystem npm --version 4.17.20 --text
+agent-reach github code "class AsyncClient" --repo encode/httpx --lang Python --text
 ```
 
 An empty `packagehealth` result means OSV knows no advisory (or the package name is wrong), not that the package is safe.
