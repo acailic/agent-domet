@@ -145,8 +145,8 @@ def test_rendered_skill_has_no_chinese_and_starts_with_the_serbian_channels(lang
         if not line.startswith("| "):
             break
         names.append(line.split("|")[1].strip())
-    serbian = [channel.name for channel in ALL_CHANNELS[:15]]
-    assert names[:15] == serbian
+    serbian = [channel.name for channel in ALL_CHANNELS[:16]]
+    assert names[:16] == serbian
 
 
 def test_skill_files_contain_no_chinese():

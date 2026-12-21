@@ -58,6 +58,7 @@ Agent dobija uputstvo (skill) koje mu kaže kada i kako da koristi Agent Reach. 
 | „Koliko je 250 evra u dinarima po kursu NBS?“ | `agent-reach kurs convert 250 evra` |
 | „Kakvo će vreme biti vikendom na Zlatiboru?“ | `agent-reach vreme forecast Zlatibor --days 4` |
 | „Da li je danas vazduh u Beogradu loš?“ | `agent-reach vreme air Beograd` |
+| „Kakvi su utisci zaposlenih o Endavi?“ | `agent-reach poslodavac reviews Endava --text` |
 | „Nađi otvorene podatke o budžetu Kragujevca.“ | `agent-reach opendata search "budžet Kragujevca"` |
 | „Ima li državnih fondova za moj startap?“ | `agent-reach startutfunds programs` |
 | „Prepiši mi titl sa ovog YouTube videa.“ | `agent-reach youtube subtitle <link> --lang sr` |

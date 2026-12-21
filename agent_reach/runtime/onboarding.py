@@ -122,6 +122,11 @@ _PUBLIC_ACCESS: Dict[str, Pair] = {
         "The RSS feed and the article pages are public; robots.txt asks for a 3 second pause "
         "between requests.",
         "RSS feed i stranice članaka su javni; robots.txt traži pauzu od 3 sekunde između zahteva."),
+    'poslodavac': _pair(
+        "HelloWorld.rs company pages are public HTML; Joberty's public JSON API answers without a "
+        "login or keys.",
+        "Stranice kompanija na HelloWorld.rs su javan HTML; javni JSON API Joberty-ja odgovara bez "
+        "prijave i bez ključeva."),
 }
 
 _CAPABILITY_LIMITS: Dict[str, List[Pair]] = {
@@ -208,7 +213,13 @@ _CAPABILITY_LIMITS: Dict[str, List[Pair]] = {
     'infoq': [_pair("There is no search: `latest` covers the 15 or so items of the feed, and "
                     "`--topic` filters their free-form tags by substring.",
                     "Nema pretrage: `latest` pokriva oko 15 stavki iz feeda, a `--topic` "
-                    "filtrira njihove slobodne oznake po delu reči.")],
+                    "`--topic` filtrira njihove slobodne oznake po delu reči.")],
+    'poslodavac': [_pair("Reviews are what the two sites publish, each with its own rating scale and "
+                         "its own spelling of the company name; without a login Joberty gives only the "
+                         "two newest reviews of each type.",
+                         "Utisci su ono što ta dva sajta objavljuju, svaki sa svojom skalom ocena i "
+                         "svojim nazivom kompanije; Joberty bez prijave daje samo dva najnovija utiska "
+                         "svake vrste.")],
 }
 
 # Public web options and authenticated Reach actions; detailed limits stay in capability_summary.
@@ -236,6 +247,8 @@ _QUICK_ACCESS: Dict[str, tuple] = {
     'hackernews': (_EVERYTHING, _NONE),
     'packagehealth': (_EVERYTHING, _NONE),
     'infoq': (_EVERYTHING, _NONE),
+    'poslodavac': (_pair("✅ read employee reviews and interview experiences",
+                         "✅ čitajte utiske zaposlenih i iskustva sa intervjua"), _NONE),
     'reddit': (_pair("✅ search posts, read bodies, see comments",
                      "✅ pretražite objave, čitajte tekst, vidite komentare"), _NONE),
     'linkedin': (_pair("✅ find jobs, read public details", "✅ nađite poslove, čitajte javne detalje"),
@@ -273,6 +286,7 @@ _DISPLAY_NAMES: Dict[str, Pair] = {
     'hackernews': _pair("Hacker News", "Hacker News"),
     'packagehealth': _pair("Package vulnerabilities (OSV)", "Ranjivosti paketa (OSV)"),
     'infoq': _pair("InfoQ", "InfoQ"),
+    'poslodavac': _pair("Employer reviews", "Utisci o poslodavcima"),
     'reddit': _pair("Reddit", "Reddit"),
     'linkedin': _pair("LinkedIn", "LinkedIn"),
     'twitter': _pair("X / Twitter", "X / Twitter"),

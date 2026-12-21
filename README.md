@@ -144,6 +144,23 @@ agent-reach startit search embedded
 
 Napomena: remote oglasi na Startitu su retki — kada ih nema, komanda vraća jasan `NOT_FOUND`, a za remote koristite Joberty filter ispod.
 
+#### poslodavac — utisci o poslodavcima (HelloWorld.rs, Joberty)
+
+Utisci zaposlenih i iskustva sa intervjua o kompanijama, sa dva sajta koja ih objavljuju bez prijave: HelloWorld.rs (javan HTML) i Joberty (javni JSON API, sa utiscima o firmi, intervjuima, kulturom i platama). Naziv kompanije se traži na svakom sajtu posebno, pa `reviews` spaja ono što oba znaju.
+
+- `reviews <kompanija> [limit] [source]` — utisci i iskustva sa intervjua: pozicija, ocena (skala 1–5), preporuka, plusevi i minusi, odgovor kompanije. `source` = `helloworld` | `joberty`.
+- `search <kompanija> [limit]` — kompanije na oba sajta, sa ocenom i brojem utisaka.
+- `read <url>` — utisci sa stranice kompanije (`helloworld.rs/kompanija/...` ili `joberty.com/sr/it-company/...`).
+
+```bash
+agent-reach poslodavac reviews Endava --limit 6 --text
+agent-reach poslodavac reviews "Vega IT" --source helloworld
+agent-reach poslodavac search HTEC
+agent-reach read https://www.helloworld.rs/kompanija/Endava/36/utisci
+```
+
+Napomena: to su mišljenja zaposlenih i kandidata onako kako su objavljena, a ne zvanični podaci. Joberty bez prijave daje samo dva najnovija utiska svake vrste (o firmi, intervju, kultura, plata…), najviše dvanaest; naziv kompanije se traži po srpskim podružnicama prvo, jer Joberty istu firmu vodi po državama.
+
 #### joberty — IT poslovi (Joberty)
 
 Joberty je svetski IT oglasnik sa jakom prisutnošću u Srbiji. Sajt je SPA, ali podatke daje preko javnog JSON API-ja (`backend.joberty.com`) — bez prijave i bez ključeva.

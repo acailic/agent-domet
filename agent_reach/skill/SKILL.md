@@ -4,12 +4,12 @@ description: >
   Samo-čitanje: pretraga, čitanje, komentari, titlovi. Koristi kad korisnik
   pomene ili nalepi link sa srpskih izvora: N1, RTS, Danas, Nova, Vreme, RSE, BIRN (vesti);
   Raskrikavanje, Istinomer (provera činjenica); Infostud, Startit, Joberty, HelloWorld.rs
-  (poslovi, plate); Fond za inovacionu delatnost (startapi); 4zida, CityExpert, nekretnine.rs
+  (poslovi, plate, utisci); Fond za inovacionu delatnost (startapi); 4zida, CityExpert, nekretnine.rs
   (nekretnine); EPS (struja); NBS (kurs); RHMZ (vreme); data.gov.rs (otvoreni podaci);
   KupujemProdajem, PolovniAutomobili (oglasnici); TikTok trend pesme; ili sa X/Twitter, Reddit,
-  YouTube (transkripcija), GitHub, Hacker News, OSV (ranjivosti), LinkedIn, Instagram,
+  YouTube (transkripcija), GitHub, Hacker News, InfoQ, OSV (ranjivosti), LinkedIn, Instagram,
   Facebook; ili kaže „nađi, pretraži,
-  pročitaj“, a sopstvena pretraga ili čitanje ne uspeva ili ne daje ceo tekst; ili želi da
+  pročitaj“, a sopstvena pretraga ne uspeva ili ne daje ceo tekst; ili želi da
   instalira, doda ili ukloni platformu, da se prijavi ili odjavi, vidi status, nadogradi ili
   ukloni Agent Reach. Nikad ne objavljuje, ne komentariše, ne lajkuje, ne šalje poruke; ne
   prijavljuje se umesto korisnika i ne traži lozinke. Javni sadržaj: prvo sopstveni alati,
@@ -67,6 +67,7 @@ Prvi put kad se neki sajt koristi, ako je korisnikov Chrome povezan sa OpenCLI e
 ## Napomene o platformama
 
 - Startit ima malo remote oglasa: kad ih nema, `latest --rad remote` vraća `NOT_FOUND`; za remote poslove koristi `joberty --location "Remote (Serbia)"`.
+- `poslodavac reviews <kompanija>` spaja utiske sa HelloWorld.rs i Joberty-ja (`--source` uzima jedan sajt); `search` pronalazi kompaniju pod nazivom koji sajt koristi, a `read` čita stranicu kompanije. Ocene su skala samog sajta; to su utisci zaposlenih i kandidata, a ne zvanični podaci. Joberty bez prijave daje samo dva najnovija utiska svake vrste.
 - `factcheck`: članci sa `istinomer.rs` idu preko web rute jer je domen iza Cloudflare-a; `istinomer.org` daje HTML direktno.
 - `helloworld wage` vraća statistiku jedne pozicije u EUR, onako kako je sajt objavljuje; slug pošalji kao na sajtu (`senior-backend-developer`).
 - `nekretnine`: `latest` i `watch` pokrivaju samo 4zida; CityExpert i nekretnine.rs pokrivaju `search` i `read`.

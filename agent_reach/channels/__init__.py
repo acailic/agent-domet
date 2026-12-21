@@ -23,6 +23,7 @@ from .news import NewsChannel
 from .opendata import OpendataChannel
 from .packagehealth import PackagehealthChannel
 from .polovniautomobili import PolovniAutomobiliChannel
+from .poslodavac import PoslodavacChannel
 from .reddit import RedditChannel
 from .startit import StartitChannel
 from .startutfunds import StartutfundsChannel
@@ -35,12 +36,14 @@ from .youtube import YouTubeChannel
 
 #: Display order everywhere: Serbian default, Serbian experimental, global default,
 #: global optional, global experimental. `read <url>` is not affected: web is the
-#: fallback for every URL and the hosts of the groups do not overlap.
+#: fallback for every URL and the hosts of the groups do not overlap. poslodavac
+#: comes before joberty and helloworld because it owns only their company pages.
 ALL_CHANNELS: List[Channel] = [
     NewsChannel(),
     FactcheckChannel(),
     InfostudChannel(),
     StartitChannel(),
+    PoslodavacChannel(),
     JobertyChannel(),
     HelloWorldChannel(),
     StartutfundsChannel(),

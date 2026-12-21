@@ -143,6 +143,23 @@ agent-reach startit search embedded
 
 Note: remote listings on Startit are rare — when there are none the command returns a clear `NOT_FOUND`; use the Joberty filter below for remote work.
 
+#### poslodavac — employer reviews (HelloWorld.rs, Joberty)
+
+Employee reviews and interview experiences about companies, from the two sites that publish them without a login: HelloWorld.rs (public HTML) and Joberty (public JSON API, with reviews about the company, interviews, culture and salaries). The company name is looked up on each site separately, so `reviews` merges what both know.
+
+- `reviews <company> [limit] [source]` — reviews and interview experiences: position, rating (1–5 scale), recommendation, pros and cons, company reply. `source` = `helloworld` | `joberty`.
+- `search <company> [limit]` — companies on both sites, with their rating and review count.
+- `read <url>` — the reviews of a company page (`helloworld.rs/kompanija/...` or `joberty.com/sr/it-company/...`).
+
+```bash
+agent-reach poslodavac reviews Endava --limit 6 --text
+agent-reach poslodavac reviews "Vega IT" --source helloworld
+agent-reach poslodavac search HTEC
+agent-reach read https://www.helloworld.rs/kompanija/Endava/36/utisci
+```
+
+Note: these are employee and candidate opinions as published, not official data. Without a login Joberty gives only the two newest reviews of each type (about the company, interview, culture, salary…), twelve at most; a company name is matched against Serbian offices first, because Joberty lists the same company per country.
+
 #### joberty — IT jobs (Joberty)
 
 Joberty is a global IT job board with a strong Serbian presence. The site is an SPA, but it serves its data through a public JSON API (`backend.joberty.com`) — no login, no keys.

@@ -16,6 +16,7 @@ Read this when the user asks "what can it get" or "is the result complete", or w
 | factcheck | The RSS feeds of Raskrikavanje and Istinomer are public | `latest`/`search`/`read`; articles on `istinomer.rs` go through the web route |
 | infostud | Listing pages are public HTML | `search`/`read`: title, company, location, salary in RSD, deadline; `search` puts ads with the query in the title first (`raw.match.title`), because the site matches the whole text and sorts by date |
 | startit | Listing pages are public HTML | `latest`/`search`/`read`; remote listings are rare, `NOT_FOUND` when there are none |
+| poslodavac | HelloWorld.rs company pages are public HTML and Joberty has a public JSON API | `reviews` (employee reviews and interview experiences, from both sites or `--source`), company `search`, `read` of a company page; a rating is the site's own scale, and without a login Joberty gives only the two newest reviews of each type |
 | joberty | The public JSON API at `backend.joberty.com` | `search`/`latest`/`read`, with location, field, seniority and listing-age filters |
 | helloworld | Job and salary pages are public | `search`/`latest`/`read`/`wage`; `wage` gives one role's statistics in EUR |
 | startutfunds | The Innovation Fund program pages are public | `programs`/`search`/`read`; private VC funds have no public database |

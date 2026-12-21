@@ -16,6 +16,7 @@
 | factcheck | RSS feedovi Raskrikavanja i Istinomera su javni | `latest`/`search`/`read`; članci sa `istinomer.rs` idu preko web rute |
 | infostud | Stranice oglasa su javan HTML | `search`/`read`: naslov, firma, lokacija, plata u RSD, rok; `search` prvo daje oglase sa upitom u naslovu (`raw.match.title`), jer sajt traži po celom tekstu i ređa po datumu |
 | startit | Stranice oglasa su javan HTML | `latest`/`search`/`read`; remote oglasi su retki, bez njih `NOT_FOUND` |
+| poslodavac | Stranice kompanija na HelloWorld.rs su javan HTML, a Joberty ima javni JSON API | `reviews` (utisci zaposlenih i iskustva sa intervjua, sa oba sajta ili `--source`), `search` kompanija, `read` stranice kompanije; ocena je skala samog sajta, a Joberty bez prijave daje samo dva najnovija utiska svake vrste |
 | joberty | Javni JSON API na `backend.joberty.com` | `search`/`latest`/`read`, sa filterima lokacije, oblasti, senioriteta i starosti oglasa |
 | helloworld | Stranice oglasa i plata su javne | `search`/`latest`/`read`/`wage`; `wage` daje statistiku jedne pozicije u EUR |
 | startutfunds | Stranice programa Fonda za inovacionu delatnost su javne | `programs`/`search`/`read`; privatni VC fondovi nemaju javnu bazu |

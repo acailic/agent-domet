@@ -4,12 +4,11 @@ description: >
   Read-only: search, read, comments, subtitles. Use when the
   user mentions or pastes a link from Serbian sources: N1, RTS, Danas, Nova, Vreme, RSE, BIRN
   (news); Raskrikavanje, Istinomer (fact-checks); Infostud, Startit, Joberty, HelloWorld.rs
-  (jobs, salaries); Fond za inovacionu delatnost (startup funding); 4zida, CityExpert,
+  (jobs, salaries, reviews); Fond za inovacionu delatnost (startup funding); 4zida, CityExpert,
   nekretnine.rs (real estate); EPS (power outages); NBS (exchange rates); RHMZ (weather);
-  data.gov.rs (open data); KupujemProdajem, PolovniAutomobili (classifieds); TikTok trending
-  songs; or from X/Twitter, Reddit, YouTube (subtitles, transcripts), GitHub, Hacker News,
-  OSV (package vulnerabilities), LinkedIn, Instagram, Facebook; or says "search, look up, read this" while your own web search or fetch
-  fails or misses the body; or wants to install, add or remove a platform, log in or out, check
+  data.gov.rs (open data); KupujemProdajem, PolovniAutomobili (classifieds); TikTok trends; or from X/Twitter, Reddit, YouTube (subtitles, transcripts), GitHub, Hacker News,
+  InfoQ, OSV (package vulnerabilities), LinkedIn, Instagram, Facebook; or says "search, look up,
+  read this" when your own search or fetch fails or misses the body; or wants to install, add or remove a platform, log in or out, check
   status, update or uninstall Agent Reach. Never posts, comments, likes or messages; never logs
   in for the user or asks for passwords. Public content: prefer your own tools; Reach fills the
   gaps.
@@ -66,6 +65,7 @@ The first time a site is used, if the user's Chrome is connected to the OpenCLI 
 ## Platform notes
 
 - Startit has few remote listings: when there are none, `latest --rad remote` returns `NOT_FOUND`; for remote jobs use `joberty --location "Remote (Serbia)"`.
+- `poslodavac reviews <company>` merges reviews from HelloWorld.rs and Joberty (`--source` keeps one site); `search` finds a company under the name the site uses, and `read` reads a company page. Ratings are each site's own scale; these are employee and candidate opinions, not official data. Without a login Joberty gives only the two newest reviews of each type.
 - `factcheck`: articles on `istinomer.rs` go through the web route because the domain sits behind Cloudflare; `istinomer.org` serves HTML directly.
 - `helloworld wage` returns the statistics of one role in EUR, as the site publishes them; send the slug as on the site (`senior-backend-developer`).
 - `nekretnine`: `latest` and `watch` cover 4zida only; CityExpert and nekretnine.rs are covered by `search` and `read`.

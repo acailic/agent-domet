@@ -58,6 +58,7 @@ The agent gets a skill that tells it when and how to use Agent Reach. You just a
 | "How much is 250 euros in dinars at the NBS rate?" | `agent-reach kurs convert 250 evra` |
 | "What will the weather be like on Zlatibor this weekend?" | `agent-reach vreme forecast Zlatibor --days 4` |
 | "Is the air in Belgrade bad today?" | `agent-reach vreme air Beograd` |
+| "What do employees say about Endava?" | `agent-reach poslodavac reviews Endava --text` |
 | "Find open data on the Kragujevac budget." | `agent-reach opendata search "budžet Kragujevca"` |
 | "Are there public funds for my startup?" | `agent-reach startutfunds programs` |
 | "Transcribe the subtitles of this YouTube video." | `agent-reach youtube subtitle <link> --lang sr` |
