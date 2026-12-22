@@ -1,4 +1,4 @@
-<h1 align="center">Agent Reach</h1>
+<h1 align="center">Agent Domet</h1>
 
 <p align="center">
   <strong>Srpski internet za AI agente</strong><br>
@@ -17,7 +17,7 @@
 
 ---
 
-Agent Reach daje AI agentima (Claude Code, Codex, Cursor…) pristup srpskim izvorima koje ugrađena web pretraga slabo pokriva. Pitate običnim rečima, a agent pokreće jednu komandu i dobija strukturiran JSON.
+**Agent Domet** (komanda i paket: `agent-reach`) daje AI agentima (Claude Code, Codex, Cursor…) pristup srpskim izvorima koje ugrađena web pretraga slabo pokriva. Pitate običnim rečima, a agent pokreće jednu komandu i dobija strukturiran JSON.
 
 - **15 srpskih kanala**, bez prijave i bez API ključa.
 - **Latinica i ćirilica** — isključenja struje, otvoreni podaci, vreme i pretraga poslova prihvataju oba pisma.

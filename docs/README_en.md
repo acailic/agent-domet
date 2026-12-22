@@ -1,4 +1,4 @@
-<h1 align="center">Agent Reach</h1>
+<h1 align="center">Agent Domet</h1>
 
 <p align="center">
   <strong>The Serbian internet for AI agents</strong><br>
@@ -17,7 +17,7 @@
 
 ---
 
-Agent Reach gives AI agents (Claude Code, Codex, Cursor…) access to Serbian sources that built-in web search covers poorly. You ask in plain words; the agent runs one command and gets structured JSON.
+**Agent Domet** (command and package: `agent-reach`) gives AI agents (Claude Code, Codex, Cursor…) access to Serbian sources that built-in web search covers poorly. You ask in plain words; the agent runs one command and gets structured JSON.
 
 - **15 Serbian channels**, no login and no API key.
 - **Latin and Cyrillic** — power outages, open data, weather and job search accept both scripts.
