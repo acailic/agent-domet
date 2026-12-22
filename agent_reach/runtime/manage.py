@@ -21,6 +21,7 @@ from agent_reach import __version__
 from agent_reach.utils.paths import home_dir
 
 from . import state, tools, update_notice
+from .i18n import message, ui_lang
 from .result import BAD_INPUT, NEED_SETUP, UPSTREAM_BROKEN, ReachError
 
 REPO = update_notice.REPO
@@ -83,7 +84,7 @@ def fingerprint(channel: str) -> str:
     relevant.update(name for action in ch.actions for name, _ in action.backends)
     session_revision = data.get("session_revisions", {}).get(channel)
     # A new browser port is a repair for browser channels: drop pauses and checks from the old port.
-    browser_port = cfg.get("browser_port") if relevant & {"opencli", "boss-agent-cli"} else None
+    browser_port = cfg.get("browser_port") if "opencli" in relevant else None
     value = [__version__, code_signature(), channel, profile_for(channel),
              cfg.get("proxy"), browser_port, session_revision,
              {k: data["tools"].get(k, {}).get("version") for k in sorted(relevant)}]
@@ -115,7 +116,7 @@ def channel_tools(ch) -> List[str]:
 
 
 def site_domains(ch) -> List[str]:
-    """Cookie domains of the channel's site in the Agent Reach browser."""
+    """Cookie domains of the channel's site in the AIvidi browser."""
     if getattr(ch, "domains", ()):
         return list(ch.domains)
     host = (urlparse(ch.login_url).hostname or "").lower()
@@ -129,14 +130,14 @@ def _has_login(ch) -> bool:
 
 
 def browser_login_next(ch) -> str:
-    """The single sentence for the user after the login page opened in the Agent Reach browser."""
+    """The single sentence for the user after the login page opened in the AIvidi browser."""
     from agent_reach.channels.base import Channel
 
     needs_sync = bool(ch.session) or type(ch).sync_login is not Channel.sync_login
     if needs_sync:
-        return (f"The user logs in to {ch.name} in the Agent Reach browser window that just opened; "
-                f"then run `agent-reach login {ch.name} --sync`.")
-    return f"The user logs in to {ch.name} in the Agent Reach browser window that just opened; then retry the action."
+        return (f"The user logs in to {ch.name} in the AIvidi browser window that just opened; "
+                f"then run `aividi login {ch.name} --sync`.")
+    return f"The user logs in to {ch.name} in the AIvidi browser window that just opened; then retry the action."
 
 # ── checks ──
 
@@ -218,8 +219,8 @@ def regressed(check: Optional[dict]) -> bool:
 
 def channel_status(ch, data: dict) -> dict:
     if not is_added(ch, data):
-        return {"status": "not_added", "problems": [], "hint": f"agent-reach add {ch.name}"}
-    problems = [f"{t} not installed: run `agent-reach add {ch.name}`" for t in channel_tools(ch) if not tools.present(t)]
+        return {"status": "not_added", "problems": [], "hint": f"aividi add {ch.name}"}
+    problems = [f"{t} not installed: run `aividi add {ch.name}`" for t in channel_tools(ch) if not tools.present(t)]
     problems += ch.setup_problems()
     if problems:
         return {"status": "needs_setup", "problems": problems}
@@ -232,7 +233,7 @@ def channel_status(ch, data: dict) -> dict:
             codes = check.get("codes", {})
             if all(codes.get(a) == "NEED_LOGIN" for a in failed):
                 return {"status": "needs_login", "problems": [f"needs login for: {', '.join(failed)}"],
-                        "hint": f"agent-reach login {ch.name}", "checked_at": check["at"]}
+                        "hint": f"aividi login {ch.name}", "checked_at": check["at"]}
             if all(codes.get(a) == "RATE_LIMITED" for a in failed):
                 return {"status": "cooldown", "problems": [f"rate limited: {', '.join(failed)}"],
                         "checked_at": check["at"]}
@@ -242,7 +243,7 @@ def channel_status(ch, data: dict) -> dict:
             return {"status": "broken", "problems": [f"live check failed: {', '.join(failed)}"], "checked_at": check["at"]}
         return {"status": "search_ready" if check.get("scope") == "search" else "ready", "problems": [],
                 "checked_at": check["at"], "verified_actions": list(actions)}
-    return {"status": "unverified", "problems": [], "hint": f"agent-reach check {ch.name}"}
+    return {"status": "unverified", "problems": [], "hint": f"aividi check {ch.name}"}
 
 
 def doctor() -> dict:
@@ -283,8 +284,8 @@ def _next_step(ch) -> Optional[str]:
     """Tools are prepared; actual access decides whether login is needed."""
     if ch.login_url or ch.login_argv:
         return ("Use existing public tools when they cover the task. "
-                f"If access requires login, run agent-reach login {ch.name} "
-                "to open the shared dedicated browser or native login flow.")
+                f"If access requires login, run aividi login {ch.name} "
+                "to open the shared dedicated browser.")
     return " ".join(_sentence(p) for p in ch.setup_problems()) or None
 
 
@@ -417,25 +418,17 @@ def skill_dir() -> Path:
     return home_dir() / ".agents" / "skills" / SKILL_NAME
 
 
-def _skill_lang() -> str:
-    for var in ("AGENT_REACH_LANG", "LC_ALL", "LC_MESSAGES", "LANG"):
-        v = os.environ.get(var, "").strip().lower()
-        if v.startswith("en"):
-            return "en"
-    return "zh"
-
-
 def render_skill(lang: Optional[str] = None) -> str:
     from importlib.resources import files
 
-    lang = lang or _skill_lang()
+    lang = lang or ui_lang()
     template = files("agent_reach").joinpath("skill").joinpath("SKILL_en.md" if lang == "en" else "SKILL.md").read_text("utf-8")
     labels = {"default": "default", "optional": "optional", "experimental": "experimental"}
     rows = ["| channel | level | actions | login |", "|---|---|---|---|"]
     for ch in _channels():
-        login = f"`agent-reach login {ch.name}`" if _has_login(ch) else "-"
+        login = f"`aividi login {ch.name}`" if _has_login(ch) else "-"
         if ch.name == "reddit":
-            login = "浏览器路径按需" if lang == "zh" else "Browser path only, if required"
+            login = message("login_browser_path", lang)
         rows.append(f"| {ch.name} | {labels[ch.level]} | {', '.join(a.name for a in ch.actions)} | {login} |")
     return template.replace("{{CHANNEL_TABLE}}", "\n".join(rows)).replace("{{VERSION}}", __version__)
 
@@ -514,7 +507,7 @@ def _link_into(skills_dir: Path, text: str) -> tuple:
         return None, f"a symlink to {os.readlink(target)} is already there"
     if target.exists():
         if not _is_our_copy(target):
-            return None, "a different skill named agent-reach is already there"
+            return None, "a different skill named aividi is already there"
         _write_copy(target, text)
         return "copy", None
     skills_dir.mkdir(parents=True, exist_ok=True)
@@ -578,7 +571,7 @@ def _skills_dir_arg(skills_dir: str, verb: str) -> Path:
         target_dir = Path.cwd() / target_dir
     if target_dir.name == SKILL_NAME:
         raise ReachError(BAD_INPUT, f"give the skills folder, not the {SKILL_NAME} folder inside it",
-                         hint=f"agent-reach skill {verb} {target_dir.parent}")
+                         hint=f"aividi skill {verb} {target_dir.parent}")
     return target_dir
 
 
@@ -616,12 +609,12 @@ def unlink_skill(skills_dir: str) -> dict:
     target_dir = _skills_dir_arg(skills_dir, "unlink")
     if os.path.realpath(target_dir) == os.path.realpath(skill_dir().parent):
         raise ReachError(BAD_INPUT, "that is the real copy, not a link",
-                         hint="Use `agent-reach uninstall` to remove the instructions everywhere.")
+                         hint="Use `aividi uninstall` to remove the instructions everywhere.")
     target = target_dir / SKILL_NAME
     if _links_to_real(target) or _is_our_copy(target):
         _remove(target)
     elif target.exists() or target.is_symlink():
-        raise ReachError(BAD_INPUT, f"{target}: not an Agent Reach link or copy; left it untouched")
+        raise ReachError(BAD_INPUT, f"{target}: not an AIvidi link or copy; left it untouched")
     data = state.load()
     data["skill"]["links"] = [r for r in data["skill"]["links"] if r["path"] != str(target)]
     _forget_unlinked(data, target_dir)
@@ -652,16 +645,14 @@ def _skill_uninstall_targets() -> List[Path]:
 # ── setup / migrate ──
 
 #: 1.5 config keys and CLI tools that show which channels the user relied on.
-_LEGACY_KEYS = {"twitter_auth_token": "twitter", "twitter_ct0": "twitter", "xueqiu_cookie": "xueqiu",
-                "xhs_cookie": "xiaohongshu"}
-_LEGACY_COMMANDS = {"twitter": "twitter", "xhs": "xiaohongshu", "opencli": "xiaohongshu", "rdt": "reddit",
-                    "bili": "bilibili", "boss": "boss"}
+_LEGACY_KEYS = {"twitter_auth_token": "twitter", "twitter_ct0": "twitter"}
+_LEGACY_COMMANDS = {"twitter": "twitter", "rdt": "reddit"}
 #: 1.5 channels that 1.6 no longer has; the report says what replaces them.
 RETIRED_CHANNELS = ("rss", "exa_search")
 
 
 def migrate() -> dict:
-    """First run after an older Agent Reach: create state, keep credentials, suggest channels.
+    """First run after an older AIvidi: create state, keep credentials, suggest channels.
 
     The result is kept in state so the first install report can explain the upgrade even
     when another process (the new uv copy) renders it.
@@ -703,7 +694,7 @@ def _old_copy_actions(old: dict) -> List[str]:
 def _optional_entry(c) -> dict:
     """What the user must do for an optional channel; installs happen by themselves."""
     needs = (["login_if_required"] if (c.login_url or c.login_argv) else []) + ([c.needs_key] if c.needs_key else [])
-    return {"channel": c.name, "level": c.level, "add": f"agent-reach add {c.name}", "needs": needs}
+    return {"channel": c.name, "level": c.level, "add": f"aividi add {c.name}", "needs": needs}
 
 
 def setup() -> dict:
@@ -730,7 +721,7 @@ def setup() -> dict:
             added.append({"channel": ch.name, "ok": False, "tools": [],
                           "error": {"code": err.code, "message": err.message, "hint": err.hint}})
     optional = [_optional_entry(c) for c in _channels() if not is_added(c, data)]
-    from .onboarding import capability_summary, installation_report
+    from .onboarding import capability_summary, installation_report, installation_summary
 
     registered = _channels()
     current = [{"channel": c.name, **channel_status(c, state.load())} for c in registered]
@@ -740,7 +731,7 @@ def setup() -> dict:
         "default_channels": added,
         "skill": skill,
         "optional_channels": optional,
-        "logins": [{"channel": c.name, "command": f"agent-reach login {c.name}",
+        "logins": [{"channel": c.name, "command": f"aividi login {c.name}",
                     "when": "only_if_required"} for c in defaults if _has_login(c)],
         "capability_summary": capability_summary(registered, current),
         "migration": migration,
@@ -749,13 +740,13 @@ def setup() -> dict:
     from agent_reach.utils.paths import PrivatePathError, atomic_write_private_text
 
     markdown = installation_report(result)
-    report = {"markdown": markdown, "path": None}
+    report = {"markdown": markdown, "summary": installation_summary(result), "path": None}
     try:
         state.remember_path(state.root() / "installation-report.md", "installation receipt")
         report["path"] = str(atomic_write_private_text(state.root() / "installation-report.md", markdown))
     except (OSError, PrivatePathError):
         # The receipt remains in stdout even if its local copy cannot be saved.
-        report["write_error"] = "安装报告未能保存；完整表格仍在 installation_report.markdown。"
+        report["write_error"] = message("report_write_error")
     result["installation_report"] = report
     if migration:
         state.mutate(lambda saved: saved.__setitem__("migration_reported", True))
@@ -765,7 +756,7 @@ def setup() -> dict:
 def _retired_mcp_notice() -> list:
     """Read the old ledger only; never edit another application's configuration."""
     if state.load().get("mcp"):
-        return ["An older Reach build registered an MCP server. Remove the agent-reach entry in your AI application's MCP settings; Reach no longer edits those settings."]
+        return ["An older Reach build registered an MCP server. Remove the aividi entry in your AI application's MCP settings; Reach no longer edits those settings."]
     return []
 
 
@@ -790,7 +781,7 @@ def update_check() -> dict:
 
 
 def install_method() -> str:
-    """How this copy of Agent Reach was installed: uv | editable | other."""
+    """How this copy of AIvidi was installed: uv | editable | other."""
     try:
         from importlib.metadata import distribution
 
@@ -846,7 +837,7 @@ def sync() -> dict:
         data["checks"].pop(n, None)
     data["removed_defaults"] = [n for n in data["removed_defaults"] if n in known]
     state.save(data)
-    actions = [f"The {n} channel is no longer part of Agent Reach and was removed." for n in dropped]
+    actions = [f"The {n} channel is no longer part of AIvidi and was removed." for n in dropped]
     added = [c for c in _channels() if is_added(c, data)]
     synced, problems, failed = [], [], set()
     for t in _ordered_tools(t for c in added for t in channel_tools(c)):
@@ -870,7 +861,7 @@ def sync() -> dict:
         previous = check.get("previous") or {}
         expired = [a for a, code in (check.get("codes") or {}).items() if code == "NEED_LOGIN" and previous.get(a)]
         if expired:
-            actions.append(f"The user needs to log in to {c.name} again: run `agent-reach login {c.name}`.")
+            actions.append(f"The user needs to log in to {c.name} again: run `aividi login {c.name}`.")
     old_copies = _cleanup_old_copies()
     actions += _old_copy_actions(old_copies)
     return {"version": __version__, "tools": synced, "problems": problems, "removed_tools": _prune(state.load()),
@@ -882,7 +873,7 @@ def _finish_update(command: List[str]) -> dict:
     """Accept the installed copy only after its setup/sync reports success."""
     failure = ReachError(
         UPSTREAM_BROKEN,
-        "The new Agent Reach was installed, but its setup/sync did not complete.",
+        "The new AIvidi was installed, but its setup/sync did not complete.",
         hint=f"Run the new copy manually: {subprocess.list2cmdline(command)}",
     )
     try:
@@ -919,7 +910,7 @@ def _move_to_uv(info: dict) -> dict:
         raise ReachError(UPSTREAM_BROKEN, f"upgrade failed: {proc.stderr.strip()[-300:]}",
                          hint=f"Run manually: {' '.join(cmd)}")
     bin_dir = subprocess.run([uv, "tool", "dir", "--bin"], capture_output=True, text=True, timeout=60).stdout.strip()
-    exe = Path(bin_dir) / ("agent-reach.exe" if os.name == "nt" else "agent-reach")
+    exe = Path(bin_dir) / ("aividi.exe" if os.name == "nt" else "aividi")
     child = [str(exe), "setup"] if fresh else [str(exe), "update", "--sync-only"]
     result = _finish_update(child)
     actions = list(result.get("user_actions") or [])
@@ -929,16 +920,16 @@ def _move_to_uv(info: dict) -> dict:
                               capture_output=True, timeout=120).returncode == 0
         if not gone:
             actions.append(f"Remove the old Agent Reach copy: `{sys.executable} -m pip uninstall agent-reach`.")
-    found = shutil.which("agent-reach")
+    found = shutil.which("aividi")
     if not found or os.path.realpath(found) != os.path.realpath(exe):
-        actions.append("Open a new terminal so `agent-reach` runs the new version; if it still does not, "
+        actions.append("Open a new terminal so `aividi` runs the new version; if it still does not, "
                        f"run `{uv} tool update-shell`.")
     return {**info, "upgraded": True, "method": "moved_to_uv", "sync": result,
             "installation_report": result.get("installation_report"), "user_actions": actions}
 
 
 def update(check_only: bool = False) -> dict:
-    """Upgrade Agent Reach when a release is newer, then upgrade every added channel's tools."""
+    """Upgrade AIvidi when a release is newer, then upgrade every added channel's tools."""
     info = update_check()
     if check_only:
         return info
@@ -956,7 +947,7 @@ def update(check_only: bool = False) -> dict:
         if proc.returncode != 0:
             raise ReachError(UPSTREAM_BROKEN, f"upgrade failed: {proc.stderr.strip()[-300:]}",
                              hint=f"Run manually: {' '.join(cmd)}")
-        exe = shutil.which("agent-reach") or sys.argv[0]
+        exe = shutil.which("aividi") or shutil.which("agent-reach") or sys.argv[0]
         synced = _finish_update([exe, "update", "--sync-only"])
         return {**info, "upgraded": True, "method": method, "sync": synced,
                 "user_actions": synced.get("user_actions", [])}

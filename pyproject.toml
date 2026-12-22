@@ -1,16 +1,18 @@
 [project]
 name = "agent-reach"
 version = "1.6.2"
-description = "Internet access for AI agents: one CLI with JSON output to search and read the web, YouTube, GitHub, V2EX and more."
+description = "The Serbian internet for AI agents: news, jobs and salaries, real estate, power outages, NBS exchange rates and open data through one CLI with JSON output."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
 authors = [{name = "Neo Reid"}]
+maintainers = [{name = "Aleksandar Ilić"}]
 keywords = [
     "ai-agent", "llm-tools", "agent-infrastructure",
     "web-reader", "web-scraper", "search",
     "twitter-scraper", "reddit-scraper", "youtube-transcript",
-    "bilibili", "xiaohongshu",
+    "serbia", "serbian-news", "serbian-jobs", "real-estate",
+    "exchange-rates", "power-outages", "open-data", "used-cars",
     "ai-search", "cli", "automation",
     "claude-code", "cursor", "openai",
     "free-api", "no-api-key",
@@ -23,6 +25,10 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Natural Language :: Serbian",
+    "Natural Language :: English",
+    "Environment :: Console",
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
@@ -44,12 +50,16 @@ dev = [
 ]
 
 [project.scripts]
+aividi = "agent_reach.cli:main"
 agent-reach = "agent_reach.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/Panniantong/agent-reach"
-Repository = "https://github.com/Panniantong/agent-reach"
-Issues = "https://github.com/Panniantong/agent-reach/issues"
+Homepage = "https://github.com/acailic/aividi"
+Repository = "https://github.com/acailic/aividi"
+Issues = "https://github.com/acailic/aividi/issues"
+Documentation = "https://github.com/acailic/aividi/blob/main/docs/README_en.md"
+Changelog = "https://github.com/acailic/aividi/blob/main/CHANGELOG.md"
+Upstream = "https://github.com/Panniantong/Agent-Reach"
 
 [build-system]
 requires = ["hatchling"]

@@ -1,41 +1,77 @@
 # -*- coding: utf-8 -*-
 """
-Channel registry — every platform exposed by `agent-reach <channel> <action>`.
+Channel registry — every platform exposed by `aividi <channel> <action>`.
 """
 
 from typing import List, Optional
 
 from .base import Channel
-from .bilibili import BilibiliChannel
-from .boss import BossChannel
+from .cene import CeneChannel
 from .facebook import FacebookChannel
+from .factcheck import FactcheckChannel
 from .github import GitHubChannel
+from .hackernews import HackernewsChannel
+from .helloworld import HelloWorldChannel
+from .infoq import InfoqChannel
+from .infostud import InfostudChannel
 from .instagram import InstagramChannel
+from .joberty import JobertyChannel
+from .kupujemprodajem import KupujemProdajemChannel
+from .kurs import KursChannel
 from .linkedin import LinkedInChannel
+from .nekretnine import NekretnineChannel
+from .news import NewsChannel
+from .opendata import OpendataChannel
+from .packagehealth import PackagehealthChannel
+from .polovniautomobili import PolovniAutomobiliChannel
+from .poslodavac import PoslodavacChannel
+from .praznici import PrazniciChannel
 from .reddit import RedditChannel
+from .sport import SportChannel
+from .startit import StartitChannel
+from .startutfunds import StartutfundsChannel
+from .struja import StrujaChannel
+from .tiktokcharts import TikTokChartsChannel
 from .twitter import TwitterChannel
-from .v2ex import V2EXChannel
+from .vreme import VremeChannel
 from .web import WebChannel
-from .xiaohongshu import XiaoHongShuChannel
-from .xiaoyuzhou import XiaoyuzhouChannel
-from .xueqiu import XueqiuChannel
 from .youtube import YouTubeChannel
 
+#: Display order everywhere: Serbian default, Serbian experimental, global default,
+#: global optional, global experimental. `read <url>` is not affected: web is the
+#: fallback for every URL and the hosts of the groups do not overlap. poslodavac
+#: comes before joberty and helloworld because it owns only their company pages.
 ALL_CHANNELS: List[Channel] = [
+    NewsChannel(),
+    FactcheckChannel(),
+    InfostudChannel(),
+    StartitChannel(),
+    PoslodavacChannel(),
+    JobertyChannel(),
+    HelloWorldChannel(),
+    StartutfundsChannel(),
+    NekretnineChannel(),
+    StrujaChannel(),
+    KursChannel(),
+    VremeChannel(),
+    PrazniciChannel(),
+    SportChannel(),
+    OpendataChannel(),
+    KupujemProdajemChannel(),
+    PolovniAutomobiliChannel(),
+    CeneChannel(),
+    TikTokChartsChannel(),
     GitHubChannel(),
-    TwitterChannel(),
     YouTubeChannel(),
+    WebChannel(),
+    HackernewsChannel(),
+    InfoqChannel(),
+    PackagehealthChannel(),
     RedditChannel(),
+    LinkedInChannel(),
+    TwitterChannel(),
     FacebookChannel(),
     InstagramChannel(),
-    BilibiliChannel(),
-    XiaoHongShuChannel(),
-    LinkedInChannel(),
-    BossChannel(),
-    V2EXChannel(),
-    XueqiuChannel(),
-    XiaoyuzhouChannel(),
-    WebChannel(),
 ]
 
 

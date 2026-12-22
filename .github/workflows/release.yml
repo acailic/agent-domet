@@ -44,14 +44,15 @@ jobs:
           python -m build
           python -m venv /tmp/smoke
           /tmp/smoke/bin/pip install --quiet dist/*.whl
+          /tmp/smoke/bin/aividi version
           /tmp/smoke/bin/agent-reach version
-          /tmp/smoke/bin/agent-reach channels > /dev/null
+          /tmp/smoke/bin/aividi channels > /dev/null
           # Fixed name so docs can always point at
           # releases/latest/download/agent-reach.zip instead of a version number.
           git archive --format=zip --prefix=agent-reach/ -o dist/agent-reach.zip HEAD
           python -m venv /tmp/smoke-zip
           /tmp/smoke-zip/bin/pip install --quiet dist/agent-reach.zip
-          /tmp/smoke-zip/bin/agent-reach version
+          /tmp/smoke-zip/bin/aividi version
 
       - name: Release notes from CHANGELOG
         run: |

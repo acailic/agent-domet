@@ -1,4 +1,4 @@
-"""Upstream tools and machine prerequisites Agent Reach installs, at their declared versions.
+"""Upstream tools and machine prerequisites AIvidi installs, at their declared versions.
 
 Tools with `tested` are installed at that version, and `update` keeps them there. Each tool may set `floor`
 (oldest version we accept) and `exclude` (known-bad versions, added in a release when an upstream breaks);
@@ -58,12 +58,6 @@ TOOLS: Dict[str, Tool] = {
         # cloakbrowser 0.6.3 imports playwright._impl._js_handle, which playwright 1.65 removed.
         Tool("cloakbrowser", "pip", "cloakbrowser", ("cloakbrowser",), tested="0.6.3",
              dep_caps=(("playwright", "1.65.0"),)),
-        Tool("bili-cli", "pip", "bilibili-cli", ("bili",), tested="0.6.2"),
-        Tool(
-            "boss-agent-cli", "pip",
-            "boss-agent-cli @ https://github.com/can4hou6joeng4/boss-agent-cli/archive/4c991b77086a203173bf08a4cb64a23af6514fe6.zip",
-            ("boss",),
-        ),
         Tool("opencli", "npm", "@jackwener/opencli", ("opencli",), singleton=True, floor="1.8.7", exclude=("1.8.8",), tested="2.0.3", needs=("node",)),
         Tool("ffmpeg", "ffmpeg", "imageio-ffmpeg", ("ffmpeg",)),
         Tool("node", "node", "", ("node", "npm", "npx")),
@@ -348,7 +342,7 @@ def _install_pip(tool: Tool) -> None:
 def _npm_cmd() -> str:
     npm = resolve("npm")
     if not npm:
-        raise ReachError(NEED_SETUP, "npm is not installed", hint="Run `agent-reach add <channel>` again.")
+        raise ReachError(NEED_SETUP, "npm is not installed", hint="Run `aividi add <channel>` again.")
     return npm
 
 
@@ -531,27 +525,15 @@ def ensure(name: str, *, allow_upgrade: bool = False, upgrade: bool = False) -> 
     private_ok = all(_private_bin(tool, c).exists() for c in tool.commands)
     if tool.kind in ("node", "uv", "ffmpeg") and not private_ok and all(shutil.which(c) for c in tool.commands):
         return {"tool": name, "owner": "system", "scope": "system", "version": None}
-    pinned_mismatch = False
-    if private_ok and tool.name == "boss-agent-cli":
-        venv = tool_dir(tool.name) / "venv"
-        sources = list(venv.glob("**/boss_agent_cli-*.dist-info/direct_url.json"))
-        expected = tool.package.split(" @ ", 1)[-1].strip()
-        try:
-            source = json.loads(sources[0].read_text()) if sources else {}
-            commit = expected.rsplit("/", 1)[-1].removesuffix(".zip")
-            pinned_mismatch = not (source.get("url") == expected or
-                source.get("vcs_info", {}).get("commit_id") == commit)
-        except (OSError, ValueError):
-            pinned_mismatch = True
     # A copy installed before a cap existed may hold a bad dependency version;
     # reinstalling repairs it (e.g. `browser setup --retry-cloak`).
     bad_dep = private_ok and any(
         _version_tuple(_pip_version(tool, dist) or "0.0.0") >= _version_tuple(bad) for dist, bad in tool.dep_caps)
-    if not private_ok or not ours or upgrade or pinned_mismatch or bad_dep:
+    if not private_ok or not ours or upgrade or bad_dep:
         _install(tool)
     elif entry.get("version"):
         return {"tool": name, **entry}
-    # fresh install, or a record from an older Agent Reach without a version
+    # fresh install, or a record from an older AIvidi without a version
     return record(name, _private_version(tool))
 
 

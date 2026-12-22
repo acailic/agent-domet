@@ -1,31 +1,46 @@
-# 能力边界 / Capability scope
+# Obim mogućnosti
 
-用户问"能查什么、查得全吗"，或要判断结果完整度时读这份。下表是声明能力，不代表所有网络、账号和内容都已实测。
-Read when the user asks what can be fetched or how complete a result is. Declared capabilities, not guaranteed results.
+Čitaj ovo kad korisnik pita „šta može da se dobije“ ili „da li je rezultat kompletan“, ili kad treba proceniti potpunost rezultata. Tabela su objavljene mogućnosti, a ne garancija da je svaki put, nalog i sadržaj pročitan.
 
-## 三层说明
+## Tri nivoa
 
-- **公开可尝试**：Agent 已有网页工具、原生工具或公开接口可能已满足任务；不要求安装浏览器、登录。按实际取得的证据回答。
-- **Reach 补充**：当前发布版声明的动作，见 `agent-reach channels`。需要配置时先复用专用浏览器已保存的会话，所选路径实际要求登录时才本人登录。
-- **本机已验证**：只列本机最近成功验收的具体动作；安装、保存会话和网络可达均不等于业务验收。
+- **Javna putanja koju agent može da proba**: agentov sopstveni alat za web, nativni alat ili javni interfejs možda već pokriva zadatak; ne traži instalaciju pregledača ni prijavu. Odgovori prema dokazu koji je stvarno dobijen.
+- **Šta Reach dodaje**: akcije koje tekuće izdanje objavljuje, vidi `aividi channels`. Kad je potrebno podešavanje, prvo se koristi sesija sačuvana u namenskom pregledaču; korisnik se sam prijavljuje tek kad izabrani put stvarno traži prijavu.
+- **Provereno na ovom računaru**: samo akcije koje su nedavno uspele na lokalnoj probi; instalacija, sačuvana sesija i dostupnost mreže nisu isto što i uspeh akcije.
 
-## 本版渠道
+## Kanali u ovom izdanju
 
-| 渠道 | 公开路径可尝试 | Reach 补充与边界 |
+| Kanal | Javna putanja koju agent može da proba | Šta Reach dodaje i gde je granica |
 |---|---|---|
-| GitHub | 公开仓库、README、Issue/PR | 仓库搜索、仓库/Issue/PR 读取和返回的评论；私有权限另行判断 |
-| YouTube | 搜索、标题、简介；原生工具可能取得部分评论及字幕正文 | search/read/subtitle/transcribe；当前没有统一 comments 动作；轨道列表不等于字幕正文，无字幕时转录依赖相应工具 |
-| B 站 | 搜索、简介；部分公开接口可返回评论及父子 ID | search/read/hot/subtitle；当前没有统一 comments 动作；字幕随视频和访问路径而异 |
-| Reddit | 搜索、正文、部分评论；某些公开 JSON 可含父子 ID | 浏览器 search/read/subreddit；登录依所选路径决定，不保证完整评论树、全部回复；不提供发评论 |
-| X/Twitter | 搜索命中的公开单帖；部分官方公开嵌入可返回全文 | search/profile/tweets/thread；单帖可读不代表回复流可读，不保证完整评论树 |
-| 小红书 | 公开列表或索引可能有笔记 ID、作者、标题，空字段不能补猜 | search/read/comments；文字描述、顶级评论及已加载回复；不保证全部评论，不声称理解图片/视频 |
-| Instagram | 部分索引和主页浅层信息；HTML 应用壳不算帖文 | search 搜用户、profile 主页、posts 指定用户帖子描述；无统一评论动作，不声称理解图片/视频 |
-| Facebook | 部分索引或 HTML 摘要；摘要可能被截断 | search/profile；无统一详情或评论动作，不把搜索摘要当全文 |
-| LinkedIn | 搜公开职位、读公开 JD | jobs/read 先尝试公开网页；指定 opencli 才直接走站内；不保证所有职位可读 |
-| BOSS | 搜索索引中可能有职位摘要 | search/read 职位列表与 JD；不能根据编码薪资猜数字；详情后备能力依渠道声明 |
-| V2EX | 主题、正文及公开回复 | hot/node/read/user；返回范围以本次响应为准，不保证隐藏或缺失回复 |
-| 雪球 | 部分公开行情和索引信息 | quote/search/hot_posts/hot_stocks；行情与社区路径分别验收 |
-| Web | Agent 自带搜索/读取 | Reach web search/read 为匿名保底；摘要、页面壳和验证页不能当完整正文 |
-| 小宇宙 | 节目页标题、简介 | transcribe 整集转文字；需要用户提供 Groq Key（`agent-reach configure groq-key`） |
+| news | RSS feedovi i stranice članaka su javni | `latest`/`search`/`read`; `search` je preko Exa-a ograničen na navedene domene, pa nije pretraga svih srpskih medija |
+| factcheck | RSS feedovi Raskrikavanja i Istinomera su javni | `latest`/`search`/`read`; članci sa `istinomer.rs` idu preko web rute |
+| infostud | Stranice oglasa su javan HTML | `search`/`read`: naslov, firma, lokacija, plata u RSD, rok; `search` prvo daje oglase sa upitom u naslovu (`raw.match.title`), jer sajt traži po celom tekstu i ređa po datumu |
+| startit | Stranice oglasa su javan HTML | `latest`/`search`/`read`; remote oglasi su retki, bez njih `NOT_FOUND` |
+| poslodavac | Stranice kompanija na HelloWorld.rs su javan HTML, a Joberty ima javni JSON API | `reviews` (utisci zaposlenih i iskustva sa intervjua, sa oba sajta ili `--source`), `search` kompanija, `read` stranice kompanije; ocena je skala samog sajta, a Joberty bez prijave daje samo dva najnovija utiska svake vrste |
+| joberty | Javni JSON API na `backend.joberty.com` | `search`/`latest`/`read`, sa filterima lokacije, oblasti, senioriteta i starosti oglasa |
+| helloworld | Stranice oglasa i plata su javne | `search`/`latest`/`read`/`wage`; `wage` daje statistiku jedne pozicije u EUR |
+| startutfunds | Stranice programa Fonda za inovacionu delatnost su javne | `programs`/`search`/`read`; privatni VC fondovi nemaju javnu bazu |
+| nekretnine | Sitemap najnovijih oglasa na 4zidi je javan | `search`/`latest`/`read`/`watch`; `latest` i `watch` pokrivaju samo 4zida |
+| struja | EPS Distribucija objavljuje planirana isključenja kao javne HTML tabele | `latest`/`search` po području, danu i ulici (latinica ili ćirilica); samo planirana isključenja, danas do +3 dana, pet područja; bez kvarova |
+| kurs | Kursna lista NBS je javna, sa CSV preuzimanjem za svaki dan | `rates`/`convert` za bilo koji dan do danas (vikendom važi poslednja lista); samo zvanični kurs NBS, bez kurseva banaka i menjačnica |
+| vreme | Open-Meteo i Meteoalarm su javni JSON bez ključeva | `forecast`/`air` za bilo koje mesto (latinica, ćirilica ili `lat,lon`), `warnings` za jedanaest regiona RHMZ; prognoza i vazduh su podaci modela, ne merenja stanica; Open-Meteo je besplatan samo za nekomercijalnu upotrebu |
+| praznici | Računa se bez mreže, po Zakonu o državnim i drugim praznicima i pravilnicima o školskom kalendaru | `list`/`next`/`day`/`bridges`/`school`: neradni dani (i prenos sa nedelje), spajanje vikenda, raspusti za Srbiju i Vojvodinu, pravoslavni praznici; raspusti samo za 2026/2027, islamski i jevrejski praznici za 2026–2027 |
+| sport | Besplatni javni ključ TheSportsDB-a, 30 zahteva u minutu | `team` (poslednji rezultat i sledeća utakmica: zvezda, partizan, srbija ili bilo koji klub, fudbal i košarka) i `table` (Superliga, Evroliga); bez rezultata uživo i bez tenisa |
+| opendata | uData API portala data.gov.rs je javni JSON bez ključa | `search` (latinični upit ide i ćirilicom) i `read` (opis skupa i linkovi resursa: CSV, XLSX, JSON); same fajlove ne otvara |
+| kupujemprodajem | Stranice pretrage sadrže javan SSR JSON | `search`/`read`; eksperimentalno: Cloudflare i robots.txt koji ograničava AI crawlere |
+| polovniautomobili | Stranice oglasa su javne | `search`/`read`; eksperimentalno: stranice idu preko Jina Reader-a zbog Cloudflare-a |
+| cene | Katalog Kliklaka je javan; Gigatron i Tehnomanija zabranjuju pretragu sajta (robots.txt) i koriste Cloudflare, pa njihove cene dolaze iz indeksa Exa pretrage | `search`: cene iz Kliklaka, Gigatrona, Tehnomanije i KupujemProdajem, najjeftinije prvo, EUR preračunat po kursu NBS; eksperimentalno, samo poređenje, nikad kupovina; eponuda nije pokrivena |
+| tiktokcharts | Besplatna svetska top 10 lista na Tokchartu je javna | `top`: samo pesme, svetski top 10, dnevno |
+| github | Javni repozitorijumi, README, issue-i i PR-ovi | pretraga repozitorijuma, čitanje repozitorijuma, issue-a i PR-ova sa vraćenim komentarima; privatna prava se procenjuju posebno; `code` traži tekst u fajlovima, traži prijavu (gh ili token) i dozvoljava 10 zahteva u minuti |
+| youtube | Pretraga, naslov, opis; nativni alat možda može da dobije deo komentara i tekst titlova | `search`/`read`/`subtitle`/`transcribe`; nema jedinstvene akcije `comments`; lista numera nije tekst titlova, a bez titlova transkripcija zavisi od odgovarajućeg alata |
+| web | Agent ima sopstvenu pretragu i čitanje | Reach `search`/`read` je anonimna rezerva; izvodi, ljuske stranica i stranice za verifikaciju nisu ceo tekst |
+| hackernews | Algolia HN Search API je javni JSON bez ključa | `search` (priče, komentari, Show HN, Ask HN; po relevantnosti ili datumu), `top` (naslovna strana), `read` (priča sa stablom komentara, do 200 komentara) |
+| infoq | RSS feed InfoQ-a je javan | `latest` sa opcionalnim `--topic` (slobodne oznake, traži se deo reči) i `read` za jedan članak; nema pretrage, feed ima oko 15 stavki |
+| packagehealth | OSV.dev API je javni JSON bez ključa | `vulns` (upozorenja za paket ili verziju, sa verzijama koje ih ispravljaju; PyPI, npm, Go, crates.io, Maven…), `read` (jedno upozorenje); prazan rezultat nije dokaz da je paket bezbedan |
+| reddit | Pretraga, tekst objave, deo komentara; neki javni JSON sadrži ID-jeve roditelja | pretraga/čitanje/subreddit u pregledaču; prijava zavisi od izabranog puta; ne garantuje kompletno stablo komentara ni sve odgovore; nema komentarisanja |
+| linkedin | Pretraga javnih oglasa, čitanje javnog opisa posla | `jobs`/`read` prvo probaju javni web; uz `opencli` se ide direktno na sajt; nema garancije da je svaki oglas čitljiv |
+| twitter | Javni pojedinačni postovi na koje pretraga naiđe; deo zvaničnih javnih umetaka daje ceo tekst | `search`/`profile`/`tweets`/`thread`; čitljiv pojedinačni post ne znači da je niz odgovora čitljiv; ne garantuje kompletno stablo komentara |
+| facebook | Deo indeksa ili HTML izvodi; izvod može biti odsečen | `search`/`profile`; nema jedinstvene akcije za detalje ni komentare; izvod iz pretrage nije ceo tekst |
+| instagram | Deo indeksa i površni podaci profila; HTML ljuska aplikacije nije objava | `search` traži korisnike, `profile` čita profil, `posts` daje opise objava zadatog korisnika; nema jedinstvene akcije za komentare; ne tvrdi da razume slike ni video |
 
-登录后的能力表述使用“可启用/尝试上述浏览器动作”，不使用“登录后支持全部评论”。用户跳过登录时交付已有公开证据。
+Kad je prijava omogućena, kaži „ove akcije u pregledaču se mogu isprobati“, a ne „posle prijave rade svi komentari“. Ako korisnik preskoči prijavu, isporuči javni dokaz koji već postoji.

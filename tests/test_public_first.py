@@ -33,6 +33,7 @@ def test_public_success_never_installs_binds_or_opens_a_browser(monkeypatch, pub
     assert "site:linkedin.com/jobs/view/" in query and "深圳" in query
     assert out["meta"]["access"]["scope"] == "search_results"
     assert out["meta"]["access"]["completeness_verified"] is False
+    assert "site ranking" in out["meta"]["access"]["note"]
     assert out["items"][0]["raw"]["content_scope"] == "search_results"
 
 

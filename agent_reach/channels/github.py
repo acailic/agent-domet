@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
-"""GitHub — repositories, issues and PRs via gh CLI, falling back to the REST API."""
+"""GitHub — repositories, code, issues and PRs via gh CLI, falling back to the REST API."""
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
 import urllib.error
+from typing import Optional
 from urllib.parse import urlencode
 
 from agent_reach.runtime.result import (
@@ -28,6 +30,16 @@ _TARGET_RE = re.compile(
     r"(?:/(?:issues|pull)/(\d+))?/?(?:[?#].*)?$"
 )
 _README_MAX_CHARS = 50_000
+#: Code search returns highlighted fragments only with this Accept header.
+_CODE_ACCEPT = "application/vnd.github.text-match+json"
+#: Code search has no anonymous access and a bucket of its own: 10 requests per
+#: minute, separate from the core limit (checked 2026-12-21).
+_CODE_NEEDS_AUTH = "GitHub code search needs a login: gh, or a token for the REST API"
+_CODE_LIMIT = "GitHub code search allows 10 requests per minute; wait a minute before retrying"
+_CODE_HINT = ("Ask the user to run `gh auth login` or set GH_TOKEN; never log in for them. "
+              "Repository and issue reads keep working without a login.")
+_EM_RE = re.compile(r"</?em>")
+_FRAGMENT_MAX_CHARS = 500
 
 _GH_READ_ONLY_ENV = {
     # gh 2.92 creates ~/.local/state/gh/device-id even for `--version` unless
@@ -90,6 +102,64 @@ def _api_get(path: str, timeout: float, accept: str = "application/vnd.github+js
         raise
 
 
+def _gh_code_get(path: str, timeout: float) -> bytes:
+    """Code search through gh: a rejected login is a setup problem, the limit is the search's own."""
+    try:
+        return _gh_get(path, timeout, accept=_CODE_ACCEPT)
+    except CommandFailed as exc:
+        if "http 401" in exc.stderr.lower():
+            raise ReachError(NEED_SETUP, _CODE_NEEDS_AUTH, hint=_CODE_HINT) from None
+        raise
+    except ReachError as exc:
+        # A logged-out gh and a rejected token are the same thing for code search.
+        if exc.code == NEED_SETUP:
+            raise ReachError(NEED_SETUP, _CODE_NEEDS_AUTH, hint=_CODE_HINT) from None
+        if exc.code == RATE_LIMITED:
+            raise ReachError(RATE_LIMITED, _CODE_LIMIT) from None
+        raise
+
+
+def _api_code_get(path: str, timeout: float) -> bytes:
+    """Code search through the REST API: 401 means no token, not a broken upstream."""
+    try:
+        return _api_get(path, timeout, accept=_CODE_ACCEPT)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 401:
+            raise ReachError(NEED_SETUP, _CODE_NEEDS_AUTH, hint=_CODE_HINT) from None
+        raise
+    except ReachError as exc:
+        if exc.code == RATE_LIMITED:
+            raise ReachError(RATE_LIMITED, _CODE_LIMIT) from None
+        raise
+
+
+def _code_item(hit: dict) -> dict:
+    """One file hit: where it is, plus the highlighted fragments as plain text."""
+    repository = hit.get("repository") or {}
+    full_name = repository.get("full_name")
+    path = str(hit.get("path") or "")
+    fragments = []
+    for match in hit.get("text_matches") or []:
+        if not isinstance(match, dict):
+            continue
+        fragment = " ".join(html.unescape(_EM_RE.sub("", str(match.get("fragment") or ""))).split())
+        if fragment:
+            fragments.append(fragment[:_FRAGMENT_MAX_CHARS])
+    return make_item(
+        title=f"{full_name}: {path}" if full_name else path or hit.get("name"),
+        url=hit.get("html_url"),
+        author=(repository.get("owner") or {}).get("login"),
+        text="\n…\n".join(fragments) or None,
+        raw={
+            "repository": full_name,
+            "path": path,
+            "sha": hit.get("sha"),
+            "score": hit.get("score"),
+            "matches": len(fragments),
+        },
+    )
+
+
 def _repo_item(repo: dict, readme: str | None = None) -> dict:
     return make_item(
         title=repo.get("full_name"),
@@ -108,7 +178,7 @@ def _repo_item(repo: dict, readme: str | None = None) -> dict:
 
 class GitHubChannel(Channel):
     name = "github"
-    description = "GitHub 仓库和代码"
+    description = "GitHub repositories and code"
 
     level = "default"
     actions = (
@@ -121,6 +191,18 @@ class GitHubChannel(Channel):
             ),
             (("gh", "_gh_search"), ("github-api", "_api_search")),
             live_test={"query": "yt-dlp", "limit": 2},
+        ),
+        Action(
+            "code",
+            "Search code (needs a login: gh or a token; 10 requests per minute)",
+            (
+                Param("query", "text to find in files, e.g. AsyncClient timeout"),
+                Param("lang", "language, e.g. Python, Go, Jupyter Notebook", required=False),
+                Param("repo", "owner/repo to search in", required=False),
+                Param("limit", "max results (default 10)", required=False, type=int, default=10),
+            ),
+            (("gh", "_gh_code"), ("github-api", "_api_code")),
+            live_test={"query": "AsyncClient", "repo": "encode/httpx", "limit": 3},
         ),
         Action(
             "read",
@@ -183,6 +265,41 @@ class GitHubChannel(Channel):
 
     def _api_search(self, *, query: str, limit: int, timeout: float) -> list:
         return self._search(_api_get, query, limit, timeout)
+
+    @staticmethod
+    def _code(get, query: str, lang: Optional[str], repo: Optional[str], limit: int,
+              timeout: float) -> list:
+        text = str(query or "").strip()
+        if not text:
+            raise ReachError(BAD_INPUT, "query is required")
+        terms = [text]
+        if repo:
+            owner, name, number = _parse_target(repo)
+            if number is not None:
+                raise ReachError(BAD_INPUT, "repo must be owner/repo")
+            terms.append(f"repo:{owner}/{name}")
+        language = str(lang or "").strip()
+        if language:
+            terms.append(f'language:"{language}"' if " " in language else f"language:{language}")
+        search = " ".join(terms)
+        path = "/search/code?" + urlencode({"q": search, "per_page": min(int(limit), 100)})
+        hits = json.loads(get(path, timeout)).get("items")
+        if not isinstance(hits, list):
+            raise ReachError(UPSTREAM_BROKEN, "GitHub code search returned no items list")
+        items = [_code_item(hit) for hit in hits if isinstance(hit, dict)]
+        if not items:
+            raise ReachError(NOT_FOUND, f"No GitHub code results for: {search}",
+                             hint="Code search matches text in files; try fewer keywords, or "
+                                  "drop --lang or --repo.")
+        return items[:limit]
+
+    def _gh_code(self, *, query: str, lang: Optional[str], repo: Optional[str], limit: int,
+                 timeout: float) -> list:
+        return self._code(_gh_code_get, query, lang, repo, limit, timeout)
+
+    def _api_code(self, *, query: str, lang: Optional[str], repo: Optional[str], limit: int,
+                  timeout: float) -> list:
+        return self._code(_api_code_get, query, lang, repo, limit, timeout)
 
     def _gh_read(self, *, target: str, timeout: float) -> list:
         return self._read(_gh_get, target, timeout)

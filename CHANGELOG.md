@@ -6,6 +6,72 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [Unreleased] — Serbian fork (acailic/agent-domet)
+
+Srpski:
+
+- Uklonjeni su kineski kanali (Bilibili, Boss Zhipin, V2EX, Xiaohongshu, Xiaoyuzhou i Xueqiu) zajedno sa svojim alatima; ažuriranje uklanja dodate kanale i alate koje ovo izdanje više nema.
+- Izveštaj posle instalacije, uputstvo za agenta (skill) i prateći dokumenti su sada na srpskom i engleskom: srpski za srpske sisteme, engleski za ostale, a `AGENT_REACH_LANG` bira jezik. Srpski kanali dolaze prvi u listi kanala. Namenski pregledač koristi `en-US` locale.
+- Novi srpski kanali: vesti (N1 Info, RTS i drugi regionalni izvori), provera činjenica, poslovi (Infostud, Startit, Joberty, HelloWorld), nekretnine, finansiranje startapa, KupujemProdajem i Polovni automobili.
+- Novi kanal sa TikTok trend listom pesama.
+- README je sada na srpskom, sa engleskim izdanjem; uputstvo za instalaciju instalira ovaj fork.
+- Kada besplatna Exa pretraga dostigne limit, pauziraju se samo pretrage preko Exa-e (u svim kanalima, sat vremena), a ne ceo kanal: `news latest`, `factcheck latest` i ostale akcije koje čitaju sajtove direktno rade i dalje.
+- Kanal `news` pokriva 17 redakcija: dodati su Politika, Blic, B92, Nedeljnik, KRIK, CINS, Cenzolovka, Radar, Netokracija i Bizlife; `latest --source` prima i grupu (`istrazivacko`, `biznis`) i listu odvojenu zarezima, a feedovi se preuzimaju paralelno. Politika se pretražuje i čita, ali nema feed u `latest`, jer njen robots.txt zabranjuje `*/rss` za sve agente.
+- Novi kanal `opendata`: pretraga skupova podataka na data.gov.rs latinicom ili ćirilicom (latinični upit se traži i ćirilicom) i `read` sa linkovima resursa.
+- `infostud search` preuređuje rezultate po relevantnosti: sajt traži po celom tekstu oglasa i ređa po datumu, pa su opšti upiti („programer“) davali prodajne oglase; sada idu prvo oglasi sa upitom u naslovu, poziciji ili tagovima (`raw.match`), uz do tri strane rezultata.
+- Novi kanal `vreme`: prognoza i kvalitet vazduha za bilo koje mesto (Open-Meteo, latinica, ćirilica ili `lat,lon`) i aktivna upozorenja RHMZ po regionima (Meteoalarm).
+- Novi kanal `kurs`: zvanična kursna lista NBS (srednji, devizni, efektiva) za bilo koji dan do danas i `convert` između dinara i drugih valuta; kada je sajt NBS nedostupan, isti podaci dolaze sa kurs.resenje.org.
+- Novi kanal `struja`: planirana isključenja struje EPS Distribucije za Beograd, Novi Sad, Kragujevac, Niš i Kraljevo, danas do +3 dana; `latest` po području i danu, `search` po ulici, latinicom ili ćirilicom.
+- Pretraga poslova (Infostud, HelloWorld) prihvata upite na ćirilici; ranije su odbijani kao prazni.
+- Novi tutorijali na srpskom i engleskom (`docs/tutorials.md`, `docs/tutorials_en.md`): primeri poruka agentu, recepti, dnevni pregled i automatska obaveštenja.
+- Čitljiv ispis za ljude: `--text` uz bilo koju akciju ili `read` daje numerisane rezultate sa punim tekstom, a greške kao kod, poruku i sledeći korak; JSON ostaje podrazumevani izlaz. U terminalu je ispis u bojama i prelomljen po širini prozora (`NO_COLOR` isključuje boje). `help`, `doctor --text` i `check --text` prate jezik korisnika.
+- Posle instalacije agent prikazuje kratku potvrdu (`installation_report.summary`): šta je instalirano, šta nije, do tri primera pitanja i kako da se proveri status; puna tabela je u `installation_report.markdown` i na `setup --text --details`.
+- README ima „Brzi početak“ na vrhu, a tutorijali koriste `--text` umesto `jq`.
+- Novi svetski kanali: `hackernews` (pretraga priča i komentara, naslovna strana, priča sa komentarima, preko javnog Algolia API-ja) i `packagehealth` (poznate ranjivosti paketa ili verzije iz OSV.dev, sa verzijama koje ih ispravljaju; PyPI, npm, Go, crates.io, Maven…). Stack Overflow, recenzije iz App Store-a i deps.dev su izostavljeni jer ih robots.txt zabranjuje.
+- Novi svetski kanal `infoq`: najnoviji članci InfoQ-a iz javnog RSS feeda, sa opcionalnim filterom teme (`--topic` traži deo slobodne oznake), i čitanje jednog članka.
+- `github code` traži tekst u fajlovima na GitHub-u, sa opcionalnim filterom jezika (`--lang`) i repozitorijuma (`--repo`); traži prijavu (gh ili token) i dozvoljava 10 zahteva u minuti, a bez prijave vraća `NEED_SETUP` sa uputstvom.
+- Novi kanal `poslodavac`: utisci zaposlenih i iskustva sa intervjua o kompanijama sa HelloWorld.rs i Joberty-ja, sa pretragom kompanije na oba sajta i čitanjem stranice kompanije. ogledalofirme.com je izostavljen jer objavljuje premalo javnih podataka.
+- `--new` uz bilo koju akciju vraća samo stavke koje isti upit ranije nije vratio (`meta.new`); pamte se samo skraćeni otisci linkova, u `~/.agent-reach/seen.json`.
+- Nova komanda `briefing`: vesti, kursna lista NBS, prognoza i kvalitet vazduha i planirana isključenja struje u jednom odgovoru (`--city`, `--street`, `--area`, `--currency`, `--source`, `--news`, `--new`); deo koji ne uspe ne obara ceo pregled. Reach ne čuva profil korisnika: grad i ulicu agent pamti sam i prosleđuje ih kao argumente.
+- Novi kanal `praznici`, bez mreže: neradni dani po Zakonu o praznicima (sa prenosom kad državni praznik padne u nedelju), sledeći neradni dani, da li je dan radni, spajanje vikenda, pravoslavni praznici, dani za pripadnike drugih vera i školski raspusti za Srbiju i Vojvodinu (školska 2026/2027).
+- Novi kanal `sport`: poslednji rezultat i sledeća utakmica Crvene zvezde, Partizana (fudbal i košarka), reprezentacije ili bilo kog kluba, i tabele Superlige i Evrolige, preko besplatnog API-ja TheSportsDB-a.
+- Novi eksperimentalni kanal `cene`: poređenje cena proizvoda u Kliklaku, Gigatronu, Tehnomaniji i na KupujemProdajem, najjeftinije prvo, sa linkovima; samo poredi, nikad ne kupuje.
+- Projekat se sada zove AIvidi, a komanda je `aividi`; `agent-reach` i dalje radi kao stari naziv. Repo je preseljen na `acailic/aividi` (stari linkovi se preusmeravaju).
+- `update` i obaveštenje o novoj verziji sada gledaju izdanja ovog repoa, ne upstream-a, čija izdanja nemaju srpske kanale; stari keš sa upstream verzijom se zanemaruje.
+
+English:
+
+- The Chinese channels (Bilibili, Boss Zhipin, V2EX, Xiaohongshu, Xiaoyuzhou and Xueqiu) are removed together with their tools; an update drops added channels and tools this release no longer has.
+- The installation report, the agent skill and its reference documents are now Serbian and English: Serbian on Serbian systems, English elsewhere, with `AGENT_REACH_LANG` as the override. Serbian channels now come first in the channel list. The dedicated browser uses an `en-US` locale.
+- New Serbian channels: news (N1 Info, RTS and other regional sources), fact-checking, jobs (Infostud, Startit, Joberty, HelloWorld), real estate, startup funding, KupujemProdajem and Polovni automobili.
+- A new channel for the TikTok trending-songs chart.
+- The README is now Serbian-first with an English edition; the install guide installs this fork.
+- When Exa's free search hits its limit, only searches through Exa are paused (in every channel, for an hour), not the whole channel: `news latest`, `factcheck latest` and other actions that read the sites directly keep working.
+- The `news` channel covers 17 outlets: Politika, Blic, B92, Nedeljnik, KRIK, CINS, Cenzolovka, Radar, Netokracija and Bizlife are added; `latest --source` also takes a group (`istrazivacko`, `biznis`) or a comma-separated list, and feeds are fetched concurrently. Politika is searched and read but has no feed in `latest`, because its robots.txt disallows `*/rss` for every agent.
+- New `opendata` channel: dataset search on data.gov.rs in Latin or Cyrillic (a Latin query also runs in Cyrillic) and `read` with resource links.
+- `infostud search` re-ranks by relevance: the site matches the whole ad text and sorts by date, so generic queries ("programer") returned sales ads; ads with the query in the title, position or tags now come first (`raw.match`), reading up to three result pages.
+- New `vreme` channel: a forecast and air quality for any place (Open-Meteo; Latin, Cyrillic or `lat,lon`) and active RHMZ warnings by region (Meteoalarm).
+- New `kurs` channel: the official NBS exchange-rate list (middle, foreign-currency, cash) for any day up to today and `convert` between dinars and other currencies; when the NBS site is down, the same data comes from kurs.resenje.org.
+- New `struja` channel: EPS Distribucija planned power outages for Belgrade, Novi Sad, Kragujevac, Niš and Kraljevo, today to +3 days; `latest` by area and day, `search` by street in Latin or Cyrillic.
+- Job search (Infostud, HelloWorld) accepts Cyrillic queries; they used to be rejected as empty.
+- New tutorials in Serbian and English (`docs/tutorials.md`, `docs/tutorials_en.md`): example agent prompts, recipes, a daily briefing and automatic alerts.
+- Readable output for people: `--text` on any action or on `read` prints numbered results with the full text, and errors as code, message and next step; JSON stays the default. In a terminal it is coloured and wrapped to the window (`NO_COLOR` turns colours off). `help`, `doctor --text` and `check --text` follow the UI language.
+- After installation the agent shows a short receipt (`installation_report.summary`): what was installed, what was not, up to three example requests and how to check the status; the full table stays in `installation_report.markdown` and behind `setup --text --details`.
+- Both READMEs open with a quick start, and the tutorials use `--text` instead of `jq`.
+- New global channels: `hackernews` (story and comment search, the front page and a story with its comments, through the public Algolia API) and `packagehealth` (known vulnerabilities of a package or version from OSV.dev, with the versions that fix them; PyPI, npm, Go, crates.io, Maven…). Stack Overflow, App Store reviews and deps.dev are left out because their robots.txt disallows them.
+- A new global channel `infoq`: the latest InfoQ articles from its public RSS feed, with an optional topic filter (`--topic` matches part of a free-form tag), and single-article reads.
+- `github code` searches text in files on GitHub, with an optional language (`--lang`) and repository (`--repo`) filter; it needs a login (gh or a token) and allows 10 requests per minute, and without a login it returns `NEED_SETUP` with guidance.
+- A new channel `poslodavac`: employee reviews and interview experiences from HelloWorld.rs and Joberty, with a company search across both sites and company-page reads. ogledalofirme.com is left out because it publishes too little public data.
+- `--new` on any action returns only the items an earlier run of the same request did not return (`meta.new`); only short hashes of the links are kept, in `~/.agent-reach/seen.json`.
+- A new `briefing` command: news, the NBS exchange rates, the forecast and air quality, and planned power outages in one answer (`--city`, `--street`, `--area`, `--currency`, `--source`, `--news`, `--new`); a failed part does not fail the briefing. Reach keeps no user profile: the agent remembers the city and street itself and passes them as arguments.
+- A new offline channel `praznici`: non-working days under the holiday law (with the Sunday rule), the next days off, whether a date is a working day, long weekends to bridge, Orthodox feasts, days off for members of other faiths and school holidays for Serbia and Vojvodina (school year 2026/2027).
+- A new channel `sport`: the latest result and next fixture of Crvena zvezda, Partizan (football and basketball), the national team or any club, and SuperLiga and EuroLeague tables, through TheSportsDB's free API.
+- A new experimental channel `cene`: product price comparison across Kliklak, Gigatron, Tehnomanija and KupujemProdajem, cheapest first, with links; it compares only and never buys.
+- The project is now called AIvidi and the command is `aividi`; `agent-reach` keeps working as the old name. The repo moved to `acailic/aividi` (old links redirect).
+- `update` and the new-version notice now follow this repo's releases, not upstream's, whose releases lack the Serbian channels; an old cache holding an upstream version is ignored.
+
+---
+
 ## [1.6.2] - 2026-12-12
 
 中文：

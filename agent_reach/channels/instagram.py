@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Instagram users, profiles and posts through OpenCLI in the shared Agent Reach browser."""
+"""Instagram users, profiles and posts through OpenCLI in the shared AIvidi browser."""
 
 from ._opencli_site import OpenCLISiteChannel
 from .base import Action, Param
@@ -7,7 +7,7 @@ from .base import Action, Param
 
 class InstagramChannel(OpenCLISiteChannel):
     name = "instagram"
-    description = "Instagram 用户、主页和指定用户帖子"
+    description = "Instagram users, profiles and per-user posts"
     site = "instagram"
     domains = ("instagram.com", "instagr.am")
     usage = "opencli instagram search/profile/user/explore -f yaml"

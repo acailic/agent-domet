@@ -9,7 +9,6 @@ import pytest
 
 from agent_reach.channels.base import Action, Channel, Param
 from agent_reach.channels.github import _parse_target
-from agent_reach.channels.v2ex import _parse_topic_id
 from agent_reach.channels.web import _parse_exa_text
 from agent_reach.channels.youtube import vtt_to_text
 from agent_reach.runtime import cli as unified
@@ -124,6 +123,15 @@ def test_params_are_validated_and_defaulted_before_any_backend_runs():
     assert ch.calls[0][1]["limit"] == 3
 
 
+def test_a_limit_below_one_says_what_to_use_instead():
+    ch = FakeChannel()
+    error = run_action(ch, "search", {"query": "q", "limit": 0})["error"]
+    assert error["code"] == "BAD_INPUT"
+    assert error["message"] == "limit must be 1 or more, got 0"
+    assert error["hint"] == "Use --limit 1 or more, or leave it out for the default (3)."
+    assert ch.calls == []
+
+
 def test_unknown_action_lists_valid_actions():
     out = run_action(FakeChannel(), "nope", {})
     assert out["error"]["code"] == "BAD_INPUT"
@@ -196,7 +204,7 @@ def test_failures_still_print_an_envelope_and_exit_one(capsys, fake_cli):
     assert code == 1
     assert set(out) == ENVELOPE_KEYS
     assert out["error"]["code"] == "BAD_INPUT"
-    assert "usage: agent-reach fake search <query>" in out["error"]["message"]
+    assert "usage: aividi fake search <query>" in out["error"]["message"]
 
 
 def test_read_routes_by_url(capsys, fake_cli):
@@ -212,14 +220,14 @@ def test_unknown_command_is_bad_input(capsys, fake_cli):
         assert code == 1
         assert out["ok"] is False
         assert out["error"]["code"] == "BAD_INPUT"
-        assert "agent-reach help" in out["error"]["message"]
+        assert "aividi help" in out["error"]["message"]
 
 
 def test_channels_lists_usage_for_agents(capsys, fake_cli):
     code, out = _run(capsys, ["channels"])
     assert code == 0
     action = out["channels"][0]["actions"][0]
-    assert action["usage"] == "agent-reach fake search <query> [--limit LIMIT]"
+    assert action["usage"] == "aividi fake search <query> [--limit LIMIT]"
     assert action["backends"] == ["first", "second"]
 
 
@@ -323,13 +331,6 @@ def test_github_rejects_other_targets(bad):
     assert info.value.code == "BAD_INPUT"
 
 
-def test_v2ex_topic_id_forms():
-    assert _parse_topic_id("1000") == 1000
-    assert _parse_topic_id("https://www.v2ex.com/t/1000#reply3") == 1000
-    with pytest.raises(ReachError):
-        _parse_topic_id("https://example.com/t/1000")
-
-
 # ── login state under ~/.agent-reach/sessions ──
 
 
@@ -386,14 +387,14 @@ def test_channels_reports_login_status(capsys, session_cli):
 
     _, out = _run(capsys, ["channels"])
     sess = next(c for c in out["channels"] if c["name"] == "sess")
-    assert sess["login"] == {"via": "session", "logged_in": False, "command": "agent-reach login sess"}
+    assert sess["login"] == {"via": "session", "logged_in": False, "command": "aividi login sess"}
     assert next(c for c in out["channels"] if c["name"] == "fake")["login"] is None
     (session_dir("fake-tool") / "cookie").write_text("1")
     _, out = _run(capsys, ["channels"])
     assert next(c for c in out["channels"] if c["name"] == "sess")["login"]["logged_in"] is True
 
 
-# ── Agent Reach dedicated browser ──
+# ── AIvidi dedicated browser ──
 
 
 @pytest.fixture
@@ -571,7 +572,7 @@ def test_wrong_record_is_repaired_before_a_query_uses_it(fake_browser):
     from agent_reach.runtime import browser
 
     browser.setup()
-    browser.update_state(opencli_context="daily")  # e.g. written by an older Agent Reach
+    browser.update_state(opencli_context="daily")  # e.g. written by an older AIvidi
     browser.ensure_running()
     assert browser.bound_context() == "dedicated"
 
@@ -615,7 +616,7 @@ def test_browser_left_open_without_watcher_is_reopened_with_extension(fake_brows
     from agent_reach.runtime.browser_binding import environment
 
     browser.setup()
-    fake_browser["contexts"].remove("dedicated")  # e.g. opened by an older Agent Reach, no extension
+    fake_browser["contexts"].remove("dedicated")  # e.g. opened by an older AIvidi, no extension
     monkeypatch.setattr(browser, "watcher_running", lambda: False)
     assert environment("reddit") ["OPENCLI_PROFILE"] == "dedicated"
     assert fake_browser["launches"] == 2
@@ -638,8 +639,8 @@ def test_login_opens_site_in_dedicated_browser(capsys, monkeypatch, fake_browser
 
 
 @pytest.mark.parametrize("argv", [["ask", "find VLA"], ["mcp"], ["cloak", "setup"], ["browser", "repair-opencli"],
-                                  ["ensure", "xiaohongshu"],
-                                  ["execute", "xiaohongshu", "search", "--params", '{"query":"VLA"}'],
+                                  ["ensure", "reddit"],
+                                  ["execute", "reddit", "search", "--params", '{"query":"VLA"}'],
                                   ["resume", "op_x"]])
 def test_retired_commands_are_rejected_without_starting_any_service(argv, monkeypatch, capsys):
     from agent_reach.runtime import browser, manage
@@ -685,7 +686,7 @@ def test_query_uses_an_open_login_window_without_closing_it(fake_browser):
     browser.setup()
     browser.update_state(headless=False)  # the user is logging in in a visible window
     browser.ensure_running()
-    browser.setup()  # e.g. `agent-reach add` while the window is open
+    browser.setup()  # e.g. `aividi add` while the window is open
     assert browser._load_state()["headless"] is False
     assert fake_browser["running"] and fake_browser["launches"] == 1
 

@@ -94,10 +94,11 @@ jobs:
               "agent_reach/skill/references/capabilities.md",
           ):
               assert path in names, f"{path} missing from wheel"
-          assert "agent_reach/channels/xiaoyuzhou.py" in names
-          assert "agent_reach/scripts/transcribe_xiaoyuzhou.sh" in names
           for retired in ("agent_reach/mcp_server.py", "agent_reach/runtime/ask.py",
-                          "agent_reach/backends/cloak_worker.py", "agent_reach/runtime/opencli_compat.py"):
+                          "agent_reach/backends/cloak_worker.py", "agent_reach/runtime/opencli_compat.py",
+                          "agent_reach/channels/xiaoyuzhou.py", "agent_reach/scripts/transcribe_xiaoyuzhou.sh",
+                          "agent_reach/backends/boss_native.py",
+                          "agent_reach/runtime/no_browser_cookies/browser_cookie3.py"):
               assert retired not in names, f"retired module remains in wheel: {retired}"
           print(f"wheel OK: {len(names)} entries, no duplicates, data files present")
           PY
@@ -106,8 +107,9 @@ jobs:
         run: |
           python -m venv /tmp/smoke
           /tmp/smoke/bin/pip install --quiet dist/*.whl
+          /tmp/smoke/bin/aividi version
           /tmp/smoke/bin/agent-reach version
-          cd /tmp && /tmp/smoke/bin/agent-reach channels | /tmp/smoke/bin/python -c "import json, sys; d = json.load(sys.stdin); assert d['ok'] and d['channels'], d; print(f\"channels OK: {len(d['channels'])}\")"
+          cd /tmp && /tmp/smoke/bin/aividi channels | /tmp/smoke/bin/python -c "import json, sys; d = json.load(sys.stdin); assert d['ok'] and d['channels'], d; print(f\"channels OK: {len(d['channels'])}\")"
           cd /tmp && /tmp/smoke/bin/python -c "import agent_reach; from importlib.resources import files; assert (files('agent_reach')/'skill'/'SKILL.md').is_file(); print('SKILL.md ships in site-packages OK')"
 
   # Most users are on 1.5 (installed with pipx). Rehearse the documented

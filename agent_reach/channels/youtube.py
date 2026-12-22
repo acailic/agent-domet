@@ -39,7 +39,7 @@ def ytdlp_tls_args() -> list:
 
 
 def _ytdlp_argv(*args: str) -> list:
-    """Run the yt-dlp installed with Agent Reach (one of its dependencies)."""
+    """Run the yt-dlp installed with AIvidi (one of its dependencies)."""
     runtime = []
     if shutil.which("deno") is None and shutil.which("node"):
         runtime = ["--js-runtimes", "node"]
@@ -111,7 +111,7 @@ def vtt_to_text(vtt: str) -> str:
 
 class YouTubeChannel(Channel):
     name = "youtube"
-    description = "YouTube 视频和字幕"
+    description = "YouTube videos and subtitles"
 
     level = "default"
     #: transcribe re-encodes and chunks audio
@@ -234,7 +234,7 @@ class YouTubeChannel(Channel):
         except NoProviderConfigured:
             raise ReachError(
                 "NEED_SETUP", "no Whisper API key configured",
-                hint="Ask the user for a free key from https://console.groq.com, then run `agent-reach configure groq-key`.",
+                hint="Ask the user for a free key from https://console.groq.com, then run `aividi configure groq-key`.",
             ) from None
         except TranscribeError as exc:
             raise ReachError("UPSTREAM_BROKEN", str(exc)[:300]) from None

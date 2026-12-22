@@ -9,6 +9,7 @@ import http.client
 import json
 import re
 import time
+import urllib.error
 import urllib.request
 
 from agent_reach.runtime.result import (
@@ -27,6 +28,13 @@ _UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
 _MAX_RESPONSE_BYTES = 5 * 1024 * 1024
 _ANTIBOT_SCAN_BYTES = 4096
 _EXA_MCP = "https://mcp.exa.ai/mcp"
+#: Cooldown key for Exa's shared free limit (see runtime.dispatch.pause_provider).
+EXA_SCOPE = "provider:exa"
+_EXA_LIMIT_HINT = (
+    "Exa's hosted search limit was reached. Reach pauses searches through Exa for an hour; "
+    "the channels' other actions keep working. Use the agent's built-in web search or wait "
+    "before retrying."
+)
 _EXA_HEADER_RE = re.compile(r"^(Title|URL|Published|Author):\s*(.*)$")
 _EXA_LIMIT_RE = re.compile(
     r"\b429\b|rate[ _-]?limit|too many requests|\bquota\b|"
@@ -41,10 +49,7 @@ def _exa_error(text: str, rpc_code=None) -> ReachError:
     if rpc_code in (-32602, "-32602"):
         return ReachError(BAD_INPUT, f"Exa rejected the arguments: {text[:300]}")
     if rpc_code in (429, "429") or _EXA_LIMIT_RE.search(text):
-        return ReachError(
-            RATE_LIMITED, f"Exa: {text[:300]}",
-            hint="Exa's hosted search limit was reached. Use the agent's built-in web search or wait before retrying.",
-        )
+        return ReachError(RATE_LIMITED, f"Exa: {text[:300]}", hint=_EXA_LIMIT_HINT, scope=EXA_SCOPE)
     return ReachError(UPSTREAM_BROKEN, f"Exa: {text[:300]}")
 
 
@@ -75,7 +80,31 @@ def _public_url(target: str) -> str:
 
 
 def _exa_call(tool: str, arguments: dict, timeout: float) -> str:
-    """Call one tool on Exa's free hosted MCP (no key) and return its text."""
+    """Call one tool on Exa's free hosted MCP (no key) and return its text.
+
+    A limit reported by Exa pauses every Exa call for an hour (provider scope),
+    across channels, without spending further requests.
+    """
+    from agent_reach.runtime import dispatch
+
+    paused = dispatch.cooldown(EXA_SCOPE)
+    if paused:
+        raise ReachError(
+            RATE_LIMITED,
+            "Exa's free search limit was reached earlier; searches through Exa are paused",
+            hint=f"Wait {paused['retry_after_seconds']} seconds before searching through Exa again, "
+                 "or use the agent's built-in web search. The channels' other actions keep working.",
+            scope=EXA_SCOPE,
+        )
+    try:
+        return _exa_request(tool, arguments, timeout)
+    except ReachError as exc:
+        if exc.code == RATE_LIMITED and exc.scope == EXA_SCOPE:
+            dispatch.pause_provider(EXA_SCOPE, exc.message)
+        raise
+
+
+def _exa_request(tool: str, arguments: dict, timeout: float) -> str:
     body = json.dumps(
         {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": arguments}}
     ).encode("utf-8")
@@ -92,6 +121,10 @@ def _exa_call(tool: str, arguments: dict, timeout: float) -> str:
             # within the original budget. Never retry HTTP 429/403 or tool errors.
             if attempt or time.monotonic() - started >= timeout:
                 raise
+        except urllib.error.HTTPError as exc:
+            if exc.code == 429:
+                raise _exa_error("HTTP 429 Too Many Requests", 429) from None
+            raise
     payloads = [ln[5:].strip() for ln in raw.splitlines() if ln.startswith("data:")] or [raw]
     msg = json.loads(payloads[-1])
     if "error" in msg:
@@ -152,7 +185,7 @@ def _parse_jina(url: str, body: str) -> dict:
 
 class WebChannel(Channel):
     name = "web"
-    description = "网页搜索与阅读（Agent 自带工具不可用时的保底）"
+    description = "Web search and page reading (fallback when the agent's own tools are unavailable)"
 
     level = "default"
     actions = (
@@ -179,7 +212,7 @@ class WebChannel(Channel):
         return True  # Fallback — handles any URL
 
     def read(self, url: str, timeout: float = 30) -> str:
-        """通过 Jina Reader 读取网页，返回 Markdown 全文。"""
+        """Read the page through Jina Reader and return its Markdown body."""
         url = normalize_public_http_url(url)
         jina_url = f"https://r.jina.ai/{url}"
         req = urllib.request.Request(
@@ -194,8 +227,8 @@ class WebChannel(Channel):
             )
         if _is_antibot_page(body):
             raise RuntimeError(
-                "Jina Reader 返回了反爬验证页，未获取到目标内容；"
-                "请改用站点专用工具或浏览器读取"
+                "Jina Reader returned an anti-bot verification page instead of the content; "
+                "use the channel's site tool or the browser backend instead"
             )
         return body.decode("utf-8")
 

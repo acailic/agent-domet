@@ -1,18 +1,21 @@
-# Agent Reach
+# AIvidi
 
-> Makes it easier for CLI agents (Claude Code, Codex, Hermes Agent, OpenClaw, ...) to reach the internet: login-walled platforms (XiaoHongShu, Twitter/X, Reddit, LinkedIn), video content (YouTube and Bilibili subtitles, YouTube speech-to-text), Chinese platforms, and clean structured data (Xueqiu, V2EX, GitHub). One entry point, one JSON output shape.
+> The Serbian internet for AI agents: news, fact-checking, jobs, salaries, employer reviews, real estate, planned power outages, National Bank of Serbia exchange rates, weather and data.gov.rs. Also makes it easier for CLI agents (Claude Code, Codex, Hermes Agent, OpenClaw, ...) to reach the internet: login-walled platforms (Twitter/X, Reddit, LinkedIn), video content (YouTube subtitles, speech-to-text, TikTok trending songs), Serbian news, fact-checking, jobs, salaries and real estate (N1 Info, RTS, Danas, Nova, Vreme, RSE, BIRN, Raskrikavanje, Istinomer, HelloWorld.rs, 4zida.rs, CityExpert), and clean structured data (GitHub). One entry point, one JSON output shape.
 
 ## Install
 
-- [Installation Guide](https://github.com/Panniantong/Agent-Reach/blob/main/docs/install.md): agent-executable steps
-- Install from GitHub only, with uv: `uv tool install https://github.com/Panniantong/Agent-Reach/archive/refs/tags/v1.6.0.zip`, then `agent-reach setup`. The PyPI package named `agent-reach` is NOT this project.
-- `setup` turns on the default channels and places one copy of the skill at `~/.agents/skills/agent-reach/SKILL.md`, linked into the skill folders of other AIs found on the machine; `agent-reach skill link <skills-dir>` adds another AI.
+- [Installation Guide](https://github.com/acailic/aividi/blob/main/docs/install.md): agent-executable steps
+- Install from GitHub only, with uv: `uv tool install https://github.com/acailic/aividi/archive/refs/heads/main.zip`, then `aividi setup`. The PyPI package named `agent-reach` is NOT this project.
+- `setup` turns on the default channels and places one copy of the skill at `~/.agents/skills/agent-reach/SKILL.md`, linked into the skill folders of other AIs found on the machine; `aividi skill link <skills-dir>` adds another AI.
+- The installation report and the skill come in Serbian and English, chosen from the system locale (Serbian for `sr`, English otherwise); `AGENT_REACH_LANG=sr` or `=en` overrides. Messages in JSON output are English; the report text in the setup result (`installation_report.markdown`, `write_error`) follows the chosen language.
 
 ## Commands
 
-- `agent-reach channels`: channels, actions, params (live source of truth)
-- `agent-reach <channel> <action> [args]`: e.g. `agent-reach bilibili search python`
-- `agent-reach read <url>`: read a link with the matching channel
+- `aividi channels`: channels, actions, params (live source of truth)
+- `aividi <channel> <action> [args]`: e.g. `aividi news latest`
+- `aividi read <url>`: read a link with the matching channel
+- `--new` on any action: only items an earlier run of the same request did not return (`meta.new`); hashes kept in ~/.agent-reach/seen.json
+- `aividi briefing [--city PLACE] [--street STREET [--area AREA]] [--currency eur,usd] [--source SOURCE] [--news N] [--new]`: news, NBS rates, forecast and air, planned power outages in one envelope (`raw.section`, `meta.sections`). Reach keeps no user profile: the agent passes city and street from its own memory.
 - Output: `{schema_version, ok, channel, action, backend, items, meta, error}`; error codes NEED_SETUP, NEED_LOGIN, UPSTREAM_BROKEN, TIMEOUT, RATE_LIMITED, NOT_FOUND, BAD_INPUT
 - Management: `setup`, `add|remove <channel>`, `login|logout <channel>` (the user logs in), `browser setup|status`, `doctor`, `check`, `skill`, `skill link <dir>`, `update`, `configure`, `uninstall`
 - `add` installs everything a channel needs (Node.js, OpenCLI, CloakBrowser/Chrome, ffmpeg, browser extension; no admin password); the user only logs in or enters a key. `remove` also clears its login and private tools; default channels can be removed and stay removed across updates.
@@ -21,13 +24,17 @@
 
 ## Channels
 
-- default: web, youtube, github, v2ex, bilibili (web is a fallback when the agent's own search/fetch fails)
-- optional: xiaohongshu, reddit, linkedin, boss, xueqiu, xiaoyuzhou (Groq key)
-- experimental: twitter, facebook, instagram
+- default: web, youtube, github (repository search and reads, plus `code` search that needs a login and allows 10 requests per minute), hackernews, infoq, packagehealth, news, factcheck, infostud, startit, poslodavac, joberty, helloworld, startutfunds, nekretnine, struja, kurs, vreme, praznici, sport, opendata (web is a fallback when the agent's own search/fetch fails; news covers 17 outlets (N1 Info, RTS, Danas, Nova.rs, Vreme, Radio Slobodna Evropa, BIRN, Politika, Blic, B92, Nedeljnik, KRIK, CINS, Cenzolovka, Radar, Netokracija, Bizlife) with a `source` filter on `latest` that takes one outlet, a group (istrazivacko, biznis) or a comma list; factcheck covers Raskrikavanje and Istinomer as a verification channel; infostud covers Serbian job listings; startit covers Startit Poslovi IT jobs with rad=remote/hibrid/onsite and seniority filters; poslodavac covers employer reviews and interview experiences from HelloWorld.rs company pages and Joberty's public reviews API (the two newest of each type without a login) — `reviews` of one company from both sites (or `--source`), company `search` and `read` of a company page; joberty covers Joberty IT jobs through its public JSON API, including location=Remote (Serbia); helloworld covers HelloWorld.rs IT jobs plus published salary statistics per role (`wage`); startutfunds covers Serbian startup funding — official Innovation Fund (FID) programs with amounts and eligibility, plus scoped web search of funding sources; nekretnine covers Serbian real estate — 4zida.rs, CityExpert and nekretnine.rs listings with prices, and a `watch` action that returns only listings not seen by the previous run (new-listing alerts); struja covers EPS Distribucija planned power outages for Belgrade, Novi Sad, Kragujevac, Niš and Kraljevo, today to +3 days, with `latest` by region/day and `search` by street in Latin or Cyrillic; kurs covers the official National Bank of Serbia exchange rates — middle, foreign-currency and cash lists for any day up to today, and `convert` between dinars and other currencies, with kurs.resenje.org as fallback; vreme covers the weather — an Open-Meteo forecast and European air-quality index for any place in Latin, Cyrillic or lat,lon (free API for non-commercial use, CC BY 4.0), and the official RHMZ warnings for Serbia's eleven regions through Meteoalarm; praznici covers Serbian holidays offline — non-working days with the Sunday rule, the next days off, whether a date is a working day, long weekends to bridge, Orthodox feasts, days off for members of other faiths and primary-school holidays for Serbia and Vojvodina (school year 2026/2027); sport covers the latest result and next fixture of Crvena zvezda, Partizan (football and basketball), the national team or any club, and SuperLiga and EuroLeague tables, through TheSportsDB's free API (no live scores, no tennis); opendata covers data.gov.rs, the Serbian open data portal — dataset search in Latin or Cyrillic (a Latin query also runs in Cyrillic, because the portal indexes Cyrillic) and `read` for a dataset's resource download links; hackernews covers Hacker News through the public Algolia API — story/comment/Show HN/Ask HN search, the front page (`top`) and a story with its comment tree; infoq covers InfoQ software news through its public RSS feed — the latest articles with a topic filter (`--topic`, a substring of the free-form tags) and single-article reads (`read`); packagehealth covers known vulnerabilities from OSV.dev — advisories for a package or one version with the versions that fix them, PyPI by default plus npm, Go, crates.io, Maven and others; an empty result is not proof that a package is safe)
+- optional: reddit, linkedin
+- experimental: twitter, facebook, instagram, polovniautomobili (Serbian used-car classifieds, read through Jina Reader), kupujemprodajem (Serbian classifieds, server-rendered search JSON; personal low-rate use — the site's robots.txt bans AI crawlers), cene (price comparison across Serbian shops — Kliklak's public catalog with its 5-second crawl delay, KupujemProdajem ads, and Gigatron and Tehnomanija prices from Exa's search index because both forbid site search; cheapest first, EUR converted at the NBS rate, a failed shop becomes a `meta.warnings` note; compare only, never buys), tiktokcharts (TikTok trending songs top-10 chart from tokchart.com, public site, no login)
 
 ## Docs
 
-- [README (中文)](https://github.com/Panniantong/Agent-Reach/blob/main/README.md)
-- [README (English)](https://github.com/Panniantong/Agent-Reach/blob/main/docs/README_en.md)
-- [Update](https://github.com/Panniantong/Agent-Reach/blob/main/docs/update.md)
-- [Troubleshooting](https://github.com/Panniantong/Agent-Reach/blob/main/docs/troubleshooting.md)
+- [README (Srpski)](https://github.com/acailic/aividi/blob/main/README.md)
+- [README (English)](https://github.com/acailic/aividi/blob/main/docs/README_en.md)
+- [Channels (Srpski)](https://github.com/acailic/aividi/blob/main/docs/kanali.md): every channel with actions, params, examples and limits
+- [Channels (English)](https://github.com/acailic/aividi/blob/main/docs/channels_en.md)
+- [Tutorials (Srpski)](https://github.com/acailic/aividi/blob/main/docs/tutorials.md): install, example prompts, recipes, daily briefing, cron alerts, error codes
+- [Tutorials (English)](https://github.com/acailic/aividi/blob/main/docs/tutorials_en.md)
+- [Update](https://github.com/acailic/aividi/blob/main/docs/update.md)
+- [Troubleshooting](https://github.com/acailic/aividi/blob/main/docs/troubleshooting.md)

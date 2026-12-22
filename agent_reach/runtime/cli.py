@@ -1,4 +1,4 @@
-"""Unified entry for Agent Reach.
+"""Unified entry for AIvidi.
 
 Agent commands:      <channel> <action>, read <url>, channels
 Management commands: setup, add, remove, login, logout, browser, skill, doctor,
@@ -6,7 +6,8 @@ Management commands: setup, add, remove, login, logout, browser, skill, doctor,
 
 Everything prints one JSON object to stdout so agents never parse prose; logs
 go to stderr. Exit code 0 = ok, 1 = error. Exceptions for humans: `help`, and
-`--text` on setup / doctor / check. `login` shows the upstream's interactive
+`--text` on <channel> <action>, read, setup, doctor and check (readable text in the
+UI language; the exit code stays the same). `login` shows the upstream's interactive
 output (QR codes, prompts) on stderr so stdout still carries only the JSON.
 
 When a newer release is known (cached by an explicit update --check), every JSON object carries meta.update = {current, latest, notes}.
@@ -27,6 +28,7 @@ from agent_reach.utils.process import utf8_subprocess_env
 
 from . import browser
 from .dispatch import DEFAULT_TIMEOUT, find_action, run_action
+from .i18n import MESSAGES, message, ui_lang
 from .result import (
     BAD_INPUT,
     DEFAULT_HINTS,
@@ -45,29 +47,71 @@ _MANAGEMENT = (
 #: Budget for rebuilding a session after a native login exited 0 with no credential.
 _RECOVER_TIMEOUT = 30.0
 
-HELP = """agent-reach — internet access for AI agents (all output is JSON)
+HELP_EN = """agent-reach — internet access for AI agents (JSON output; --text for people)
 
 For agents:
-  agent-reach channels                    list channels, actions, params
-  agent-reach <channel> <action> [args]   e.g. agent-reach bilibili search python
-  agent-reach read <url>                  read a link with the matching channel
+  aividi channels                    list channels, actions, params
+  aividi <channel> <action> [args] [--text]   e.g. aividi github search python
+  aividi read <url> [--text]         read a link with the matching channel
+  --text                                  readable output instead of JSON (same exit code);
+                                          colours in a terminal, NO_COLOR=1 turns them off
+  --new                                   only items an earlier run of the same request did not return
+  aividi briefing [--city PLACE] [--street STREET [--area beograd]] [--currency eur,usd]
+                       [--new] [--text]   news, NBS rates, weather and air, power outages in one
   Search/read try declared public web routes first; --backend selects a site tool
   --backend public-web                  public access only; no browser fallback
 
 For the user:
-  agent-reach setup [--text]              install defaults and skill; --text displays the capability tables
-  agent-reach add <channel>               install channel dependencies and prepare its browser
-  agent-reach remove <channel>            remove a channel (defaults too) and what only it used
-  agent-reach login|logout <channel>      log in (the user does it) / forget the login
-  agent-reach browser setup|status|stop   headless shared browser; login opens a window
-  agent-reach browser profiles|use ID    choose an existing local login source
-  agent-reach skill [link|unlink <dir>]   where the agent skill is; link it for another AI, or unlink one for good
-  agent-reach doctor [--text]             status of every channel and installed tool versions (no network)
-  agent-reach check [channel] [--text]    live-test channels; --search tests search/jobs only
-  agent-reach update [--check]            upgrade Agent Reach, every added channel's tools and the skill
-  agent-reach configure <key> [value]     groq-key | openai-key | proxy | github-token | browser-port
-  agent-reach uninstall [--dry-run]       remove everything Agent Reach installed
+  aividi setup [--text [--details]]  install defaults and skill; --text prints a short receipt, --details the full table
+  aividi add <channel>               install channel dependencies and prepare its browser
+  aividi remove <channel>            remove a channel (defaults too) and what only it used
+  aividi login|logout <channel>      log in (the user does it) / forget the login
+  aividi browser setup|status|stop   headless shared browser; login opens a window
+  aividi browser profiles|use ID    choose an existing local login source
+  aividi skill [link|unlink <dir>]   where the agent skill is; link it for another AI, or unlink one for good
+  aividi doctor [--text]             status of every channel and installed tool versions (no network)
+  aividi check [channel] [--text]    live-test channels; --search tests search/jobs only
+  aividi update [--check]            upgrade AIvidi, every added channel's tools and the skill
+  aividi configure <key> [value]     groq-key | openai-key | proxy | github-token | browser-port
+  aividi uninstall [--dry-run]       remove everything AIvidi installed
 """
+
+HELP_SR = """agent-reach — pristup internetu za AI agente (JSON izlaz; --text za ljude)
+
+Za agente:
+  aividi channels                    lista kanala, akcija i parametara
+  aividi <kanal> <akcija> [argumenti] [--text]   npr. aividi news latest --limit 5
+  aividi read <url> [--text]         čita link kanalom koji ga prepoznaje
+  --text                                  čitljiv ispis umesto JSON-a (isti izlazni kod);
+                                          boje u terminalu, NO_COLOR=1 ih isključuje
+  --new                                   samo ono što isti upit ranije nije vratio
+  aividi briefing [--city MESTO] [--street ULICA [--area beograd]] [--currency eur,usd]
+                       [--new] [--text]   vesti, kurs NBS, vreme i vazduh, isključenja struje odjednom
+  Pretraga i čitanje prvo idu javnim web putem; --backend bira alat sajta
+  --backend public-web                  samo javni pristup, bez pregledača
+
+Za korisnika:
+  aividi setup [--text [--details]]  instalira podrazumevane kanale i skill; --text ispisuje kratku potvrdu, --details punu tabelu
+  aividi add <kanal>                 instalira zavisnosti kanala i priprema pregledač
+  aividi remove <kanal>              uklanja kanal (i podrazumevani) i ono što je samo on koristio
+  aividi login|logout <kanal>        prijava (prijavljujete se vi) / zaboravljanje prijave
+  aividi browser setup|status|stop   deljeni pregledač bez prozora; prijava otvara prozor
+  aividi browser profiles|use ID     izbor postojećeg lokalnog izvora prijave
+  aividi skill [link|unlink <dir>]   gde je skill za agenta; poveže ga sa drugim AI-jem ili trajno ukloni
+  aividi doctor [--text]             status svih kanala i verzije instaliranih alata (bez mreže)
+  aividi check [kanal] [--text]      proba kanala uživo; --search proverava samo pretragu/poslove
+  aividi update [--check]            nadogradnja AIvidi-a, alata dodatih kanala i skill-a
+  aividi configure <ključ> [vrednost] groq-key | openai-key | proxy | github-token | browser-port
+  aividi uninstall [--dry-run]       uklanja sve što je AIvidi instalirao
+"""
+
+#: Backwards-compatible name: the English edition.
+HELP = HELP_EN
+
+
+def help_text(lang: Optional[str] = None) -> str:
+    """`aividi help` in the UI language."""
+    return HELP_SR if (lang or ui_lang()) == "sr" else HELP_EN
 
 
 def unified_channels() -> List[Channel]:
@@ -105,7 +149,8 @@ class _Parser(argparse.ArgumentParser):
 _SHOW_NOTICE = True
 
 
-def _emit(payload: dict) -> int:
+def _emit(payload: dict, text: bool = False) -> int:
+    """Print one result: JSON by default, readable text with `text` (same exit code)."""
     if _SHOW_NOTICE:
         from .update_notice import notice
 
@@ -113,25 +158,59 @@ def _emit(payload: dict) -> int:
         if info:
             meta = payload.get("meta")
             payload["meta"] = {**(meta if isinstance(meta, dict) else {}), "update": info}
-    output = json.dumps(payload, ensure_ascii=False)
-    try:
-        output.encode(getattr(sys.stdout, "encoding", None) or "utf-8")
-    except UnicodeEncodeError:
-        output = json.dumps(payload, ensure_ascii=True)
-    sys.stdout.write(output + "\n")
+    encoding = getattr(sys.stdout, "encoding", None) or "utf-8"
+    if text:
+        from .presentation import render, terminal_style
+
+        output = render(payload, style=terminal_style(sys.stdout))
+        try:
+            output.encode(encoding)
+        except UnicodeEncodeError:
+            output = output.encode(encoding, errors="replace").decode(encoding)
+        sys.stdout.write(output)
+    else:
+        output = json.dumps(payload, ensure_ascii=False)
+        try:
+            output.encode(encoding)
+        except UnicodeEncodeError:
+            output = json.dumps(payload, ensure_ascii=True)
+        sys.stdout.write(output + "\n")
     sys.stdout.flush()
     return 0 if payload.get("ok") else 1
 
 
+def _take_flags(args: Sequence[str], *names: str) -> tuple:
+    """Remove the given local flags before the first `--`; from `--` on, all stays literal."""
+    rest: List[str] = []
+    found: set = set()
+    for index, arg in enumerate(args):
+        if arg == "--":
+            rest.extend(args[index:])
+            break
+        if arg in names:
+            found.add(arg)
+        else:
+            rest.append(arg)
+    return rest, found
+
+
+def _take_text_flag(args: Sequence[str]) -> tuple:
+    """Remove `--text` before the first `--`; everything from `--` on stays literal."""
+    rest, found = _take_flags(args, "--text")
+    return rest, "--text" in found
+
+
 def _usage(channel: Channel, action: Action) -> str:
-    parts = ["agent-reach", channel.name, action.name]
+    parts = ["aividi", channel.name, action.name]
     for p in action.params:
         parts.append(f"<{p.name}>" if p.required else f"[--{p.name} {p.name.upper()}]")
     return " ".join(parts)
 
 
-def _bad_input(channel: Optional[str], action: Optional[str], message: str) -> int:
-    return _emit(envelope(channel=channel, action=action, error=ReachError(BAD_INPUT, message)))
+def _bad_input(channel: Optional[str], action: Optional[str], message: str,
+               text: bool = False) -> int:
+    return _emit(envelope(channel=channel, action=action, error=ReachError(BAD_INPUT, message)),
+                 text)
 
 
 def _parse_action_args(action: Action, args: Sequence[str]) -> Dict[str, object]:
@@ -153,23 +232,59 @@ def _parse_action_args(action: Action, args: Sequence[str]) -> Dict[str, object]
 
 
 def _cmd_action(channel: Channel, args: Sequence[str]) -> int:
+    args, flags = _take_flags(args, "--text", "--new")
+    text, new = "--text" in flags, "--new" in flags
     if not args or args[0].startswith("-"):
         valid = ", ".join(a.name for a in channel.actions)
-        return _bad_input(channel.name, None, f"missing action for {channel.name}; valid: {valid}")
+        return _bad_input(channel.name, None, f"missing action for {channel.name}; valid: {valid}",
+                          text)
     action = find_action(channel, args[0])
     if action is None:
         # Let run_action produce the standard unknown-action envelope.
-        return _emit(run_action(channel, args[0], {}))
+        return _emit(run_action(channel, args[0], {}), text)
     try:
         ns = _parse_action_args(action, args[1:])
     except _ArgError as exc:
-        return _bad_input(channel.name, action.name, f"{exc}; usage: {_usage(channel, action)}")
+        return _bad_input(channel.name, action.name, f"{exc}; usage: {_usage(channel, action)}",
+                          text)
     timeout = cast(float, ns.pop("timeout"))
     backend = cast(Optional[str], ns.pop("backend"))
-    return _emit(run_action(channel, action.name, ns, timeout=timeout, only_backend=backend))
+    payload = run_action(channel, action.name, ns, timeout=timeout, only_backend=backend)
+    if new:
+        from .seen import only_new
+
+        payload = only_new(payload, channel.name, action.name, ns)
+    return _emit(payload, text)
+
+
+def _cmd_briefing(args: Sequence[str]) -> int:
+    from .briefing import DEFAULT_NEWS, build
+
+    args, flags = _take_flags(args, "--text", "--new")
+    text = "--text" in flags
+    parser = _Parser(prog="briefing", add_help=False)
+    parser.add_argument("--city", default=None)
+    parser.add_argument("--street", default=None)
+    parser.add_argument("--area", default=None)
+    parser.add_argument("--currency", default=None)
+    parser.add_argument("--source", default=None)
+    parser.add_argument("--news", type=int, default=DEFAULT_NEWS)
+    parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
+    try:
+        ns = parser.parse_args(list(args))
+    except _ArgError as exc:
+        return _bad_input(None, "briefing", f"{exc}; usage: aividi briefing [--city PLACE] "
+                          "[--street STREET [--area AREA]] [--currency eur,usd] "
+                          "[--source SOURCE] [--news N] [--new] [--text]", text)
+    channels = {ch.name: ch for ch in unified_channels()}
+    return _emit(build(channels.get, city=ns.city, street=ns.street, area=ns.area,
+                       currency=ns.currency,
+                       source=ns.source, news=ns.news, new="--new" in flags,
+                       timeout=ns.timeout), text)
 
 
 def _cmd_read(args: Sequence[str]) -> int:
+    args, text = _take_text_flag(args)
     parser = _Parser(prog="read", add_help=False)
     parser.add_argument("url")
     parser.add_argument("--backend", default=None)
@@ -177,7 +292,7 @@ def _cmd_read(args: Sequence[str]) -> int:
     try:
         ns = parser.parse_args(list(args))
     except _ArgError as exc:
-        return _bad_input(None, "read", f"{exc}; usage: agent-reach read <url>")
+        return _bad_input(None, "read", f"{exc}; usage: aividi read <url>", text)
     readers = [ch for ch in unified_channels() if find_action(ch, "read")]
     specific = [ch for ch in readers if ch.name != "web"]
     target = next((ch for ch in specific if ch.can_handle(ns.url)), None)
@@ -185,8 +300,9 @@ def _cmd_read(args: Sequence[str]) -> int:
         target = next((ch for ch in readers if ch.name == "web"), None) or target
     target = target or next((ch for ch in readers if ch.name == "web"), None)
     if target is None:
-        return _bad_input(None, "read", "no channel can read this URL")
-    return _emit(run_action(target, "read", {"target": ns.url}, timeout=ns.timeout, only_backend=ns.backend))
+        return _bad_input(None, "read", "no channel can read this URL", text)
+    return _emit(run_action(target, "read", {"target": ns.url}, timeout=ns.timeout,
+                            only_backend=ns.backend), text)
 
 
 def _cmd_channels(_args: Sequence[str]) -> int:
@@ -225,8 +341,8 @@ def _cmd_channels(_args: Sequence[str]) -> int:
             "schema_version": SCHEMA_VERSION,
             "ok": True,
             "commands": {
-                "read": "agent-reach read <url>  (picks the channel from the URL)",
-                "action": "agent-reach <channel> <action> [args] [--timeout SECONDS]",
+                "read": "aividi read <url>  (picks the channel from the URL)",
+                "action": "aividi <channel> <action> [args] [--timeout SECONDS]",
             },
             "channels": channels,
         }
@@ -251,12 +367,14 @@ def _cmd_check(args: Sequence[str]) -> int:
     if ns.text:
         by_action: Dict[tuple, bool] = {}
         for r in out["results"]:
-            mark = "PASS" if r["passed"] else "FAIL"
+            mark = message("check_pass") if r["passed"] else message("check_fail")
             why = "" if r["passed"] else f"  {r['error']['code']}: {r['error']['message']}"
             sys.stdout.write(f"{mark}  {r['channel']} {r['action']} [{r['backend']}] {r['elapsed_ms']}ms{why}\n")
             key = (r["channel"], r["action"])
             by_action[key] = by_action.get(key, False) or r["passed"]
-        sys.stdout.write(f"\n{sum(by_action.values())}/{len(by_action)} actions working\n")
+        total = message("check_total").format(working=sum(by_action.values()),
+                                              total=len(by_action))
+        sys.stdout.write(f"\n{total}\n")
         return 0 if out["ok"] else 1
     return _emit({"schema_version": SCHEMA_VERSION, **out})
 
@@ -273,14 +391,24 @@ def _cmd_doctor(args: Sequence[str]) -> int:
     if not ns.text:
         return _mgmt("doctor", manage.doctor)
     result = manage.doctor()
-    sys.stdout.write(f"Agent Reach {result['version']}\n\n")
-    for c in result["channels"]:
+    sys.stdout.write(f"AIvidi {result['version']}\n\n")
+
+    def label(prefix: str, value: str) -> str:
+        key = f"{prefix}_{value}"
+        return message(key) if key in MESSAGES else value
+
+    rows = [(label("status", c["status"]), label("level", c["level"]), c) for c in result["channels"]]
+    status_width = max([12, *(len(status) for status, _, _ in rows)])
+    level_width = max([13, *(len(level) for _, level, _ in rows)])
+    channel_width = max([12, *(len(c["channel"]) for _, _, c in rows)])
+    for status, level, c in rows:
         extra = "; ".join(c["problems"]) or c.get("hint", "")
         if c["regressed"]:
-            extra = f"REGRESSED (worked at the previous check) {extra}"
-        sys.stdout.write(f"{c['status']:<12} {c['channel']:<12} {c['level']:<13} {extra}\n")
+            extra = f"{message('regressed')} {extra}"
+        sys.stdout.write(f"{status:<{status_width}} {c['channel']:<{channel_width}} {level:<{level_width}} "
+                         f"{extra}\n")
     if result["tools"]:
-        sys.stdout.write("\nTools\n")
+        sys.stdout.write(f"\n{message('tools')}\n")
         for t in result["tools"]:
             sys.stdout.write(f"{t['tool']:<16} {str(t.get('version') or '?'):<12} {t.get('owner', '')}\n")
     return 0
@@ -292,7 +420,7 @@ def _cmd_skill(args: Sequence[str]) -> int:
     if not args:
         return _mgmt("skill", manage.skill_status)
     if args[0] not in ("link", "unlink") or len(args) != 2:
-        return _bad_input(None, "skill", "usage: agent-reach skill [link|unlink <skills-dir>]")
+        return _bad_input(None, "skill", "usage: aividi skill [link|unlink <skills-dir>]")
     if args[0] == "unlink":
         return _mgmt("skill unlink", manage.unlink_skill, args[1])
     return _mgmt("skill link", manage.link_skill, args[1])
@@ -306,6 +434,7 @@ def _cmd_management(head: str, args: Sequence[str]) -> int:
     parser = _Parser(prog=head, add_help=False)
     if head == "setup":
         parser.add_argument("--text", action="store_true")
+        parser.add_argument("--details", action="store_true")
     elif head in ("add", "remove"):
         parser.add_argument("channel")
         if head == "add":
@@ -324,16 +453,21 @@ def _cmd_management(head: str, args: Sequence[str]) -> int:
     except _ArgError as exc:
         return _bad_input(None, head, str(exc))
     if head == "setup":
+        if ns.details and not ns.text:
+            return _bad_input(None, head, message("details_needs_text", "en"))
         if ns.text:
             try:
                 result = manage.setup()
             except ReachError as err:
-                sys.stdout.write(f"安装未完成：{err.code} {err.message}\n{err.hint or ''}\n")
+                sys.stdout.write(f"{message('setup_incomplete')}: {err.code} {err.message}\n{err.hint or ''}\n")
                 return 1
-            sys.stdout.write(result['installation_report']['markdown'])
             report = result['installation_report']
+            if ns.details:
+                sys.stdout.write(report['markdown'])
+            else:
+                sys.stdout.write(report.get('summary') or report['markdown'])
             if report.get('path'):
-                sys.stdout.write(f"\n完整报告已保存：{report['path']}\n")
+                sys.stdout.write(f"\n{message('report_saved')}: {report['path']}\n")
             if report.get('write_error'):
                 sys.stdout.write(f"\n{report['write_error']}\n")
             return 0 if all(row['ok'] for row in result['default_channels']) else 1
@@ -388,9 +522,9 @@ def _apply_saved_proxy() -> None:
 
 def _login_info(ch: Channel):
     if ch.login_url:
-        return {"via": "browser", "logged_in": None, "command": f"agent-reach login {ch.name}"}
+        return {"via": "browser", "logged_in": None, "command": f"aividi login {ch.name}"}
     if ch.session:
-        return {"via": "session", "logged_in": has_login_state(ch.session), "command": f"agent-reach login {ch.name}"}
+        return {"via": "session", "logged_in": has_login_state(ch.session), "command": f"aividi login {ch.name}"}
     return None
 
 
@@ -405,10 +539,10 @@ def _login_channel(cmd: str, args: Sequence[str]):
     if ch is None:
         raise _ArgError(f"unknown channel: {ns.channel}")
     if cmd == "logout" and not (ch.session or ch.logout_keys or ch.login_url):
-        hint = " Log out in the Agent Reach browser window instead." if ch.login_url else ""
-        raise _ArgError(f"{ch.name} has no login state managed by Agent Reach.{hint}")
+        hint = " Log out in the AIvidi browser window instead." if ch.login_url else ""
+        raise _ArgError(f"{ch.name} has no login state managed by AIvidi.{hint}")
     if cmd == "login" and not (ch.session or ch.login_url):
-        raise _ArgError(f"{ch.name} has no login managed by Agent Reach")
+        raise _ArgError(f"{ch.name} has no login managed by AIvidi")
     return ch, ns
 
 
@@ -448,13 +582,13 @@ def _cmd_login(args: Sequence[str]) -> int:
     if synced is not None:
         return _emit(envelope(channel=ch.name, action="login", backend="agent-reach-browser", items=[synced]))
     if not ch.login_argv:
-        return _bad_input(ch.name, "login", f"{ch.name} has nothing to sync; just log in in the Agent Reach browser")
+        return _bad_input(ch.name, "login", f"{ch.name} has nothing to sync; just log in in the AIvidi browser")
     from .tools import resolve
 
     exe = resolve(ch.login_argv[0])
     if not exe:
         return _emit(envelope(channel=ch.name, action="login", error=ReachError(
-            NEED_SETUP, f"{ch.login_argv[0]} is not installed", hint=f"Run `agent-reach add {ch.name}` first.")))
+            NEED_SETUP, f"{ch.login_argv[0]} is not installed", hint=f"Run `aividi add {ch.name}` first.")))
     from .browser import CDP_URL
     from .sessions import session_dir
 
@@ -550,7 +684,7 @@ def main(argv: Sequence[str]) -> int:
     global _SHOW_NOTICE
 
     if not argv or argv[0] in ("help", "-h", "--help"):
-        sys.stdout.write(HELP)
+        sys.stdout.write(help_text())
         return 0
     from . import tools
 
@@ -564,6 +698,8 @@ def main(argv: Sequence[str]) -> int:
         return _cmd_check(rest)
     if head == "read":
         return _cmd_read(rest)
+    if head == "briefing":
+        return _cmd_briefing(rest)
     if head == "login":
         return _cmd_login(rest)
     if head == "logout":
@@ -578,5 +714,5 @@ def main(argv: Sequence[str]) -> int:
         return _cmd_management(head, rest)
     channel = _channel(head)
     if channel is None:
-        return _bad_input(None, head, f"unknown command or channel: {head}; run `agent-reach help`")
+        return _bad_input(None, head, f"unknown command or channel: {head}; run `aividi help`")
     return _cmd_action(channel, rest)

@@ -14,7 +14,7 @@ import datetime as _dt
 import socket
 import subprocess
 import urllib.error
-from typing import Any, Optional
+from typing import Any, List, Optional
 
 from agent_reach.utils.text import scrub_url_credentials
 
@@ -35,13 +35,13 @@ FINAL_CODES = frozenset({NOT_FOUND, BAD_INPUT, PLATFORM_BLOCKED, RATE_LIMITED, N
 DEFAULT_HINTS = {
     "BUSY": "The shared browser stayed full while this command waited in line, or a login window is open. Retry later; do not switch profiles.",
     PLATFORM_BLOCKED: "Stop automation. Keep this profile; the user must resolve the platform verification in the official page. Do not switch backends or retry.",
-    NEED_SETUP: "This backend is not installed. Ask the user to run `agent-reach doctor` for setup steps.",
+    NEED_SETUP: "This backend is not installed. Ask the user to run `aividi doctor` for setup steps.",
     NEED_LOGIN: "The attempted saved/local session did not grant access. Offer site-scoped local reuse or let the user log in themselves; never ask for a password.",
-    UPSTREAM_BROKEN: "This channel is temporarily not working; `message` is what was reported. Tell the user in plain words which platform has a problem, without naming tools; suggest `agent-reach update` only if the message points to an outdated tool; do not retry in a loop.",
+    UPSTREAM_BROKEN: "This channel is temporarily not working; `message` is what was reported. Tell the user in plain words which platform has a problem, without naming tools; suggest `aividi update` only if the message points to an outdated tool; do not retry in a loop.",
     TIMEOUT: "The operation timed out. Inspect channel status and the failed stage; do not reopen login windows or repeat requests in a loop.",
     RATE_LIMITED: "The platform reported a rate limit. Reach pauses this channel; respect retry_after_seconds and do not switch backends.",
     NOT_FOUND: "The requested content does not exist. Check the link or id.",
-    BAD_INPUT: "Invalid arguments. Run `agent-reach channels` to see valid usage.",
+    BAD_INPUT: "Invalid arguments. Run `aividi channels` to see valid usage.",
 }
 
 _MAX_MESSAGE_CHARS = 500
@@ -50,11 +50,15 @@ _MAX_MESSAGE_CHARS = 500
 class ReachError(Exception):
     """A failure with a unified code; upstream messages and hints are passed through unchanged."""
 
-    def __init__(self, code: str, message: str, hint: Optional[str] = None):
+    def __init__(self, code: str, message: str, hint: Optional[str] = None,
+                 scope: Optional[str] = None):
         super().__init__(message)
         self.code = code
         self.message = message
         self.hint = hint
+        #: Set when the failure belongs to a provider shared by several channels
+        #: (e.g. "provider:exa"); a rate limit then pauses that provider, not the channel.
+        self.scope = scope
 
 
 def _clean(text: object) -> str:
@@ -80,6 +84,18 @@ def classify(exc: BaseException) -> ReachError:
     if isinstance(exc, FileNotFoundError):
         return ReachError(NEED_SETUP, f"missing executable: {_clean(exc.filename or exc)}")
     return ReachError(UPSTREAM_BROKEN, f"{type(exc).__name__}: {_clean(exc)}")
+
+
+class Items(list):
+    """A channel's result list with notes for the caller: they become `meta.warnings`.
+
+    For a channel that merges several sources: one source failing is a note,
+    not a failure of the whole action.
+    """
+
+    def __init__(self, items=(), warnings=()):
+        super().__init__(items)
+        self.warnings: List[str] = [str(w) for w in warnings]
 
 
 def make_item(

@@ -1,0 +1,167 @@
+"""Record real `aividi` output for the demo page (docs/index.html).
+
+Runs each demo command against the editable install with a throwaway HOME, Serbian UI and
+the pretty coloured `--text` layout, and writes the lines as HTML into docs/demo-data.js.
+ANSI colours are mapped to the `.c-*` classes of docs/demo.css.
+
+    .venv/bin/python scripts/capture-demo.py            # all demos
+    .venv/bin/python scripts/capture-demo.py kurs json  # only these, merged into the file
+"""
+
+import argparse
+import datetime
+import html
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+COLUMNS = 88
+#: The command as the transcript shows it; the binary in .venv may still carry the old name.
+COMMAND = "aividi"
+DEFAULT_CLI = next(
+    p for p in (ROOT / ".venv" / "bin" / n for n in (COMMAND, "agent-reach")) if p.exists()
+)
+
+#: demo id -> argv. `--text` demos are shown as the terminal prints them; "json" is the
+#: agent-facing envelope, pretty-printed.
+DEMOS = {
+    "briefing": [
+        "briefing",
+        "--city",
+        "Beograd",
+        "--street",
+        "Nemanjina",
+        "--area",
+        "beograd",
+        "--news",
+        "3",
+        "--text",
+    ],
+    "kurs": ["kurs", "convert", "500", "evra", "--text"],
+    "praznici": ["praznici", "next", "--limit", "3", "--text"],
+    "wage": ["helloworld", "wage", "senior backend developer", "--text"],
+    "joberty": [
+        "joberty",
+        "search",
+        "python",
+        "--location",
+        "Remote (Serbia)",
+        "--limit",
+        "3",
+        "--text",
+    ],
+    "sport": ["sport", "team", "zvezda", "--sport", "fudbal", "--text"],
+    "json": ["kurs", "rates", "--currency", "eur"],
+}
+
+#: SGR codes of runtime/presentation.py -> CSS class on docs/demo.css.
+SGR_CLASS = {"1;36": "n", "1": "t", "36": "u", "2": "m", "1;31": "e", "33": "l"}
+SGR = re.compile(r"\x1b\[([0-9;]*)m")
+
+
+def to_html(text: str) -> list:
+    """Coloured text as one HTML string per line; spans never cross a line in `--text` output."""
+    out: list = []
+    for line in text.split("\n"):
+        parts, stack, pos = [], [], 0
+        for match in SGR.finditer(line):
+            parts.append(html.escape(line[pos : match.start()]))
+            code = match.group(1)
+            if code == "0":
+                parts.extend("</span>" * len(stack))
+                stack.clear()
+            elif code in SGR_CLASS:
+                parts.append(f'<span class="c-{SGR_CLASS[code]}">')
+                stack.append(code)
+            pos = match.end()
+        parts.append(html.escape(line[pos:]))
+        parts.extend("</span>" * len(stack))
+        out.append("".join(parts).rstrip())
+    while out and not out[-1]:
+        out.pop()
+    return out
+
+
+def quote(arg: str) -> str:
+    return f'"{arg}"' if " " in arg else arg
+
+
+def record(cli: Path, args: list) -> dict:
+    env = dict(os.environ)
+    home = os.path.realpath(tempfile.mkdtemp(prefix="agent-reach-demo-"))
+    env.update(
+        HOME=home,
+        AGENT_REACH_LANG="sr",
+        AGENT_REACH_NO_UPDATE_CHECK="1",
+        FORCE_COLOR="1",
+        COLUMNS=str(COLUMNS),
+    )
+    env.pop("NO_COLOR", None)
+    try:
+        started = time.monotonic()
+        proc = subprocess.run(
+            [str(cli), *args], env=env, capture_output=True, text=True, timeout=120, cwd=ROOT
+        )
+        elapsed = round(time.monotonic() - started, 1)
+    finally:
+        shutil.rmtree(home, ignore_errors=True)
+    if proc.returncode and not proc.stdout.strip():
+        sys.exit(f"{args[0]}: {proc.stderr.strip()[:500]}")
+    out = proc.stdout
+    if args[-1] != "--text":
+        out = json.dumps(json.loads(out), ensure_ascii=False, indent=2)
+    return {
+        "cmd": " ".join([COMMAND, *(quote(a) for a in args)]),
+        "lang": "text" if args[-1] == "--text" else "json",
+        "lines": to_html(out),
+        "seconds": elapsed,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--cli", type=Path, default=DEFAULT_CLI)
+    parser.add_argument("--out", type=Path, default=ROOT / "docs" / "demo-data.js")
+    parser.add_argument(
+        "demos",
+        nargs="*",
+        metavar="DEMO",
+        choices=[[], *DEMOS],
+        help="record only these demos; others in the file are kept",
+    )
+    args = parser.parse_args()
+    wanted = args.demos or list(DEMOS)
+    existing = {}
+    if args.demos and args.out.exists():
+        existing = json.loads(
+            args.out.read_text(encoding="utf-8").split("=", 1)[1].rstrip().rstrip(";")
+        )
+    demos = {
+        name: (record(args.cli, DEMOS[name]) if name in wanted else existing[name])
+        for name in DEMOS
+        if name in wanted or name in existing
+    }
+    body = json.dumps(
+        {"captured": datetime.date.today().isoformat(), "columns": COLUMNS, "demos": demos},
+        ensure_ascii=False,
+        indent=1,
+    )
+    args.out.write_text(
+        "// Recorded by scripts/capture-demo.py; do not edit by hand.\n"
+        f"window.DEMO_DATA = {body};\n",
+        encoding="utf-8",
+    )
+    for name, demo in demos.items():
+        print(f"{name:10} {len(demo['lines']):3} lines  {demo['seconds']:4.1f} s  {demo['cmd']}")
+    print(f"wrote {args.out.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

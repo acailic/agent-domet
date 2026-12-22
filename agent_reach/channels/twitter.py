@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Twitter/X — OpenCLI in the Agent Reach browser (experimental)."""
+"""Twitter/X — OpenCLI in the AIvidi browser (experimental)."""
 
 from agent_reach.backends.opencli import opencli_call, opencli_items
 from agent_reach.runtime.result import UPSTREAM_BROKEN, ReachError
@@ -8,7 +8,7 @@ from agent_reach.utils.url import host_matches
 from .base import Action, Channel, Param
 
 _TWITTER_LOGIN_HINT = (
-    "Ask the user to log in to x.com in the Agent Reach dedicated browser. Never log in on their behalf."
+    "Ask the user to log in to x.com in the AIvidi dedicated browser. Never log in on their behalf."
 )
 
 
@@ -21,7 +21,7 @@ def _x(args, timeout: float) -> list:
 
 class TwitterChannel(Channel):
     name = "twitter"
-    description = "Twitter/X 推文"
+    description = "Twitter/X posts"
 
     # twitter-cli is not used here: even with explicit credentials it re-reads
     # browser cookies whenever verification fails.

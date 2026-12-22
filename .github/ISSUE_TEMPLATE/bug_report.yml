@@ -1,0 +1,41 @@
+name: Bug report / Prijava greške
+description: A channel or command does not work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Remove personal data (account names, cookies, keys) from any output you paste.
+        Hvala na prijavi! Uklonite lične podatke (nalozi, kolačići, ključevi) iz izlaza koji nalepite.
+  - type: input
+    id: channel
+    attributes:
+      label: Channel / Kanal
+      placeholder: "news, infostud, youtube…"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command you ran / Pokrenuta komanda
+      render: bash
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected vs. what happened / Očekivano i dobijeno
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `aividi doctor --text` and `aividi check <channel> --text`
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS and Python version / OS i verzija Pythona
+      placeholder: "Ubuntu 24.04, Python 3.12"

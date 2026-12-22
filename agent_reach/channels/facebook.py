@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Facebook search and profiles through OpenCLI in the shared Agent Reach browser."""
+"""Facebook search and profiles through OpenCLI in the shared AIvidi browser."""
 
 from ._opencli_site import OpenCLISiteChannel
 from .base import Action, Param
@@ -7,7 +7,7 @@ from .base import Action, Param
 
 class FacebookChannel(OpenCLISiteChannel):
     name = "facebook"
-    description = "Facebook 帖子、主页和群组"
+    description = "Facebook posts, pages and groups"
     site = "facebook"
     domains = ("facebook.com", "fb.com", "fb.watch")
     usage = "opencli facebook search/profile/feed/groups -f yaml"

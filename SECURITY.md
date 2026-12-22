@@ -8,12 +8,15 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in Agent-Reach, please report 
+If you discover a security vulnerability in AIvidi (formerly agent-domet), please report
 it responsibly by using GitHub's private security advisory feature:
 
-👉 **[Report a vulnerability](https://github.com/Panniantong/Agent-Reach/security/advisories/new)**
+👉 **[Report a vulnerability](https://github.com/acailic/aividi/security/advisories/new)**
 
 Please do NOT open a public GitHub issue for security vulnerabilities.
+
+Issues that also affect the upstream project ([Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach))
+will be passed on to its maintainers after a fix is coordinated.
 
 ## What to Include
 

@@ -19,6 +19,7 @@ from .result import (
     RATE_LIMITED,
     TIMEOUT,
     UPSTREAM_BROKEN,
+    Items,
     ReachError,
     classify,
     envelope,
@@ -56,7 +57,10 @@ def _validate(action: Action, params: Dict[str, Any]) -> Dict[str, Any]:
             except (TypeError, ValueError):
                 raise ReachError(BAD_INPUT, f"{p.name} must be {p.type.__name__}") from None
         if p.type is int and p.name in {"limit", "page"} and (not isinstance(value, int) or value < 1):
-            raise ReachError(BAD_INPUT, f"{p.name} must be a positive integer")
+            hint = f"Use --{p.name} 1 or more"
+            if p.default is not None:
+                hint += f", or leave it out for the default ({p.default})"
+            raise ReachError(BAD_INPUT, f"{p.name} must be 1 or more, got {value}", hint=hint + ".")
         clean[p.name] = value
     unknown = set(params) - {p.name for p in action.params}
     if unknown:
@@ -102,6 +106,17 @@ def cooldown(channel: str) -> Optional[dict]:
     return None
 
 
+def pause_provider(scope: str, message: str) -> None:
+    """A provider shared by several channels (e.g. Exa) reported a rate limit.
+
+    The pause is stored under the provider's scope, not under a channel, so the
+    channels' other actions keep working; `cooldown(scope)` reads it back.
+    """
+    stamp = state.now()
+    state.mutate(lambda saved: saved.setdefault("cooldowns", {}).__setitem__(
+        scope, {"code": RATE_LIMITED, "message": message, "at": stamp}))
+
+
 def backend_pause(channel: Channel, action: str, backend: str) -> Optional[dict]:
     saved = state.load().get("backend_health", {}).get(channel.name, {}).get(action, {}).get(backend, {})
     if saved.get("fingerprint") != _fingerprint(channel):
@@ -124,7 +139,8 @@ def _remember(channel: Channel, action: str, backend: str, error: Optional[Reach
         elif error.code in BACKEND_PAUSE_SECONDS:
             # Store diagnostics only; no query, result, Cookie, or upstream raw text.
             health[backend] = {"code": error.code, "at": stamp, "fingerprint": signature}
-        if error is not None and error.code == RATE_LIMITED:
+        if error is not None and error.code == RATE_LIMITED and not error.scope:
+            # A provider-scoped limit (error.scope) was already recorded by pause_provider.
             saved.setdefault("cooldowns", {})[channel.name] = {
                 "code": RATE_LIMITED, "message": "Platform reported a rate limit", "at": stamp}
     state.mutate(change)
@@ -176,7 +192,8 @@ def _call_with_deadline(fn, params: Dict[str, Any], clock: Clock) -> List[dict]:
         raise ReachError(TIMEOUT, f"backend did not answer within {budget:.0f}s")
     if "error" in box:
         raise box["error"]
-    return list(box.get("items") or [])
+    result = box.get("items") or []
+    return Items(result, getattr(result, "warnings", ()))
 
 
 def _pick_error(errors: List[ReachError]) -> ReachError:
@@ -244,7 +261,7 @@ def run_action(
             elif public_only:
                 raise ReachError(BAD_INPUT, "This input has no public web route; use a full supported URL")
         # Browser queries wait in line: a few per site and overall share the browser at once.
-        browser_action = any(b[0] in {"opencli", "boss-agent-cli"} for b in action.backends)
+        browser_action = any(b[0] == "opencli" for b in action.backends)
         lock = query_slot(channel.name, clock) if browser_action else nullcontext()
         with lock:
             limited = cooldown(channel.name)
@@ -277,7 +294,7 @@ def run_action(
                     continue
                 attempts.append({"backend": label, "result": "ok"})
                 _remember(channel, action_name, label, None)
-                return envelope(
+                out = envelope(
                     channel=channel.name,
                     action=action_name,
                     backend=label,
@@ -285,6 +302,10 @@ def run_action(
                     elapsed_ms=elapsed(),
                     attempts=attempts,
                 )
+                notes = getattr(items, "warnings", None)
+                if notes:
+                    out["meta"]["warnings"] = list(notes)
+                return out
         # Last resort for an added channel: every site backend failed (or is
         # paused after failing) with a transient error, so the public-web
         # route is tried once. This keeps the public-first rule (site tools

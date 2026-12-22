@@ -1,4 +1,4 @@
-"""The Agent Reach dedicated browser.
+"""The AIvidi dedicated browser.
 
 One Reach-owned profile under ~/.agent-reach/browser/profile is shared by all
 browser channels. CloakBrowser is preferred; installation/download failure falls
@@ -39,7 +39,7 @@ DEFAULT_CDP_PORT = 9222
 
 
 def configured_port() -> int:
-    """Port from `agent-reach configure browser-port`, else 9222 (another tool may own 9222).
+    """Port from `aividi configure browser-port`, else 9222 (another tool may own 9222).
 
     The watcher runs under the CloakBrowser Python (no yaml), so `_launch` hands it the port in the environment.
     """
@@ -59,7 +59,7 @@ CDP_PORT = configured_port()
 CDP_URL = f"http://127.0.0.1:{CDP_PORT}"
 _CONTEXT_RE = re.compile(r"^\s*(\S+)\s+[—-]\s+connected\b", re.M)
 
-#: Close the browser after this many seconds without Agent Reach use.
+#: Close the browser after this many seconds without AIvidi use.
 IDLE_LIMIT = 600.0
 #: Longest wait for a cold start (measured ~42 s to OpenCLI connect on a Mac).
 START_WAIT = 90.0
@@ -139,7 +139,7 @@ def update_state(**changes) -> None:
 
 
 def touch() -> None:
-    """Record an Agent Reach use of the browser (resets the idle timer)."""
+    """Record an AIvidi use of the browser (resets the idle timer)."""
     make_private_dir(browser_root())
     path = _last_used_path()
     # Create-if-missing without a rename: concurrent callers on Windows cannot replace a file another one holds.
@@ -226,7 +226,7 @@ def _locked(path: Path, wait: float) -> Iterator[None]:
             if time.monotonic() >= deadline:
                 from .result import UPSTREAM_BROKEN, ReachError
 
-                raise ReachError(UPSTREAM_BROKEN, "another Agent Reach process is still starting the browser")
+                raise ReachError(UPSTREAM_BROKEN, "another AIvidi process is still starting the browser")
             time.sleep(0.2)
         yield
     finally:
@@ -339,7 +339,7 @@ def ensure_chrome(*, retry_cloak: bool = False) -> str:
         fallback = _system_chrome()
         if not fallback:
             raise ReachError(exc.code, f"CloakBrowser could not be installed: {exc.message}",
-                             hint=exc.hint or "Check the download/proxy connection, or install Chrome, then run agent-reach browser setup.") from exc
+                             hint=exc.hint or "Check the download/proxy connection, or install Chrome, then run aividi browser setup.") from exc
         update_state(backend="chrome", executable=fallback, launcher_python=None,
                      fallback_reason=f"{exc.code}: {exc.message}")
         return fallback
@@ -347,7 +347,7 @@ def ensure_chrome(*, retry_cloak: bool = False) -> str:
         fallback = _system_chrome()
         if not fallback:
             raise ReachError(NEED_SETUP, f"CloakBrowser could not be installed: {exc}",
-                             hint="Check the download/proxy connection, or install Chrome, then run agent-reach browser setup.") from exc
+                             hint="Check the download/proxy connection, or install Chrome, then run aividi browser setup.") from exc
         update_state(backend="chrome", executable=fallback, launcher_python=None,
                      fallback_reason=f"CloakBrowser installation/download failed: {exc}")
         return fallback
@@ -487,7 +487,7 @@ def _launch(url: str, *, headless: bool = True) -> None:
         subprocess.Popen(chrome_argv(exe, url, pipe=False, headless=headless), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                          stderr=subprocess.DEVNULL, **_detach_kwargs())
         if not wait_for(is_running, START_WAIT):
-            raise ReachError(UPSTREAM_BROKEN, f"the Agent Reach browser did not open within {START_WAIT:.0f}s")
+            raise ReachError(UPSTREAM_BROKEN, f"the AIvidi browser did not open within {START_WAIT:.0f}s")
         _spawn_watcher()
         return
     if not extension_version():
@@ -510,7 +510,7 @@ def _launch(url: str, *, headless: bool = True) -> None:
         tail = ""
         with contextlib.suppress(OSError):
             tail = watcher_log_path().read_text("utf-8", "replace").strip().splitlines()[-1][:300]
-        raise ReachError(UPSTREAM_BROKEN, "the Agent Reach browser did not open" + (f": {tail}" if tail else ""))
+        raise ReachError(UPSTREAM_BROKEN, "the AIvidi browser did not open" + (f": {tail}" if tail else ""))
 
 
 def _spawn_watcher() -> None:
@@ -611,7 +611,7 @@ def ensure_running(context: Optional[str] = None) -> None:
             setup()
         else:
             raise ReachError(NEED_SETUP, "Enable the OpenCLI extension in the dedicated Chrome fallback",
-                             hint="Run agent-reach browser setup; no website login has been requested.")
+                             hint="Run aividi browser setup; no website login has been requested.")
     touch()
 
 
@@ -666,8 +666,8 @@ def _require_owned() -> None:
         from .result import NEED_SETUP, ReachError
         raise ReachError(
             NEED_SETUP, f"Port {CDP_PORT} belongs to an unmanaged browser",
-            hint=f"Close that debugging session, or move Agent Reach to a free port: "
-                 f"`agent-reach configure browser-port <port>` (current {CDP_PORT}).")
+            hint=f"Close that debugging session, or move AIvidi to a free port: "
+                 f"`aividi configure browser-port <port>` (current {CDP_PORT}).")
 
 
 def save_session() -> None:
@@ -869,7 +869,7 @@ def setup(*, retry_cloak: bool = False, headless: bool = True) -> dict:
                     return status()
                 if visible:
                     from .result import ReachError
-                    raise ReachError("BUSY", "A login window is open in the Agent Reach browser",
+                    raise ReachError("BUSY", "A login window is open in the AIvidi browser",
                                      hint="Wait until the user says they finished logging in; do not close the window.")
             _close_for_restart()  # release profile and watcher before switching modes
             _launch("about:blank", headless=headless)
@@ -885,7 +885,7 @@ def setup(*, retry_cloak: bool = False, headless: bool = True) -> dict:
                 from .result import UPSTREAM_BROKEN, ReachError
 
                 raise ReachError(
-                    UPSTREAM_BROKEN, "the OpenCLI extension did not connect to OpenCLI in the Agent Reach browser",
+                    UPSTREAM_BROKEN, "the OpenCLI extension did not connect to OpenCLI in the AIvidi browser",
                     hint=f"Details: {watcher_log_path()}. Check `opencli profile list` works.",
                 )
         touch()
@@ -904,12 +904,12 @@ def _setup_from_store() -> dict:
         found = wait_for(lambda: result.update(bind()) or result["status"] != "waiting_for_extension", _STORE_WAIT)
         if not found:
             raise ReachError(
-                NEED_SETUP, "waiting for the OpenCLI extension in the Agent Reach browser",
-                hint="Ask the user to click 'Add to Chrome' in the window that just opened, then run `agent-reach browser setup` again.",
+                NEED_SETUP, "waiting for the OpenCLI extension in the AIvidi browser",
+                hint="Ask the user to click 'Add to Chrome' in the window that just opened, then run `aividi browser setup` again.",
             )
     if result["status"] != "ready":
-        raise ReachError(NEED_SETUP, "waiting for the OpenCLI extension in the Agent Reach browser",
-                         hint="Run `agent-reach browser setup` again after the extension is added.")
+        raise ReachError(NEED_SETUP, "waiting for the OpenCLI extension in the AIvidi browser",
+                         hint="Run `aividi browser setup` again after the extension is added.")
     return status()
 
 
@@ -943,5 +943,5 @@ def setup_problems() -> List[str]:
     macOS/Linux set the browser up by themselves on first use, so nothing blocks there.
     """
     if not can_load_extension() and not bound_context():
-        return ["Agent Reach browser not set up: run `agent-reach browser setup`"]
+        return ["AIvidi browser not set up: run `aividi browser setup`"]
     return []
