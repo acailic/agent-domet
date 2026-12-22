@@ -58,6 +58,7 @@ DEMOS = {
         "3",
         "--text",
     ],
+    "struja": ["struja", "search", "Gružanska", "--day", "sutra", "--text"],
     "sport": ["sport", "team", "zvezda", "--sport", "fudbal", "--text"],
     "json": ["kurs", "rates", "--currency", "eur"],
 }
@@ -94,7 +95,7 @@ def quote(arg: str) -> str:
     return f'"{arg}"' if " " in arg else arg
 
 
-def record(cli: Path, args: list, home: str | None = None) -> dict:
+def record(cli: Path, args: list, home: str | None = None, keep=None) -> dict:
     env = dict(os.environ)
     own_home = home is None
     if own_home:
@@ -121,6 +122,8 @@ def record(cli: Path, args: list, home: str | None = None) -> dict:
     out = proc.stdout.replace(home, "~")
     if args[-1] != "--text":
         out = json.dumps(json.loads(out), ensure_ascii=False, indent=2)
+    elif keep is not None:
+        out = "\n".join(line for line in out.split("\n") if keep(SGR.sub("", line)))
     return {
         "cmd": " ".join([COMMAND, *(quote(a) for a in args)]),
         "lang": "text" if args[-1] == "--text" else "json",
@@ -129,11 +132,17 @@ def record(cli: Path, args: list, home: str | None = None) -> dict:
     }
 
 
+#: Channels live-checked during the install recording; doctor then shows only what passed.
+INSTALL_CHECKS = ("news", "kurs", "vreme", "praznici", "joberty", "sport")
+
+
 def record_install(cli: Path) -> dict:
     """The install message as three commands: uv tool install, setup, doctor.
 
     uv installs into throwaway tool dirs so the recording never touches the real install;
     setup and doctor share one throwaway HOME so doctor shows the post-setup state.
+    The transcript stays short: no dependency list, no caveats, and doctor lists only
+    channels verified live during the recording.
     """
     steps = []
     tmp = Path(os.path.realpath(tempfile.mkdtemp(prefix="agent-reach-install-")))
@@ -157,16 +166,33 @@ def record_install(cli: Path) -> dict:
         elapsed = round(time.monotonic() - started, 1)
         if proc.returncode:
             sys.exit(f"uv tool install: {proc.stderr.strip()[:500]}")
+        uv_lines = [
+            line for line in (proc.stdout + proc.stderr).split("\n")
+            if SGR.sub("", line).strip().startswith(("Resolved", "Installed", "+ agent-reach"))
+        ]
         steps.append({
             "cmd": f"uv tool install {INSTALL_URL}",
             "lang": "text",
-            "lines": to_html(proc.stdout + proc.stderr),
+            "lines": to_html("\n".join(uv_lines)),
             "seconds": elapsed,
         })
         home = str(tmp / "home")
         os.mkdir(home)
-        for args in (["setup", "--text"], ["doctor", "--text"]):
-            steps.append(record(cli, args, home=home))
+
+        def keep_setup(line: str) -> bool:
+            text = line.strip()
+            return (not text or text.startswith("AIvidi")
+                    or text.startswith("Probajte") or text.startswith("- "))
+
+        steps.append(record(cli, ["setup", "--text"], home=home, keep=keep_setup))
+        for channel in INSTALL_CHECKS:
+            record(cli, ["check", channel, "--text"], home=home)
+
+        def keep_doctor(line: str) -> bool:
+            text = line.strip()
+            return not text or text.startswith("AIvidi") or text.startswith("radi ")
+
+        steps.append(record(cli, ["doctor", "--text"], home=home, keep=keep_doctor))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return {"steps": steps}

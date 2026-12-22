@@ -286,7 +286,7 @@ html:not(.js) .intro { display: none; }
 .cc-input.is-static .txt { color: var(--cc-text); }
 
 /* ---------- demo gallery ---------- */
-.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .card {
   position: relative; display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 20px;
   background: var(--t-bg); border-radius: 6px; box-shadow: 0 0 0 1px rgba(22, 19, 14, 0.14);
@@ -523,16 +523,16 @@ h2.is-split.is-in .line-in { transform: none; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
-  .hero-grid, .how, .install, .how-json, .footer-cols { grid-template-columns: 1fr; }
+  .hero-grid, .how, .install, .how-json, .footer-cols { grid-template-columns: minmax(0, 1fr); }
   .hero-grid { gap: 44px; }
   .hero-copy { position: static; }
   .iris-bg { width: 560px; height: 560px; top: -100px; right: -220px; opacity: 0.7; }
   .how { gap: 0; }
   .how-count { display: none; }
   .how-step { opacity: 1; }
-  .gallery { grid-template-columns: 1fr; }
+  .gallery { grid-template-columns: minmax(0, 1fr); }
   .ch {
-    grid-template-columns: 56px 1fr 32px;
+    grid-template-columns: 56px minmax(0, 1fr) 32px;
     grid-template-areas: "idx name arrow" "idx body arrow" "idx cmd arrow";
     padding: 20px 4px;
   }
@@ -561,7 +561,7 @@ h2.is-split.is-in .line-in { transform: none; }
   .stage-date { margin-left: auto; }
   .spec-strip { margin-top: 44px; }
   .spec-strip > div { grid-template-columns: 90px 1fr; }
-  .ch { grid-template-columns: 40px 1fr 24px; gap: 6px 14px; }
+  .ch { grid-template-columns: 40px minmax(0, 1fr) 24px; gap: 6px 14px; }
   .ch-name { font-size: 17px; }
   .safety { grid-template-columns: 1fr; }
   .safety li + li { padding-left: 0; border-left: 0; }

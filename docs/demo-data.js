@@ -9,25 +9,12 @@ window.DEMO_DATA = {
      "cmd": "uv tool install https://github.com/acailic/aividi/archive/refs/heads/main.zip",
      "lang": "text",
      "lines": [
-      "<span class=\"c-m\">Resolved <span class=\"c-t\">14 packages</span></span> <span class=\"c-m\">in 66ms</span>",
-      "<span class=\"c-m\">Installed <span class=\"c-t\">14 packages</span></span> <span class=\"c-m\">in 47ms</span>",
+      "<span class=\"c-m\">Resolved <span class=\"c-t\">14 packages</span></span> <span class=\"c-m\">in 18ms</span>",
+      "<span class=\"c-m\">Installed <span class=\"c-t\">14 packages</span></span> <span class=\"c-m\">in 79ms</span>",
       " + <span class=\"c-t\">agent-reach</span><span class=\"c-m\">==1.6.2 (from https://github.com/acailic/aividi/archive/refs/heads/main.zip)</span>",
-      " + <span class=\"c-t\">brotli</span><span class=\"c-m\">==1.2.1</span>",
-      " + <span class=\"c-t\">certifi</span><span class=\"c-m\">==2026.11.20</span>",
-      " + <span class=\"c-t\">charset-normalizer</span><span class=\"c-m\">==3.5.3</span>",
-      " + <span class=\"c-t\">idna</span><span class=\"c-m\">==3.22</span>",
-      " + <span class=\"c-t\">loguru</span><span class=\"c-m\">==0.8.0</span>",
-      " + <span class=\"c-t\">mutagen</span><span class=\"c-m\">==1.48.1</span>",
-      " + <span class=\"c-t\">pycryptodomex</span><span class=\"c-m\">==3.24.2</span>",
-      " + <span class=\"c-t\">pyyaml</span><span class=\"c-m\">==6.0.5</span>",
-      " + <span class=\"c-t\">requests</span><span class=\"c-m\">==2.34.2</span>",
-      " + <span class=\"c-t\">urllib3</span><span class=\"c-m\">==2.8.1</span>",
-      " + <span class=\"c-t\">websockets</span><span class=\"c-m\">==17.4</span>",
-      " + <span class=\"c-t\">yt-dlp</span><span class=\"c-m\">==2026.8.19</span>",
-      " + <span class=\"c-t\">yt-dlp-ejs</span><span class=\"c-m\">==0.8.0</span>",
       "Installed 2 executables: <span class=\"c-t\">agent-reach</span>, <span class=\"c-t\">aividi</span>"
      ],
-     "seconds": 1.4
+     "seconds": 0.8
     },
     {
      "cmd": "aividi setup --text",
@@ -38,14 +25,9 @@ window.DEMO_DATA = {
       "Probajte da kažete agentu:",
       "- „Koje su danas glavne vesti?“",
       "- „Nađi remote Python poslove u Srbiji.“",
-      "- „Koliki je danas kurs evra?“",
-      "",
-      "Instalirano ne znači i provereno uživo; još ništa nije testirano uživo.",
-      "Detaljniji status: `aividi doctor --text`",
-      "",
-      "Puni izveštaj je sačuvan: ~/.agent-reach/installation-report.md"
+      "- „Koliki je danas kurs evra?“"
      ],
-     "seconds": 0.3
+     "seconds": 0.4
     },
     {
      "cmd": "aividi doctor --text",
@@ -53,38 +35,13 @@ window.DEMO_DATA = {
      "lines": [
       "AIvidi 1.6.2",
       "",
-      "neprovereno  news              podrazumevani   aividi check news",
-      "neprovereno  factcheck         podrazumevani   aividi check factcheck",
-      "neprovereno  infostud          podrazumevani   aividi check infostud",
-      "neprovereno  startit           podrazumevani   aividi check startit",
-      "neprovereno  poslodavac        podrazumevani   aividi check poslodavac",
-      "neprovereno  joberty           podrazumevani   aividi check joberty",
-      "neprovereno  helloworld        podrazumevani   aividi check helloworld",
-      "neprovereno  startutfunds      podrazumevani   aividi check startutfunds",
-      "neprovereno  nekretnine        podrazumevani   aividi check nekretnine",
-      "neprovereno  struja            podrazumevani   aividi check struja",
-      "neprovereno  kurs              podrazumevani   aividi check kurs",
-      "neprovereno  vreme             podrazumevani   aividi check vreme",
-      "neprovereno  praznici          podrazumevani   aividi check praznici",
-      "neprovereno  sport             podrazumevani   aividi check sport",
-      "neprovereno  opendata          podrazumevani   aividi check opendata",
-      "nije dodat   kupujemprodajem   eksperimentalni aividi add kupujemprodajem",
-      "nije dodat   polovniautomobili eksperimentalni aividi add polovniautomobili",
-      "nije dodat   cene              eksperimentalni aividi add cene",
-      "nije dodat   tiktokcharts      eksperimentalni aividi add tiktokcharts",
-      "neprovereno  github            podrazumevani   aividi check github",
-      "neprovereno  youtube           podrazumevani   aividi check youtube",
-      "neprovereno  web               podrazumevani   aividi check web",
-      "neprovereno  hackernews        podrazumevani   aividi check hackernews",
-      "neprovereno  infoq             podrazumevani   aividi check infoq",
-      "neprovereno  packagehealth     podrazumevani   aividi check packagehealth",
-      "nije dodat   reddit            opcioni         aividi add reddit",
-      "nije dodat   linkedin          opcioni         aividi add linkedin",
-      "nije dodat   twitter           eksperimentalni aividi add twitter",
-      "nije dodat   facebook          eksperimentalni aividi add facebook",
-      "nije dodat   instagram         eksperimentalni aividi add instagram"
+      "radi         news              podrazumevani",
+      "radi         joberty           podrazumevani",
+      "radi         kurs              podrazumevani",
+      "radi         vreme             podrazumevani",
+      "radi         praznici          podrazumevani"
      ],
-     "seconds": 0.1
+     "seconds": 0.3
     }
    ]
   },
@@ -194,6 +151,20 @@ window.DEMO_DATA = {
     "   Firuven | Remote (Serbia)"
    ],
    "seconds": 0.3
+  },
+  "struja": {
+   "cmd": "aividi struja search Gružanska --day sutra --text",
+   "lang": "text",
+   "lines": [
+    "<span class=\"c-m\">Isključenja struje (EPS) · search · rezultati: 1 · 0.3 s</span>",
+    "<span class=\"c-m\">────────────────────────────────────────────────────────</span>",
+    "",
+    "<span class=\"c-n\">1. </span><span class=\"c-t\">Врачар — 2026-12-23 08:30–14:00</span>",
+    "   <span class=\"c-u\">https://elektrodistribucija.rs/planirana-iskljucenja-beograd/Dan_1_Iskljucenja.htm</span>",
+    "",
+    "   ГРУЖАНСКА: 16-18,8-10,12,20,24-36,11-27, ТОДОРА ОД СТАЛАЋА: 6-8,14-16, ЖИЧКА: 18-34,"
+   ],
+   "seconds": 0.6
   },
   "sport": {
    "cmd": "aividi sport team zvezda --sport fudbal --text",

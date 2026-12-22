@@ -36,11 +36,10 @@
         + "Linkovi su u izlazu iznad.",
     },
     {
-      id: "praznici", tab: "Praznici",
-      q: "Koji su sledeći neradni dani u Srbiji? Treba mi za planiranje.",
-      a: "Sledeći neradni dani su **1. i 2. januar 2027.** (Nova godina, državni praznik) i "
-        + "**7. januar 2027.** (Božić, verski praznik). Ako hoćeš, mogu da proverim kako se spajaju sa vikendom "
-        + "(`praznici bridges`).",
+      id: "joberty", tab: "Poslovi",
+      q: "Nađi mi remote Python poslove u Srbiji.",
+      a: "Na Joberty-ju trenutno ima **jedan** takav oglas: **Senior Data Engineer** u firmi Firuven, "
+        + "remote za Srbiju. Hoćeš da proverim i Infostud i Startit, i da uporedim plate sa HelloWorld-a?",
     },
     {
       id: "wage", tab: "Plate",
@@ -49,10 +48,18 @@
         + "raspon 768–4 257 € (srednja vrednost 2 322 €, uzorak od 36 plata).",
     },
     {
-      id: "joberty", tab: "Poslovi",
-      q: "Nađi mi remote Python poslove u Srbiji.",
-      a: "Na Joberty-ju trenutno ima **jedan** takav oglas: **Senior Data Engineer** u firmi Firuven, "
-        + "remote za Srbiju. Hoćeš da proverim i Infostud i Startit, i da uporedim plate sa HelloWorld-a?",
+      id: "struja", tab: "Struja",
+      q: "Da li sutra nestaje struje u Gružanskoj ulici?",
+      a: "Da — u **Gružanskoj ulici** (Vračar) sutra, 23. decembra, planirano je isključenje "
+        + "**08:30–14:00** (EPS Distribucija, planirani radovi). U istom zahvatu su i susedne ulice "
+        + "Todora od Stalaća i Žička.",
+    },
+    {
+      id: "praznici", tab: "Praznici",
+      q: "Koji su sledeći neradni dani u Srbiji? Treba mi za planiranje.",
+      a: "Sledeći neradni dani su **1. i 2. januar 2027.** (Nova godina, državni praznik) i "
+        + "**7. januar 2027.** (Božić, verski praznik). Ako hoćeš, mogu da proverim kako se spajaju sa vikendom "
+        + "(`praznici bridges`).",
     },
     {
       id: "sport", tab: "Sport",
@@ -70,7 +77,7 @@
     },
   ];
   // Static transcripts under the hero, in this order.
-  const GALLERY = ["wage", "praznici"];
+  const GALLERY = ["wage", "struja", "praznici"];
 
   const term = document.getElementById("demo");
   if (term) runTerminal(term);
@@ -483,6 +490,7 @@
           for (const part of n.textContent.split(/(\s+)/)) {
             if (!part) continue;
             if (/^\s+$/.test(part)) units.push(null);
+            else if (/^[.,;:!?…]+$/.test(part) && units.length && units[units.length - 1]) units[units.length - 1].t += part;
             else units.push({ t: part, em });
           }
         } else if (n.nodeType === 1) walk(n, em || n.tagName === "EM");
@@ -518,6 +526,8 @@
         inner.append(s);
         if (k < ws.length - 1) inner.append(document.createTextNode(" "));
       });
+      // keep a space at each line break so copied/read text stays whole
+      inner.append(document.createTextNode(" "));
       line.append(inner);
       h.append(line);
     });
