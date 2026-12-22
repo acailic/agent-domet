@@ -1,5 +1,5 @@
 /* AIvidi demo page: session replay, channel browser, copy — plus the paper
-   theme's intro curtain, custom cursor, iris canvas, magnetic pills and footer fill. */
+   theme's intro curtain, custom cursor, iris canvas and magnetic pills. */
 (() => {
   "use strict";
 
@@ -661,18 +661,10 @@
     }, 1000);
   }
 
-  // ---------- nav hides on the way down, returns on the way up; footer fill ----------
+  // ---------- nav hides on the way down, returns on the way up ----------
 
   function initNav() {
     const nav = document.querySelector(".nav");
-    const word = document.querySelector(".footer-word");
-    const fill = () => {
-      if (!word) return;
-      if (reduce) { word.style.setProperty("--fill", "100%"); return; }
-      const r = word.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * 0.85)));
-      word.style.setProperty("--fill", `${(p * 100).toFixed(1)}%`);
-    };
     let lastY = scrollY;
     addEventListener("scroll", () => {
       const y = scrollY;
@@ -681,10 +673,7 @@
         else if (y < lastY - 6 || y <= 320) nav.classList.remove("nav-hidden");
       }
       lastY = y;
-      fill();
     }, { passive: true });
-    addEventListener("resize", fill);
-    fill();
   }
 
   // ---------- headings reveal line by line ----------
