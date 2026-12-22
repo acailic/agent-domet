@@ -14,7 +14,7 @@ Set TypingSpeed 35ms
 
 # A clean, temporary home: no saved state, no update notice, nothing personal.
 Hide
-Type `export HOME="$(cd "$(mktemp -d)" && pwd -P)" PATH="$PWD/.venv/bin:$PATH" AGENT_REACH_LANG=sr AGENT_REACH_NO_UPDATE_CHECK=1 PS1='$ '`
+Type `export HOME="$(cd "$(mktemp -d)" && pwd -P)" PATH="$PWD/.venv/bin:$PATH" AIVIDI_LANG=sr AGENT_REACH_NO_UPDATE_CHECK=1 PS1='$ '`
 Enter
 Wait /^\$$/
 Type "clear"

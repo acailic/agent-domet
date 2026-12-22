@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Tests for the ``startutfunds`` channel (Serbian startup funding).
+"""Tests for the ``startupfunds`` channel (Serbian startup funding).
 
 Fixtures are modelled on real captures from inovacionifond.rs: the
 program index (``li.fid-menu-item`` links) and a program page (``<main>``
 with an h1, paragraphs, ul/li lists and a leaked PHP notice). Tests stub
-``startutfunds._fetch`` and the Exa call and verify parsing, error
+``startupfunds._fetch`` and the Exa call and verify parsing, error
 mapping and dispatcher wiring offline.
 """
 
@@ -12,8 +12,8 @@ from unittest.mock import patch
 
 import pytest
 
-from agent_reach.channels import startutfunds as sf
-from agent_reach.channels.startutfunds import StartutfundsChannel
+from agent_reach.channels import startupfunds as sf
+from agent_reach.channels.startupfunds import StartupfundsChannel
 from agent_reach.runtime.dispatch import run_action
 from agent_reach.runtime.result import BAD_INPUT, NOT_FOUND, UPSTREAM_BROKEN, ReachError
 
@@ -56,7 +56,7 @@ PROGRAM_PAGE = """
 
 
 def test_can_handle_matches_fid_hosts():
-    ch = StartutfundsChannel()
+    ch = StartupfundsChannel()
     assert ch.can_handle("https://www.inovacionifond.rs/lat/program/x") is True
     assert ch.can_handle("https://inovacionifond.rs/en/") is True
     for url in ["https://example.com", "https://inovacionifond.rs.evil.test/", ""]:
@@ -68,7 +68,7 @@ def test_can_handle_matches_fid_hosts():
 
 def test_programs_via_dispatcher():
     with patch.object(sf, "_fetch", return_value=INDEX_PAGE) as fetch:
-        out = run_action(StartutfundsChannel(), "programs", {})
+        out = run_action(StartupfundsChannel(), "programs", {})
     assert out["ok"] is True
     assert out["backend"] == "fid-index"
     assert fetch.call_args.args[0] == sf._FID_INDEX
@@ -80,7 +80,7 @@ def test_programs_via_dispatcher():
 def test_programs_empty_index_raises_upstream_broken():
     with patch.object(sf, "_fetch", return_value="<html><body>nothing</body></html>"):
         with pytest.raises(ReachError) as exc:
-            StartutfundsChannel()._programs(timeout=20)
+            StartupfundsChannel()._programs(timeout=20)
     assert exc.value.code == UPSTREAM_BROKEN
 
 
@@ -90,7 +90,7 @@ def test_programs_empty_index_raises_upstream_broken():
 def test_read_program_parses_content_and_drops_notice():
     with patch.object(sf, "_fetch", return_value=PROGRAM_PAGE):
         out = run_action(
-            StartutfundsChannel(),
+            StartupfundsChannel(),
             "read",
             {"target": "https://www.inovacionifond.rs/lat/program/serbia-ventures"},
         )
@@ -109,14 +109,14 @@ def test_read_program_parses_content_and_drops_notice():
 def test_read_program_rejects_foreign_hosts():
     with patch.object(sf, "_fetch") as fetch:
         with pytest.raises(ReachError) as exc:
-            StartutfundsChannel()._read_program(target="https://example.com/x", timeout=20)
+            StartupfundsChannel()._read_program(target="https://example.com/x", timeout=20)
     assert exc.value.code == BAD_INPUT
     fetch.assert_not_called()
 
 
 def test_read_program_rejects_non_program_urls():
     with pytest.raises(ReachError) as exc:
-        StartutfundsChannel()._read_program(
+        StartupfundsChannel()._read_program(
             target="https://www.inovacionifond.rs/lat/o-fondu/o-fondu", timeout=20
         )
     assert exc.value.code == BAD_INPUT
@@ -134,7 +134,7 @@ EXA_TEXT = (
 
 def test_search_filters_hosts_and_steers_objective():
     with patch("agent_reach.channels.web._exa_call", return_value=EXA_TEXT) as exa:
-        items = StartutfundsChannel()._search(query="fondovi", limit=5, timeout=20)
+        items = StartupfundsChannel()._search(query="fondovi", limit=5, timeout=20)
     assert [i["url"] for i in items] == [
         "https://www.inovacionifond.rs/lat/program",
         "https://startap.gov.rs/investiranje/",
@@ -148,5 +148,5 @@ def test_search_without_matching_results_raises_not_found():
         return_value="Title: Irrelevant\nURL: https://example.com/a\n",
     ):
         with pytest.raises(ReachError) as exc:
-            StartutfundsChannel()._search(query="ferrari", limit=5, timeout=20)
+            StartupfundsChannel()._search(query="ferrari", limit=5, timeout=20)
     assert exc.value.code == NOT_FOUND

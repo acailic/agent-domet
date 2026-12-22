@@ -3,7 +3,7 @@
 
 All tests stub the network layer (``nekretnine._fetch`` / ``_read_markdown`` /
 ``web._exa_call``) so shaping logic runs offline; the ``watch`` ledger is
-exercised against a tmp HOME so the real ~/.agent-reach is never touched.
+exercised against a tmp HOME so the real ~/.aividi is never touched.
 The live smoke test is ``aividi check nekretnine --text``.
 """
 
@@ -199,5 +199,5 @@ def test_watch_ledger_lives_under_reach_home(tmp_path, monkeypatch):
     ch = NekretnineChannel()
     with patch.object(nr_mod, "_fetch", return_value=SITEMAP_SAMPLE):
         ch._watch(limit=10, timeout=10)
-    state_path = tmp_path / ".agent-reach" / "state.json"
+    state_path = tmp_path / ".aividi" / "state.json"
     assert state_path.is_file()

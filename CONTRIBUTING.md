@@ -5,8 +5,8 @@ AIvidi (formerly Agent Reach / agent-domet) is the Serbian-first fork of [Pannia
 ## Development setup
 
 ```bash
-git clone https://github.com/<your-username>/agent-domet.git
-cd agent-domet
+git clone https://github.com/<your-username>/aividi.git
+cd aividi
 python -m venv .venv
 .venv/bin/pip install -c constraints.txt -e ".[dev]"
 ```
@@ -26,11 +26,11 @@ A channel is a `Channel` subclass in `agent_reach/channels/`, registered in `age
 - `name`, `description`, and `can_handle(url)` so `aividi read <url>` can route links to it.
 - `level`: `"default"` (works with no setup), `"optional"` (turned on with `aividi add`), or `"experimental"` (works but may break any time).
 - `actions`: a tuple of `Action`s. Each has a `name`, `help`, `params` (a tuple of `Param(name, help, required, type, default)`), and **ordered** `backends` as `(label, method name)` pairs. The dispatcher tries them in order and falls back on retryable errors. `live_test` holds the params `aividi check` uses; a backend passes when it returns at least one item. Slow actions can set `timeout`.
-- `tools` (optional): keys of `runtime.tools.TOOLS` that `aividi add` installs privately under `~/.agent-reach/tools/`. A tool with `tested` is installed at that version by `add` and `update`; other tools get the newest version allowed by `floor` (minimum version) and `exclude` (known-bad versions). Add a version to `exclude` in a release when an upstream release breaks.
+- `tools` (optional): keys of `runtime.tools.TOOLS` that `aividi add` installs privately under `~/.aividi/tools/`. A tool with `tested` is installed at that version by `add` and `update`; other tools get the newest version allowed by `floor` (minimum version) and `exclude` (known-bad versions). Add a version to `exclude` in a release when an upstream release breaks.
 - `prereqs` (optional): machine prerequisites (keys of `runtime.manage.PREREQS`: node, chrome, ffmpeg, uv) that `aividi add` installs by itself when missing, without an admin password.
 - Login, if the platform needs it:
   - `login_url`: page opened in the AIvidi browser by `aividi login`; the user logs in there.
-  - `session` + `login_argv`: a CLI tool whose own login runs with its state in `~/.agent-reach/sessions/<session>/`. `legacy_state` lists old locations `login --import-existing` may copy from.
+  - `session` + `login_argv`: a CLI tool whose own login runs with its state in `~/.aividi/sessions/<session>/`. `legacy_state` lists old locations `login --import-existing` may copy from.
 - `setup_problems()`: what still blocks the channel after its tools are installed (missing key, browser not set up). Shown by `aividi doctor`.
 
 Backend methods return items built with `make_item(...)` and raise `ReachError(code, message, hint=...)` with one of `NEED_SETUP`, `NEED_LOGIN`, `UPSTREAM_BROKEN`, `TIMEOUT`, `RATE_LIMITED`, `NOT_FOUND`, `BAD_INPUT`. Hints are written for the agent and must never tell it to log in for the user.
@@ -38,7 +38,7 @@ Backend methods return items built with `make_item(...)` and raise `ReachError(c
 Rules:
 
 - Never read a personal browser's Cookie database or log in on the user's behalf. A user may explicitly authorize a one-time, site-scoped import from a selected connected Browser Bridge profile or local state file. Do not retain a standing export grant or expose credential values.
-- Everything a channel stores lives under `~/.agent-reach/`.
+- Everything a channel stores lives under `~/.aividi/`.
 - Don't install anything globally; add the tool to `runtime.tools.TOOLS`.
 
 ## Dependency locking
@@ -80,7 +80,7 @@ The install guide (`docs/install.md`) installs this fork from `main`, so anythin
 
 1. On the release branch, with the needed logins and keys in place, run `python scripts/record_release_acceptance.py` until it prints `release_ready: True` (`--only <channel>` rechecks some channels and keeps the rest). Commit `.github/release-acceptance.json`. Any later change under `agent_reach/` invalidates it; the record is valid for 7 days.
 2. Set the version's date in `CHANGELOG.md`.
-3. Merge the PR, then immediately tag the merge commit (`git tag vX.Y.Z && git push origin vX.Y.Z`). The release workflow tests, checks the record, and publishes the release with `agent-reach.zip`, which the install and update guides point at. Until it finishes, the guides' download link does not work, so don't leave a gap.
+3. Merge the PR, then immediately tag the merge commit (`git tag vX.Y.Z && git push origin vX.Y.Z`). The release workflow tests, checks the record, and publishes the release with `aividi.zip`, which the install and update guides point at. Until it finishes, the guides' download link does not work, so don't leave a gap.
 
 ## Reporting issues
 
@@ -91,7 +91,7 @@ Include your OS, `aividi doctor --text`, `aividi check <channel> --text`, steps 
 ## Kratko na srpskom
 
 - Kanal je `Channel` podklasa u `agent_reach/channels/`, registrovana u `channels/__init__.py`, sa `level`, `actions` (`Action`/`Param`, uređena lista backend-a, `live_test`) i po potrebi `tools`, `prereqs` i podešavanjima za prijavu.
-- Alat nikad ne čita kolačiće iz vašeg ličnog pregledača i ne prijavljuje se umesto vas; sve što kanal čuva nalazi se u `~/.agent-reach/`.
+- Alat nikad ne čita kolačiće iz vašeg ličnog pregledača i ne prijavljuje se umesto vas; sve što kanal čuva nalazi se u `~/.aividi/`.
 - Pre spajanja novog kanala pokrenite `aividi check <kanal> --text` na svom računaru i nalepite izlaz u PR, uz unit testove u `tests/`.
 - Pre PR-a: `ruff check agent_reach tests`, `mypy agent_reach` i `pytest`. Commit poruke su na engleskom.
 - Svaka verzija u `CHANGELOG.md` počinje kratkim rezimeom za korisnike, na srpskom i na engleskom.

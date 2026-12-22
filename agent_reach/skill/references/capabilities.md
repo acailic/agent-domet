@@ -19,7 +19,7 @@
 | poslodavac | Stranice kompanija na HelloWorld.rs su javan HTML, a Joberty ima javni JSON API | `reviews` (utisci zaposlenih i iskustva sa intervjua, sa oba sajta ili `--source`), `search` kompanija, `read` stranice kompanije; ocena je skala samog sajta, a Joberty bez prijave daje samo dva najnovija utiska svake vrste |
 | joberty | Javni JSON API na `backend.joberty.com` | `search`/`latest`/`read`, sa filterima lokacije, oblasti, senioriteta i starosti oglasa |
 | helloworld | Stranice oglasa i plata su javne | `search`/`latest`/`read`/`wage`; `wage` daje statistiku jedne pozicije u EUR |
-| startutfunds | Stranice programa Fonda za inovacionu delatnost su javne | `programs`/`search`/`read`; privatni VC fondovi nemaju javnu bazu |
+| startupfunds | Stranice programa Fonda za inovacionu delatnost su javne | `programs`/`search`/`read`; privatni VC fondovi nemaju javnu bazu |
 | nekretnine | Sitemap najnovijih oglasa na 4zidi je javan | `search`/`latest`/`read`/`watch`; `latest` i `watch` pokrivaju samo 4zida |
 | struja | EPS Distribucija objavljuje planirana isključenja kao javne HTML tabele | `latest`/`search` po području, danu i ulici (latinica ili ćirilica); samo planirana isključenja, danas do +3 dana, pet područja; bez kvarova |
 | kurs | Kursna lista NBS je javna, sa CSV preuzimanjem za svaki dan | `rates`/`convert` za bilo koji dan do danas (vikendom važi poslednja lista); samo zvanični kurs NBS, bez kurseva banaka i menjačnica |

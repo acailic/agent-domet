@@ -1,4 +1,4 @@
-"""Run every declared channel action through the real `agent-reach` CLI and write the
+"""Run every declared channel action through the real `aividi` CLI and write the
 release acceptance record that `check_release_acceptance.py` (and the release workflow) require.
 
 Run on the maintainer's machine after the needed logins/keys are in place:
@@ -29,6 +29,13 @@ DEFAULT_OUT = ROOT / ".github" / "release-acceptance.json"
 
 #: Actions without a fixed live_test take their target from an earlier result in the same run.
 FROM_SEARCH = {
+    ("startit", "read"): ("latest", "target", None),
+    ("nekretnine", "watch"): (None, None, {"limit": 3}),
+    ("struja", "search"): (None, None, {"query": "Palilula", "limit": 3}),
+    ("vreme", "warnings"): (None, None, {"limit": 3}),
+    ("opendata", "read"): ("search", "target", None),
+    ("hackernews", "read"): ("top", "target", None),
+    ("packagehealth", "read"): ("vulns", "target", None),
     ("twitter", "tweets"): ("profile", None, {"username": "OpenAI", "limit": 2}),
     ("twitter", "thread"): ("search", "target", None),
     ("youtube", "transcribe"): (None, None, {"target": "https://www.youtube.com/watch?v=jNQXAC9IVRw"}),
@@ -86,15 +93,15 @@ def main() -> int:
                and old.get("source_sha256") == digest]
     data = state.load()
     for ch in channels:
-        if not manage.is_added(ch, data):
-            pending += [{"channel": ch.name, "action": a.name, "reason": f"not added: run `aividi add {ch.name}`"}
-                        for a in ch.actions]
-            print(f"{ch.name}: not added, skipped")
-            continue
+        added = manage.is_added(ch, data)
         first_url = {}
         for action in ch.actions:
+            if not added and not action.public_web:
+                pending.append({"channel": ch.name, "action": action.name,
+                                "reason": f"not added: run `aividi add {ch.name}`"})
+                continue
             params = dict(action.live_test or {})
-            if not action.live_test:
+            if action.live_test is None or (ch.name, action.name) == ("startit", "read"):
                 source, key, fixed = FROM_SEARCH.get((ch.name, action.name), (None, None, None))
                 if fixed:
                     params = dict(fixed)
@@ -105,7 +112,10 @@ def main() -> int:
                     pending.append({"channel": ch.name, "action": action.name, "reason": reason})
                     print(f"{ch.name}/{action.name}: skipped ({reason})")
                     continue
-            result = _run(_argv(ch, action, params))
+            args = _argv(ch, action, params)
+            if not added:
+                args += ["--backend", "public-web"]
+            result = _run(args)
             items = result.get("items") or []
             if items and items[0].get("url"):
                 first_url[action.name] = items[0]["url"]

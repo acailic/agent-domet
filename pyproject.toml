@@ -1,6 +1,6 @@
 [project]
-name = "agent-reach"
-version = "1.6.2"
+name = "aividi"
+version = "2.0.0"
 description = "The Serbian internet for AI agents: news, jobs and salaries, real estate, power outages, NBS exchange rates and open data through one CLI with JSON output."
 readme = "README.md"
 license = {text = "MIT"}

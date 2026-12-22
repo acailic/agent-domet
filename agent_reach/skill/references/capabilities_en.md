@@ -19,7 +19,7 @@ Read this when the user asks "what can it get" or "is the result complete", or w
 | poslodavac | HelloWorld.rs company pages are public HTML and Joberty has a public JSON API | `reviews` (employee reviews and interview experiences, from both sites or `--source`), company `search`, `read` of a company page; a rating is the site's own scale, and without a login Joberty gives only the two newest reviews of each type |
 | joberty | The public JSON API at `backend.joberty.com` | `search`/`latest`/`read`, with location, field, seniority and listing-age filters |
 | helloworld | Job and salary pages are public | `search`/`latest`/`read`/`wage`; `wage` gives one role's statistics in EUR |
-| startutfunds | The Innovation Fund program pages are public | `programs`/`search`/`read`; private VC funds have no public database |
+| startupfunds | The Innovation Fund program pages are public | `programs`/`search`/`read`; private VC funds have no public database |
 | nekretnine | The 4zida newest-listings sitemap is public | `search`/`latest`/`read`/`watch`; `latest` and `watch` cover 4zida only |
 | struja | EPS Distribucija publishes the planned outages as public HTML tables | `latest`/`search` by area, day and street (Latin or Cyrillic); planned outages only, today to +3 days, five areas; no unplanned faults |
 | kurs | The NBS exchange-rate list is public, with a CSV download for every day | `rates`/`convert` for any day up to today (on weekends the last list applies); official NBS rates only, no bank or exchange-office rates |

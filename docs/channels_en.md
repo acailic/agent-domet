@@ -124,7 +124,7 @@ aividi helloworld read https://www.helloworld.rs/posao/...
 
 Note: wages on the site are in EUR; `wage` returns the statistics of one role — the slug is sent as on the site (`senior-backend-developer`).
 
-### startutfunds — startup funding in Serbia
+### startupfunds — startup funding in Serbia
 
 Which funds and programs finance startups in Serbia — the official source (Innovation Fund of Serbia) plus search over the other sources.
 
@@ -133,12 +133,12 @@ Which funds and programs finance startups in Serbia — the official source (Inn
 - `read <url>` — a program page: funding amount, eligibility conditions, description and deadlines.
 
 ```bash
-aividi startutfunds programs
-aividi startutfunds read https://www.inovacionifond.rs/lat/program/serbia-ventures
-aividi startutfunds search "seed fond za startape"
+aividi startupfunds programs
+aividi startupfunds read https://www.inovacionifond.rs/lat/program/serbia-ventures
+aividi startupfunds search "seed fond za startape"
 ```
 
-Private VC funds (Fifth Quarter Ventures, Cyberfoils, Green Ventures…) have no public database; use `startutfunds search` or `web search` for those.
+Private VC funds (Fifth Quarter Ventures, Cyberfoils, Green Ventures…) have no public database; use `startupfunds search` or `web search` for those.
 
 ### nekretnine — real estate in Serbia (4zida.rs, CityExpert, nekretnine.rs)
 
@@ -147,7 +147,7 @@ Price and listing tracking for Serbian real estate, plus an alert primitive ("te
 - `search <query> [limit]` — listing search through Exa, scoped to `4zida.rs`, `cityexpert.rs` and `nekretnine.rs`.
 - `latest [limit]` — newest listings (the 4zida newest-ads sitemap, newest first; ~650 entries).
 - `read <url>` — the full ad: price (JSON-LD `Offer`), area, rooms, location and description. `nekretnine.rs` pages go through Jina Reader (the site sits behind DataDome).
-- `watch [limit] [query]` — the alert primitive: returns only listings the previous `watch` run has not seen. The first run baselines the sitemap and returns the current newest ads; seen URLs are kept in `~/.agent-reach/state.json` (`watch.nekretnine`). `query` filters on a URL substring (e.g. a city or `izdavanje`).
+- `watch [limit] [query]` — the alert primitive: returns only listings the previous `watch` run has not seen. The first run baselines the sitemap and returns the current newest ads; seen URLs are kept in `~/.aividi/state.json` (`watch.nekretnine`). `query` filters on a URL substring (e.g. a city or `izdavanje`).
 
 ```bash
 aividi nekretnine search "troiposoban stan Vračar" --limit 5

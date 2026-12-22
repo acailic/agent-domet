@@ -2,7 +2,7 @@
 """An Exa limit pauses Exa, not the channel that happened to call it.
 
 Several channels search through Exa's free hosted MCP (news, factcheck,
-nekretnine, startutfunds, helloworld, web) while their other actions read the
+nekretnine, startupfunds, helloworld, web) while their other actions read the
 sites directly (RSS, HTML, JSON). A limit reported by Exa is a limit of that
 shared provider: it pauses every Exa call for an hour, and leaves the
 channels' non-Exa actions working.

@@ -39,6 +39,9 @@ def _channels():
 
 
 def _channel(name: str):
+    from agent_reach.channels import canonical_name
+
+    name = canonical_name(name)
     ch = next((c for c in _channels() if c.name == name), None)
     if ch is None:
         valid = ", ".join(c.name for c in _channels())
@@ -147,6 +150,9 @@ def run_checks(names: Optional[List[str]] = None, timeout: float = 60.0, search_
 
     selected = _channels()
     if names:
+        from agent_reach.channels import canonical_name
+
+        names = [canonical_name(n) for n in names]
         unknown = set(names) - {c.name for c in selected}
         if unknown:
             raise ReachError(BAD_INPUT, f"unknown channel(s): {', '.join(sorted(unknown))}")
@@ -292,6 +298,7 @@ def _next_step(ch) -> Optional[str]:
 def add(name: str, *, allow_upgrade: bool = False) -> dict:
     """Install whatever the channel needs (prerequisites included), add it, describe existing-session reuse."""
     ch = _channel(name)
+    name = ch.name
     previously_added = is_added(ch)
     installed = _install_channel(ch, allow_upgrade=allow_upgrade)
     def save_channel(data):
@@ -326,6 +333,7 @@ def remove(name: str) -> dict:
     from .sessions import clear_session
 
     ch = _channel(name)
+    name = ch.name
     data = state.load()
     was_added = is_added(ch, data)
     if not was_added:
@@ -665,7 +673,7 @@ def migrate() -> dict:
     defaults = {c.name for c in _channels() if c.level == "default"}
     result = {
         "migrated": True,
-        "kept": "~/.agent-reach/config.yaml (keys and cookies unchanged)",
+        "kept": f"~/{state.root().name}/config.yaml (keys and cookies unchanged)",
         "suggested_channels": sorted(hints - defaults),
         "retired_channels": list(RETIRED_CHANNELS),
         "note": "Your own global tools were not removed. Browser login must be completed by the user in the Reach dedicated window.",
@@ -785,7 +793,7 @@ def install_method() -> str:
     try:
         from importlib.metadata import distribution
 
-        direct = distribution("agent-reach").read_text("direct_url.json") or "{}"
+        direct = distribution("aividi").read_text("direct_url.json") or "{}"
         if json.loads(direct).get("dir_info", {}).get("editable"):
             return "editable"
     except Exception:  # noqa: BLE001
@@ -803,7 +811,7 @@ def upgrade_command(version: str) -> List[str]:
     return ["uv", "tool", "install", "--force", _source(version)]
 
 
-UNINSTALL_PROGRAM = "uv tool uninstall agent-reach"
+UNINSTALL_PROGRAM = "uv tool uninstall aividi"
 
 
 def _ordered_tools(names) -> List[str]:
@@ -916,10 +924,10 @@ def _move_to_uv(info: dict) -> dict:
     actions = list(result.get("user_actions") or [])
     package = Path(__file__).resolve().parents[1]
     if package.exists():  # a copy the new one does not know about (pip --user, conda, ...)
-        gone = subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "agent-reach"],
+        gone = subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "aividi"],
                               capture_output=True, timeout=120).returncode == 0
         if not gone:
-            actions.append(f"Remove the old Agent Reach copy: `{sys.executable} -m pip uninstall agent-reach`.")
+            actions.append(f"Remove the old Agent Reach copy: `{sys.executable} -m pip uninstall aividi`.")
     found = shutil.which("aividi")
     if not found or os.path.realpath(found) != os.path.realpath(exe):
         actions.append("Open a new terminal so `aividi` runs the new version; if it still does not, "

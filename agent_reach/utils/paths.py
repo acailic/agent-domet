@@ -11,6 +11,15 @@ from contextlib import contextmanager
 from pathlib import Path
 
 
+def data_dir() -> Path:
+    """Keep existing installations in place, including absolute paths in tool venvs."""
+    home = home_dir()
+    current, legacy = home / ".aividi", home / ".agent-reach"
+    if not current.exists() and not current.is_symlink() and legacy.is_dir() and not legacy.is_symlink():
+        return legacy
+    return current
+
+
 class PrivatePathError(RuntimeError):
     """Raised when a private write could be redirected through a symlink."""
 
@@ -66,6 +75,16 @@ def ensure_no_symlink_path(path: str | Path, label: str = "path") -> Path:
     return target
 
 
+def set_private_mode(fd: int, mode: int) -> None:
+    """Give an open file or directory exactly `mode`; no chmod call when it already has it.
+
+    Some sandboxes refuse every chmod, even one that changes nothing (#684). A mode that
+    is still too open must be tightened, so there the refusal is raised.
+    """
+    if hasattr(os, "fchmod") and stat.S_IMODE(os.fstat(fd).st_mode) != mode:
+        os.fchmod(fd, mode)
+
+
 def make_private_dir(path: str | Path) -> Path:
     """Create a directory restricted to the current user where supported."""
     target = ensure_no_symlink_path(path, "private directory")
@@ -80,8 +99,7 @@ def make_private_dir(path: str | Path) -> Path:
         dir_fd = os.open(target, flags)
         try:
             ensure_no_symlink_path(target, "private directory")
-            if hasattr(os, "fchmod"):
-                os.fchmod(dir_fd, 0o700)
+            set_private_mode(dir_fd, 0o700)
         finally:
             os.close(dir_fd)
     return target
@@ -126,8 +144,8 @@ def atomic_write_private_text(
     )
     tmp_path = Path(tmp_name)
     try:
-        if sys.platform != "win32" and hasattr(os, "fchmod"):
-            os.fchmod(fd, stat.S_IRUSR | stat.S_IWUSR)
+        if sys.platform != "win32":
+            set_private_mode(fd, 0o600)
         handle = os.fdopen(fd, "w", encoding=encoding)
         fd = -1
         with handle:

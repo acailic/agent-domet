@@ -124,7 +124,7 @@ aividi helloworld read https://www.helloworld.rs/posao/...
 
 Napomena: plate na sajt su u EUR; `wage` vraća statistiku jedne pozicije — slug se šalje kao na sajtu (`senior-backend-developer`).
 
-### startutfunds — finansiranje startapa u Srbiji
+### startupfunds — finansiranje startapa u Srbiji
 
 Koji fondovi i programi daju novac startapima u Srbiji — zvanični izvor (Fond za inovacionu delatnost) plus pretraga ostalih izvora.
 
@@ -133,12 +133,12 @@ Koji fondovi i programi daju novac startapima u Srbiji — zvanični izvor (Fond
 - `read <url>` — stranica programa: iznos finansiranja, uslovi podobnosti, opis i rokovi.
 
 ```bash
-aividi startutfunds programs
-aividi startutfunds read https://www.inovacionifond.rs/lat/program/serbia-ventures
-aividi startutfunds search "seed fond za startape"
+aividi startupfunds programs
+aividi startupfunds read https://www.inovacionifond.rs/lat/program/serbia-ventures
+aividi startupfunds search "seed fond za startape"
 ```
 
-Private VC fondovi (Fifth Quarter Ventures, Cyberfoils, Green Ventures…) nemaju javnu bazu podataka; za njih koristite `startutfunds search` ili `web search`.
+Private VC fondovi (Fifth Quarter Ventures, Cyberfoils, Green Ventures…) nemaju javnu bazu podataka; za njih koristite `startupfunds search` ili `web search`.
 
 ### nekretnine — nekretnine u Srbiji (4zida.rs, CityExpert, nekretnine.rs)
 
@@ -147,7 +147,7 @@ Praćenje cena i oglasa za nekretnine, plus primitiv za upozorenja („javi mi s
 - `search <query> [limit]` — pretraga oglasa preko Exa-a, ograničena na `4zida.rs`, `cityexpert.rs` i `nekretnine.rs`.
 - `latest [limit]` — najnoviji oglasi (4zida sitemap najnovijih oglasa, newest first; ~650 zapisa).
 - `read <url>` — pun oglas: cena (JSON-LD `Offer`), kvadratura, sobe, lokacija i opis. Za `nekretnine.rs` stranice idu preko Jina Reader-a (sajt je iza DataDome-a).
-- `watch [limit] [query]` — alert primitiv: vraća samo oglase koje prethodni `watch` nije video. Prvi pokretaj postavlja osnovu i vraća trenutne najnovije oglase; viđeni URL-ovi se čuvaju u `~/.agent-reach/state.json` (`watch.nekretnine`). `query` filtrira po podnizu URL-a (npr. grad ili `izdavanje`).
+- `watch [limit] [query]` — alert primitiv: vraća samo oglase koje prethodni `watch` nije video. Prvi pokretaj postavlja osnovu i vraća trenutne najnovije oglase; viđeni URL-ovi se čuvaju u `~/.aividi/state.json` (`watch.nekretnine`). `query` filtrira po podnizu URL-a (npr. grad ili `izdavanje`).
 
 ```bash
 aividi nekretnine search "troiposoban stan Vračar" --limit 5

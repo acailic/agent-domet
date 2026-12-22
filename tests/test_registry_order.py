@@ -3,7 +3,7 @@
 from agent_reach.channels import ALL_CHANNELS
 
 SERBIAN_DEFAULT = ["news", "factcheck", "infostud", "startit", "poslodavac", "joberty", "helloworld",
-                   "startutfunds", "nekretnine", "struja", "kurs", "vreme", "praznici",
+                   "startupfunds", "nekretnine", "struja", "kurs", "vreme", "praznici",
                    "sport", "opendata"]
 SERBIAN_EXPERIMENTAL = ["kupujemprodajem", "polovniautomobili", "cene", "tiktokcharts"]
 GLOBAL = ["github", "youtube", "web", "hackernews", "infoq", "packagehealth", "reddit", "linkedin",

@@ -48,10 +48,10 @@ jobs:
           /tmp/smoke/bin/agent-reach version
           /tmp/smoke/bin/aividi channels > /dev/null
           # Fixed name so docs can always point at
-          # releases/latest/download/agent-reach.zip instead of a version number.
-          git archive --format=zip --prefix=agent-reach/ -o dist/agent-reach.zip HEAD
+          # releases/latest/download/aividi.zip instead of a version number.
+          git archive --format=zip --prefix=aividi/ -o dist/aividi.zip HEAD
           python -m venv /tmp/smoke-zip
-          /tmp/smoke-zip/bin/pip install --quiet dist/agent-reach.zip
+          /tmp/smoke-zip/bin/pip install --quiet dist/aividi.zip
           /tmp/smoke-zip/bin/aividi version
 
       - name: Release notes from CHANGELOG
@@ -69,4 +69,4 @@ jobs:
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes-file notes.md
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "AIvidi $GITHUB_REF_NAME" --notes-file notes.md

@@ -43,7 +43,7 @@ _PUBLIC_ACCESS: Dict[str, Pair] = {
     'helloworld': _pair(
         "Job and salary pages are public server-rendered HTML.",
         "Stranice oglasa i plata su javan HTML renderovan na serveru."),
-    'startutfunds': _pair(
+    'startupfunds': _pair(
         "The Innovation Fund program pages are public.",
         "Stranice programa Fonda za inovacionu delatnost su javne."),
     'nekretnine': _pair(
@@ -153,7 +153,7 @@ _CAPABILITY_LIMITS: Dict[str, List[Pair]] = {
     'helloworld': [_pair("`wage` returns one role's statistics in EUR, as the site publishes them.",
                          "`wage` vraća statistiku jedne pozicije u EUR, onako kako je sajt "
                          "objavljuje.")],
-    'startutfunds': [_pair("Private VC funds have no public database; use `search` or `web search`.",
+    'startupfunds': [_pair("Private VC funds have no public database; use `search` or `web search`.",
                            "Privatni VC fondovi nemaju javnu bazu; koristite `search` ili "
                            "`web search`.")],
     'nekretnine': [_pair("`latest` and `watch` cover 4zida only; CityExpert and nekretnine.rs are "
@@ -255,7 +255,7 @@ _QUICK_ACCESS: Dict[str, tuple] = {
     'startit': (_EVERYTHING, _NONE),
     'joberty': (_EVERYTHING, _NONE),
     'helloworld': (_EVERYTHING, _NONE),
-    'startutfunds': (_EVERYTHING, _NONE),
+    'startupfunds': (_EVERYTHING, _NONE),
     'nekretnine': (_EVERYTHING, _NONE),
     'struja': (_EVERYTHING, _NONE),
     'kurs': (_EVERYTHING, _NONE),
@@ -299,7 +299,7 @@ _DISPLAY_NAMES: Dict[str, Pair] = {
     'startit': _pair("Startit", "Startit"),
     'joberty': _pair("Joberty", "Joberty"),
     'helloworld': _pair("HelloWorld.rs", "HelloWorld.rs"),
-    'startutfunds': _pair("Startup funding", "Finansiranje startapa"),
+    'startupfunds': _pair("Startup funding", "Finansiranje startapa"),
     'nekretnine': _pair("Real estate", "Nekretnine"),
     'struja': _pair("Power outages (EPS)", "Isključenja struje (EPS)"),
     'kurs': _pair("Exchange rates (NBS)", "Kursna lista (NBS)"),

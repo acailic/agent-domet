@@ -42,7 +42,7 @@ The first line installs the newest code from `main`; it also adds the `aividi` c
 
 ## Upgrade from 1.5 or earlier
 
-1.6 is installed with uv; 1.5 was installed with pipx or pip. Tell the user: "This is a big upgrade. Your keys and settings are kept; I'm moving AIvidi to the new installer." Then:
+AIvidi 2.x is installed with uv; 1.5 was installed with pipx or pip. Tell the user: "This is a big upgrade. Your keys and settings are kept; I'm moving AIvidi to the new installer." Then:
 
 1. Install uv if it is missing (see step 0).
 2. Install 1.6:
@@ -50,7 +50,7 @@ The first line installs the newest code from `main`; it also adds the `aividi` c
    uv tool install --force https://github.com/acailic/aividi/archive/refs/heads/main.zip
    ```
 3. Open a new shell and check `aividi version` prints JSON. If it still prints the old line, run `uv tool update-shell`, open a new shell and check again.
-4. Run `aividi setup`. It keeps `~/.agent-reach/config.yaml`, removes the old Agent Reach 1.5 program (only that program, never the user's other tools) and refreshes the skill for every AI.
+4. Run `aividi setup`. It keeps `~/.agent-reach/config.yaml` when no `~/.aividi/` directory exists, removes the old Agent Reach 1.5 program (only that program, never the user's other tools) and refreshes the skill for every AI.
 5. Show `result.installation_report.summary` to the user as is (or `markdown` when there is no `summary`). It explains what changed and which old channels they can add back; the full table in `markdown` is for when the user asks for details.
 
 ## Later

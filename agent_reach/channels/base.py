@@ -59,7 +59,7 @@ class Channel(ABC):
     level: str = ""
     #: Unified actions this channel exposes.
     actions: Tuple[Action, ...] = ()
-    #: Tool whose login lives in ~/.agent-reach/sessions/<session>/ ("" = none).
+    #: Tool whose login lives in ~/.aividi/sessions/<session>/ ("" = none).
     session: str = ""
     #: Interactive command the user runs to log in (run with HOME = session dir).
     login_argv: Tuple[str, ...] = ()

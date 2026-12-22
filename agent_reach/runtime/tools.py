@@ -6,12 +6,12 @@ tools without `tested` use the newest version inside those limits. Existing user
 state.json records the version actually installed.
 
 Kinds:
-- pip / npm: private, under ~/.agent-reach/tools/<name>/ (own venv or npm
+- pip / npm: private, under ~/.aividi/tools/<name>/ (own venv or npm
   prefix). Never on the user's PATH; the user's own copy, if any, is untouched.
 - singleton (npm): can only exist once per machine (OpenCLI owns a fixed daemon
   port and a Chrome extension). A user copy inside the limits is used as is; an
   out-of-limits user copy is upgraded only with explicit consent; when missing
-  it is installed into ~/.agent-reach/tools/npm-global/ and recorded as ours.
+  it is installed into ~/.aividi/tools/npm-global/ and recorded as ours.
 - prerequisites (node, uv, ffmpeg, chrome): the system copy is used when there
   is one; otherwise a private copy is installed without an admin password.
 """

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """`--new`: return only the items an earlier run of the same request did not return.
 
-The ledger is ``~/.agent-reach/seen.json``, owner-only, registered for uninstall. It
+The ledger is ``~/.aividi/seen.json``, owner-only, registered for uninstall. It
 keeps, per request (channel, action and parameters except ``limit``), a short hash of
 every item it has returned; it never stores the query text, titles or URLs. The first
 run of a request returns everything and starts its record. Caps keep the file small:

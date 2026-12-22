@@ -108,7 +108,7 @@ def isolated_home(tmp_path, monkeypatch):
         return original_popen(argv, *args, **kwargs)
     monkeypatch.setattr(subprocess, "Popen", local_commands_only)
 
-    config_dir = home / ".agent-reach"
+    config_dir = home / ".aividi"
     monkeypatch.setattr(Config, "CONFIG_DIR", config_dir)
     monkeypatch.setattr(Config, "CONFIG_FILE", config_dir / "config.yaml")
     return home
@@ -117,4 +117,5 @@ def isolated_home(tmp_path, monkeypatch):
 @pytest.fixture(autouse=True)
 def english_ui(monkeypatch):
     """Tests assert English UI text whatever locale the machine runs; Serbian tests override."""
+    monkeypatch.delenv("AIVIDI_LANG", raising=False)
     monkeypatch.setenv("AGENT_REACH_LANG", "en")

@@ -12,7 +12,7 @@ Public pages only, no login, no API keys:
             Jina Reader (the Web channel's reader), like polovniautomobili.
   - watch:  the alert primitive — returns only listings that a previous
             `watch` run has not seen yet. Seen listing URLs live in
-            ~/.agent-reach/state.json under "watch.nekretnine"; the first
+            ~/.aividi/state.json under "watch.nekretnine"; the first
             run baselines the sitemap and returns the current newest ads.
 
 robots.txt status (checked 2026-12): 4zida.rs publishes an llms.txt for AI
@@ -412,6 +412,6 @@ class NekretnineChannel(Channel):
             raise ReachError(
                 NOT_FOUND,
                 "No new 4zida listings since the previous watch run",
-                hint="Run `watch` again later; the seen-ad ledger lives in ~/.agent-reach/state.json.",
+                hint="Run `watch` again later; the seen-ad ledger lives in ~/.aividi/state.json.",
             )
         return fresh[: max(1, limit)]

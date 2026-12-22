@@ -64,7 +64,7 @@ Agent dobija uputstvo (skill) koje mu kaže kada i kako da koristi AIvidi. Vi sa
 | „Da li je danas vazduh u Beogradu loš?“ | `aividi vreme air Beograd` |
 | „Kakvi su utisci zaposlenih o Endavi?“ | `aividi poslodavac reviews Endava --text` |
 | „Nađi otvorene podatke o budžetu Kragujevca.“ | `aividi opendata search "budžet Kragujevca"` |
-| „Ima li državnih fondova za moj startap?“ | `aividi startutfunds programs` |
+| „Ima li državnih fondova za moj startap?“ | `aividi startupfunds programs` |
 | „Prepiši mi titl sa ovog YouTube videa.“ | `aividi youtube subtitle <link> --lang sr` |
 | „Pročitaj mi ovaj članak: <link>“ | `aividi read <link>` |
 | „Šta se na Hacker News-u priča o Postgres backup-u?“ | `aividi hackernews search "postgres backup"` |
@@ -133,7 +133,7 @@ Dodajte `--new` bilo kojoj akciji i dobićete samo ono što isti upit ranije nij
 Prvo pokretanje vraća sve i pamti šta je videlo; svako sledeće vraća samo nove stavke, ili
 „Nema novih rezultata od prošlog puta.“ Isti upit znači isti kanal, akciju i parametre;
 `--limit` se ne računa. Pamte se samo skraćeni otisci (hash) linkova, u
-`~/.agent-reach/seen.json`, a ne upiti ni naslovi.
+`~/.aividi/seen.json`, a ne upiti ni naslovi.
 
 ```bash
 aividi joberty search python --new --text
@@ -315,9 +315,9 @@ primer `curl -O <link>`.
 ### 3.9 Novac za startap
 
 ```bash
-aividi startutfunds programs --timeout 60     # zvanični programi Fonda za inovacionu delatnost
-aividi startutfunds search "seed fond za startape" --text
-aividi startutfunds read https://www.inovacionifond.rs/lat/program/serbia-ventures
+aividi startupfunds programs --timeout 60     # zvanični programi Fonda za inovacionu delatnost
+aividi startupfunds search "seed fond za startape" --text
+aividi startupfunds read https://www.inovacionifond.rs/lat/program/serbia-ventures
 ```
 
 Sajt Fonda ume da odgovara sporo; ako dobijete `TIMEOUT`, ponovite sa većim `--timeout`.
@@ -397,7 +397,7 @@ Pogledajte `error.code` i `error.hint` u odgovoru:
 | `NEED_LOGIN` | potrebna je prijava | `aividi login <kanal>` — prijavljujete se **vi**, u prozoru koji se otvori |
 
 **Napomena o pretrazi:** akcije `search` u kanalima `news`, `factcheck`, `nekretnine`,
-`startutfunds` i `web` idu preko besplatnog Exa servisa, koji ima zajedničko ograničenje
+`startupfunds` i `web` idu preko besplatnog Exa servisa, koji ima zajedničko ograničenje
 broja upita. Kada se ono potroši, dobijate `RATE_LIMITED` sa porukom „Exa: You've hit Exa's
 free MCP rate limit“, a AIvidi tada **pauzira sve pretrage preko Exa-e na sat vremena**,
 u svim kanalima, bez trošenja novih upita. Ostale akcije (`latest`, `read`, `watch`) i kanali

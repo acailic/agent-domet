@@ -25,7 +25,7 @@ that prints exactly one JSON object per command so an AI agent never parses free
 | `agent_reach/runtime/result.py` | The JSON envelope, `ReachError`, error codes, `FINAL_CODES`, `make_item()`. |
 | `agent_reach/runtime/manage.py` | `setup`/`add`/`remove`/`doctor`/`update`/`configure`, skill placement, saved state. |
 | `agent_reach/runtime/browser.py`, `tools.py`, `sessions.py`, `state.py` | Shared browser, external tool installs, per-channel login sessions, state ledger. |
-| `agent_reach/runtime/i18n.py` | `ui_lang()` (Serbian or English, from `AGENT_REACH_LANG` or the locale) and `MESSAGES`, the short UI strings outside the report. |
+| `agent_reach/runtime/i18n.py` | `ui_lang()` (Serbian or English, from `AIVIDI_LANG` or the locale) and `MESSAGES`, the short UI strings outside the report. |
 | `agent_reach/channels/` | One module per platform; `base.py` defines `Channel`, `Action`, `Param`; `ALL_CHANNELS` in `__init__.py` is the registry. |
 | `agent_reach/backends/` | Adapters for external tools (OpenCLI, CloakBrowser). |
 | `agent_reach/skill/` | The agent-facing skill in two editions, `SKILL.md` (Serbian) and `SKILL_en.md`, that `aividi setup` places into agent skill directories; references are `name.md` and `name_en.md`. |

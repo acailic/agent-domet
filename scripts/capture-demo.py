@@ -75,7 +75,7 @@ DEMOS = {
     "infostud": ["infostud", "search", "medicinska sestra", "--limit", "4", "--text"],
     "startit": ["startit", "latest", "--senioritet", "senior", "--text"],
     "poslodavac": ["poslodavac", "reviews", "Endava", "--limit", "4", "--text"],
-    "startutfunds": ["startutfunds", "programs", "--text"],
+    "startupfunds": ["startupfunds", "programs", "--text"],
     "nekretnine": ["nekretnine", "watch", "--query", "izdavanje", "--limit", "3", "--text"],
     "vreme": ["vreme", "air", "Beograd", "--text"],
     "opendata": ["opendata", "search", "budžet", "--limit", "5", "--text"],
@@ -127,7 +127,7 @@ def record(cli: Path, args: list, home: str | None = None, keep=None, transform=
         home = os.path.realpath(tempfile.mkdtemp(prefix="agent-reach-demo-"))
     env.update(
         HOME=home,
-        AGENT_REACH_LANG="sr",
+        AIVIDI_LANG="sr",
         AGENT_REACH_NO_UPDATE_CHECK="1",
         FORCE_COLOR="1",
         COLUMNS=str(COLUMNS),
@@ -195,7 +195,7 @@ def record_install(cli: Path) -> dict:
             sys.exit(f"uv tool install: {proc.stderr.strip()[:500]}")
         uv_lines = [
             line for line in (proc.stdout + proc.stderr).split("\n")
-            if SGR.sub("", line).strip().startswith(("Resolved", "Installed", "+ agent-reach"))
+            if SGR.sub("", line).strip().startswith(("Resolved", "Installed", "+ aividi"))
         ]
         steps.append({
             "cmd": f"uv tool install {INSTALL_URL}",

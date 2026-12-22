@@ -22,7 +22,7 @@ import subprocess
 import sys
 from typing import Dict, List, Optional, Sequence, cast
 
-from agent_reach.channels import get_all_channels
+from agent_reach.channels import canonical_name, get_all_channels
 from agent_reach.channels.base import Action, Channel
 from agent_reach.utils.process import utf8_subprocess_env
 
@@ -47,7 +47,7 @@ _MANAGEMENT = (
 #: Budget for rebuilding a session after a native login exited 0 with no credential.
 _RECOVER_TIMEOUT = 30.0
 
-HELP_EN = """agent-reach — internet access for AI agents (JSON output; --text for people)
+HELP_EN = """aividi — internet access for AI agents (JSON output; --text for people)
 
 For agents:
   aividi channels                    list channels, actions, params
@@ -76,7 +76,7 @@ For the user:
   aividi uninstall [--dry-run]       remove everything AIvidi installed
 """
 
-HELP_SR = """agent-reach — pristup internetu za AI agente (JSON izlaz; --text za ljude)
+HELP_SR = """aividi — pristup internetu za AI agente (JSON izlaz; --text za ljude)
 
 Za agente:
   aividi channels                    lista kanala, akcija i parametara
@@ -120,7 +120,7 @@ def unified_channels() -> List[Channel]:
 
 
 def _channel(name: str) -> Optional[Channel]:
-    return next((ch for ch in unified_channels() if ch.name == name), None)
+    return next((ch for ch in unified_channels() if ch.name == canonical_name(name)), None)
 
 
 def _mgmt(action: str, fn, *args, **kwargs) -> int:

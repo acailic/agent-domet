@@ -1,12 +1,11 @@
 # -*- coding: utf-8 -*-
 """Configuration management for AIvidi.
 
-Stores settings in ~/.agent-reach/config.yaml. Reads never create files or
+Stores settings in ~/.aividi/config.yaml. Reads never create files or
 directories; the private directory is created only on the first write.
 """
 
 import os
-import stat
 import sys
 import tempfile
 from pathlib import Path
@@ -16,10 +15,11 @@ import yaml
 
 from agent_reach.utils.paths import (
     PrivatePathError,
+    data_dir,
     ensure_no_symlink_path,
-    home_dir,
     make_private_dir,
     read_small_text_no_follow,
+    set_private_mode,
 )
 
 _MAX_CONFIG_BYTES = 1024 * 1024
@@ -59,8 +59,8 @@ def _atomic_write_yaml(target: Path, data: dict) -> None:
     )
     tmp_path = Path(tmp_name)
     try:
-        if sys.platform != "win32" and hasattr(os, "fchmod"):
-            os.fchmod(fd, stat.S_IRUSR | stat.S_IWUSR)
+        if sys.platform != "win32":
+            set_private_mode(fd, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             yaml.safe_dump(
                 data,
@@ -76,8 +76,6 @@ def _atomic_write_yaml(target: Path, data: dict) -> None:
         # never follows the symlink into its target.
         _reject_symlink(target, "config file")
         os.replace(tmp_path, target)
-        if sys.platform != "win32":
-            os.chmod(target, stat.S_IRUSR | stat.S_IWUSR)
 
         # Persist the rename where directory fsync is supported.
         if sys.platform != "win32" and hasattr(os, "O_DIRECTORY"):
@@ -100,7 +98,7 @@ def _atomic_write_yaml(target: Path, data: dict) -> None:
 class Config:
     """Manages AIvidi configuration."""
 
-    CONFIG_DIR = home_dir() / ".agent-reach"
+    CONFIG_DIR = data_dir()
     CONFIG_FILE = CONFIG_DIR / "config.yaml"
 
 
@@ -151,7 +149,7 @@ class Config:
         if self.read_only:
             raise ConfigReadOnlyError("This config is read-only; it cannot be saved")
         self._ensure_dir()
-        if self.config_path == home_dir() / ".agent-reach" / "config.yaml":
+        if self.config_path == data_dir() / "config.yaml":
             from agent_reach.runtime import state
             state.remember_path(self.config_path, "configuration")
         _atomic_write_yaml(self.config_path, self.data)

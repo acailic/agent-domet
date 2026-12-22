@@ -11,7 +11,7 @@ window.DEMO_DATA = {
      "lines": [
       "<span class=\"c-m\">Resolved <span class=\"c-t\">14 packages</span></span> <span class=\"c-m\">in 65ms</span>",
       "<span class=\"c-m\">Installed <span class=\"c-t\">14 packages</span></span> <span class=\"c-m\">in 27ms</span>",
-      " + <span class=\"c-t\">agent-reach</span><span class=\"c-m\">==1.6.2 (from https://github.com/acailic/aividi/archive/refs/heads/main.zip)</span>",
+      " + <span class=\"c-t\">aividi</span><span class=\"c-m\">==2.0.0 (from https://github.com/acailic/aividi/archive/refs/heads/main.zip)</span>",
       "Installed 2 executables: <span class=\"c-t\">agent-reach</span>, <span class=\"c-t\">aividi</span>"
      ],
      "seconds": 0.5
@@ -20,7 +20,7 @@ window.DEMO_DATA = {
      "cmd": "aividi setup --text",
      "lang": "text",
      "lines": [
-      "AIvidi 1.6.2 — instalirani podrazumevani kanali: 21.",
+      "AIvidi 2.0.0 — instalirani podrazumevani kanali: 21.",
       "",
       "Probajte da kažete agentu:",
       "- „Koje su danas glavne vesti?“",
@@ -33,7 +33,7 @@ window.DEMO_DATA = {
      "cmd": "aividi doctor --text",
      "lang": "text",
      "lines": [
-      "AIvidi 1.6.2",
+      "AIvidi 2.0.0",
       "",
       "radi news podrazumevani",
       "radi joberty podrazumevani",
@@ -728,8 +728,8 @@ window.DEMO_DATA = {
    ],
    "seconds": 1.6
   },
-  "startutfunds": {
-   "cmd": "aividi startutfunds programs --text",
+  "startupfunds": {
+   "cmd": "aividi startupfunds programs --text",
    "lang": "text",
    "lines": [
     "<span class=\"c-m\">Finansiranje startapa · programs · rezultati: 14 · 0.2 s</span>",

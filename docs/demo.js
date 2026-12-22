@@ -134,7 +134,7 @@
         + "i nestali benefiti u krizi — jedan trenutni DevOps inženjer daje **2/5** i ne preporučuje firmu.",
     },
     {
-      id: "startutfunds", tab: "Fondovi",
+      id: "startupfunds", tab: "Fondovi",
       q: "Koje fondove i bespovratna sredstva mogu da dobijem za startap?",
       a: "Fond za inovacionu delatnost trenutno vodi **14 programa**: AI vaučeri, Inovaciona akademija, "
         + "Mini Grants, Matching Grants… Svaki link vodi na stranicu programa sa uslovima i rokovima.",
@@ -181,11 +181,11 @@
   // Tab order follows the story: install, the day's news and investigations, senior jobs and money,
   // then housing, cars, everyday life, and the raw JSON contract last.
   const TAB_ORDER = ["install", "vesti", "krikbirn", "factcheck", "news", "senior", "wage", "joberty",
-    "infostud", "startit", "poslodavac", "startutfunds", "podbara", "nekretnine", "polovniautomobili",
+    "infostud", "startit", "poslodavac", "startupfunds", "podbara", "nekretnine", "polovniautomobili",
     "kupujemprodajem", "kurs", "struja", "vreme", "praznici", "sport", "opendata", "json"];
   SCENES.sort((a, b) => TAB_ORDER.indexOf(a.id) - TAB_ORDER.indexOf(b.id));
   // Static transcripts under the hero, in this order.
-  const GALLERY = ["vesti", "startutfunds", "nekretnine", "polovniautomobili", "kupujemprodajem", "wage"];
+  const GALLERY = ["vesti", "startupfunds", "nekretnine", "polovniautomobili", "kupujemprodajem", "wage"];
 
   const term = document.getElementById("demo");
   const terminalApi = term ? runTerminal(term) : null;

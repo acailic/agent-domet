@@ -14,7 +14,7 @@ from typing import Dict, Optional
 LANGS = ("sr", "en")
 
 #: The explicit override, then the locale variables in order of precedence.
-_VARIABLES = ("AGENT_REACH_LANG", "LC_ALL", "LC_MESSAGES", "LANG")
+_VARIABLES = ("AIVIDI_LANG", "AGENT_REACH_LANG", "LC_ALL", "LC_MESSAGES", "LANG")
 
 #: A language code at the start of a locale value, not followed by another letter.
 _LANGUAGE = re.compile(r"(sr|en)(?![a-z])")
@@ -28,7 +28,7 @@ def _named(value: Optional[str]) -> Optional[str]:
 
 
 def ui_lang() -> str:
-    """'sr' or 'en': AGENT_REACH_LANG wins, then the locale; anything else is English."""
+    """'sr' or 'en': AIVIDI_LANG wins, then the locale; anything else is English."""
     for name in _VARIABLES:
         lang = _named(os.environ.get(name))
         if lang:

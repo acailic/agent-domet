@@ -29,7 +29,7 @@ from .praznici import PrazniciChannel
 from .reddit import RedditChannel
 from .sport import SportChannel
 from .startit import StartitChannel
-from .startutfunds import StartutfundsChannel
+from .startupfunds import StartupfundsChannel
 from .struja import StrujaChannel
 from .tiktokcharts import TikTokChartsChannel
 from .twitter import TwitterChannel
@@ -49,7 +49,7 @@ ALL_CHANNELS: List[Channel] = [
     PoslodavacChannel(),
     JobertyChannel(),
     HelloWorldChannel(),
-    StartutfundsChannel(),
+    StartupfundsChannel(),
     NekretnineChannel(),
     StrujaChannel(),
     KursChannel(),
@@ -75,8 +75,13 @@ ALL_CHANNELS: List[Channel] = [
 ]
 
 
+def canonical_name(name: str) -> str:
+    return "startupfunds" if name == "startutfunds" else name
+
+
 def get_channel(name: str) -> Optional[Channel]:
     """Get a channel by name."""
+    name = canonical_name(name)
     for ch in ALL_CHANNELS:
         if ch.name == name:
             return ch

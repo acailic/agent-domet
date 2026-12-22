@@ -64,7 +64,7 @@ The agent gets a skill that tells it when and how to use AIvidi. You just ask:
 | "Is the air in Belgrade bad today?" | `aividi vreme air Beograd` |
 | "What do employees say about Endava?" | `aividi poslodavac reviews Endava --text` |
 | "Find open data on the Kragujevac budget." | `aividi opendata search "budžet Kragujevca"` |
-| "Are there public funds for my startup?" | `aividi startutfunds programs` |
+| "Are there public funds for my startup?" | `aividi startupfunds programs` |
 | "Transcribe the subtitles of this YouTube video." | `aividi youtube subtitle <link> --lang sr` |
 | "Read this article for me: <link>" | `aividi read <link>` |
 | "What does Hacker News say about Postgres backups?" | `aividi hackernews search "postgres backup"` |
@@ -133,7 +133,7 @@ Add `--new` to any action and you get only what an earlier run of the same reque
 return. The first run returns everything and remembers what it saw; each later run returns only
 new items, or "Nothing new since the previous run." The same request means the same channel,
 action and parameters; `--limit` does not count. Only short fingerprints (hashes) of the links
-are kept, in `~/.agent-reach/seen.json`; queries and titles are not.
+are kept, in `~/.aividi/seen.json`; queries and titles are not.
 
 ```bash
 aividi joberty search python --new --text
@@ -316,9 +316,9 @@ tools, for example `curl -O <link>`.
 ### 3.9 Money for a startup
 
 ```bash
-aividi startutfunds programs --timeout 60     # official Innovation Fund programs
-aividi startutfunds search "seed fond za startape" --text
-aividi startutfunds read https://www.inovacionifond.rs/lat/program/serbia-ventures
+aividi startupfunds programs --timeout 60     # official Innovation Fund programs
+aividi startupfunds search "seed fond za startape" --text
+aividi startupfunds read https://www.inovacionifond.rs/lat/program/serbia-ventures
 ```
 
 The Fund's site can be slow; on `TIMEOUT`, retry with a larger `--timeout`.
@@ -397,7 +397,7 @@ Look at `error.code` and `error.hint` in the answer:
 | `NEED_SETUP` | the channel is not added | `aividi add <channel>` |
 | `NEED_LOGIN` | a login is needed | `aividi login <channel>`: **you** log in, in the window that opens |
 
-**About search:** `search` in the `news`, `factcheck`, `nekretnine`, `startutfunds` and `web`
+**About search:** `search` in the `news`, `factcheck`, `nekretnine`, `startupfunds` and `web`
 channels goes through Exa's free service, which has a shared query limit. When it runs out,
 you get `RATE_LIMITED` with the message "Exa: You've hit Exa's free MCP rate limit", and Agent
 Reach then **pauses every search through Exa for one hour**, in every channel, without

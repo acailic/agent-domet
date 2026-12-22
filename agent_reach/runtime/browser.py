@@ -1,6 +1,6 @@
 """The AIvidi dedicated browser.
 
-One Reach-owned profile under ~/.agent-reach/browser/profile is shared by all
+One Reach-owned profile under ~/.aividi/browser/profile is shared by all
 browser channels. CloakBrowser is preferred; installation/download failure falls
 back to installed Chrome. The existing watcher owns the browser, loads OpenCLI,
 and closes it after 600 seconds without use. Website adapters stay upstream.
@@ -29,7 +29,7 @@ from typing import Callable, Iterator, List, Optional
 from agent_reach.utils.paths import (
     PrivatePathError,
     atomic_write_private_text,
-    home_dir,
+    data_dir,
     make_private_dir,
     read_small_text_no_follow,
 )
@@ -75,7 +75,7 @@ _USER_AGENT = "agent-reach"
 
 
 def browser_root() -> Path:
-    return home_dir() / ".agent-reach" / "browser"
+    return data_dir() / "browser"
 
 
 def profile_dir() -> Path:

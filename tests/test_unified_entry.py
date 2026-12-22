@@ -8,7 +8,7 @@ import urllib.error
 import pytest
 
 from agent_reach.channels.base import Action, Channel, Param
-from agent_reach.channels.github import _parse_target
+from agent_reach.channels.github import GitHubChannel, _parse_target
 from agent_reach.channels.web import _parse_exa_text
 from agent_reach.channels.youtube import vtt_to_text
 from agent_reach.runtime import cli as unified
@@ -315,7 +315,9 @@ def test_vtt_to_text_accepts_standard_timing_separators_and_long_hours(timing):
     "target, expected",
     [
         ("yt-dlp/yt-dlp", ("yt-dlp", "yt-dlp", None)),
+        ("foo.bar/baz.qux", ("foo.bar", "baz.qux", None)),
         ("https://github.com/cli/cli.git", ("cli", "cli", None)),
+        ("https://github.com/foo.bar/baz.qux.git", ("foo.bar", "baz.qux", None)),
         ("https://github.com/cli/cli/issues/42", ("cli", "cli", 42)),
         ("https://github.com/cli/cli/pull/7?x=1", ("cli", "cli", 7)),
     ],
@@ -324,14 +326,46 @@ def test_github_target_forms(target, expected):
     assert _parse_target(target) == expected
 
 
-@pytest.mark.parametrize("bad", ["not a target", "https://gitlab.com/a/b/c/d", "a/b/c"])
+@pytest.mark.parametrize("bad", [
+    "not a target",
+    "https://gitlab.com/a/b/c/d",
+    "a/b/c",
+    "../zen",
+    "../user",
+    "../rate_limit",
+    "./zen",
+    ".../zen",
+    "octocat/..",
+    "octocat/.",
+    "octocat/...",
+    "../..",
+    "https://github.com/../zen",
+    "https://github.com/octocat/..",
+    "https://github.com/../cli/issues/1",
+    "%2e%2e/zen",
+    "octocat/%2e%2e",
+])
 def test_github_rejects_other_targets(bad):
     with pytest.raises(ReachError) as info:
         _parse_target(bad)
     assert info.value.code == "BAD_INPUT"
 
 
-# ── login state under ~/.agent-reach/sessions ──
+def test_github_read_rejects_dot_only_target_before_fetching():
+    calls = []
+
+    def fake_get(path, timeout, accept="x"):
+        calls.append(path)
+        raise AssertionError("getter must not run")
+
+    with pytest.raises(ReachError) as info:
+        GitHubChannel._read(fake_get, "../user", 5.0)
+    assert info.value.code == "BAD_INPUT"
+    assert calls == []
+
+
+
+# ── login state under ~/.aividi/sessions ──
 
 
 class SessionChannel(FakeChannel):
@@ -353,7 +387,7 @@ def test_session_env_points_tool_home_into_agent_reach(session_cli):
     from agent_reach.runtime.sessions import session_env
 
     env = session_env("fake-tool")
-    assert env["HOME"] == str(session_cli / ".agent-reach" / "sessions" / "fake-tool")
+    assert env["HOME"] == str(session_cli / ".aividi" / "sessions" / "fake-tool")
 
 
 def test_import_existing_copies_old_login_only_on_request(capsys, session_cli):
@@ -362,7 +396,7 @@ def test_import_existing_copies_old_login_only_on_request(capsys, session_cli):
     (old / "credential.json").write_text("{}")
     code, out = _run(capsys, ["login", "sess", "--import-existing"])
     assert code == 0
-    assert (session_cli / ".agent-reach" / "sessions" / "fake-tool" / ".fake-tool" / "credential.json").exists()
+    assert (session_cli / ".aividi" / "sessions" / "fake-tool" / ".fake-tool" / "credential.json").exists()
     assert old.exists(), "the original login is left untouched"
 
 
@@ -373,8 +407,8 @@ def test_logout_removes_only_that_session(capsys, session_cli):
     (session_dir("other") / "y").write_text("1")
     code, out = _run(capsys, ["logout", "sess"])
     assert code == 0 and out["items"] == [{"removed": True}]
-    assert not (session_cli / ".agent-reach" / "sessions" / "fake-tool").exists()
-    assert (session_cli / ".agent-reach" / "sessions" / "other" / "y").exists()
+    assert not (session_cli / ".aividi" / "sessions" / "fake-tool").exists()
+    assert (session_cli / ".aividi" / "sessions" / "other" / "y").exists()
 
 
 def test_login_rejects_channels_without_managed_login(capsys, session_cli):

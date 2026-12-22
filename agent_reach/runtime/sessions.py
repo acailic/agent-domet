@@ -1,9 +1,9 @@
-"""Login state for upstream tools, kept under ~/.agent-reach/sessions/<tool>/.
+"""Login state for upstream tools, kept under ~/.aividi/sessions/<tool>/.
 
 Command-line tools store their login in the user's home directory. We run
 each one with HOME pointed at its own session directory, so its login lives
 under AIvidi and nowhere else. Uninstall removes it with the rest of
-~/.agent-reach/.
+~/.aividi/.
 """
 
 from __future__ import annotations
@@ -11,11 +11,11 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from agent_reach.utils.paths import ensure_no_symlink_path, home_dir, make_private_dir
+from agent_reach.utils.paths import data_dir, ensure_no_symlink_path, home_dir, make_private_dir
 
 
 def sessions_root() -> Path:
-    return home_dir() / ".agent-reach" / "sessions"
+    return data_dir() / "sessions"
 
 
 def session_dir(tool: str) -> Path:

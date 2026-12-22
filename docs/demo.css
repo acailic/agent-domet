@@ -163,10 +163,7 @@ html:not(.js) .intro { display: none; }
 }
 .line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
 .line-in { display: block; }
-.js .display .line-in { transform: translateY(112%); }
-.js.is-loaded .display .line-in { animation: rise 1s var(--ease) forwards; }
-.js.is-loaded .display .line:nth-child(2) .line-in { animation-delay: 0.12s; }
-@keyframes rise { to { transform: none; } }
+.display .line { overflow: visible; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 56px; align-items: start; }
 .hero-copy { position: sticky; top: 96px; }
 .lead { font-size: 19px; line-height: 1.6; color: var(--ink-2); max-width: 42ch; }

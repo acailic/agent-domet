@@ -148,8 +148,8 @@ def _parse_program_page(page_html: str) -> dict:
     return {"title": title, "text": "\n".join(lines)}
 
 
-class StartutfundsChannel(Channel):
-    name = "startutfunds"
+class StartupfundsChannel(Channel):
+    name = "startupfunds"
     description = "Funding za startape u Srbiji — FID programi (zvanični fond), iznosi i uslovi, pretraga izvora finansiranja"
 
     level = "default"

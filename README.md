@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="#brzi-početak">Brzi početak</a> · <a href="#šta-pokriva">Šta pokriva</a> · <a href="docs/kanali.md">Kanali</a> · <a href="docs/tutorials.md">Tutorijali</a> · <a href="#bezbednost">Bezbednost</a> · <a href="docs/README_en.md">English</a>
+  <a href="https://acailic.github.io/aividi/">Sajt</a> · <a href="#brzi-početak">Brzi početak</a> · <a href="#šta-pokriva">Šta pokriva</a> · <a href="docs/kanali.md">Kanali</a> · <a href="docs/tutorials.md">Tutorijali</a> · <a href="#bezbednost">Bezbednost</a> · <a href="docs/README_en.md">English</a>
 </p>
 
 <p align="center">
@@ -17,7 +17,9 @@
 
 ---
 
-**AIvidi** (komanda: `aividi`; stari naziv `agent-reach` i dalje radi) daje AI agentima (Claude Code, Codex, Cursor…) pristup srpskim izvorima koje ugrađena web pretraga slabo pokriva. Pitate običnim rečima, a agent pokreće jednu komandu i dobija strukturiran JSON.
+**AIvidi** daje AI agentima (Claude Code, Codex, Cursor…) pristup srpskim izvorima koje ugrađena web pretraga slabo pokriva. Pitate običnim rečima, a agent pokreće jednu komandu i dobija strukturiran JSON.
+
+![AIvidi u terminalu: dnevni pregled, praznici i sport](docs/assets/demo.gif)
 
 - **15 srpskih kanala**, bez prijave i bez API ključa.
 - **Latinica i ćirilica** — isključenja struje, otvoreni podaci, vreme i pretraga poslova prihvataju oba pisma.
@@ -41,6 +43,8 @@
    - „Javi mi kad se pojavi novi stan za izdavanje.“
    - „Šta danas pišu KRIK i CINS?“
 
+Za instalaciju i nadogradnju koristite gornju poruku. Potreban je Python 3.10+ na Linuxu, macOS-u ili Windowsu. [Jezik, upravljanje i brisanje](docs/upravljanje.md).
+
 ## Šta pokriva
 
 | Šta vam treba | Kanal | Izvor |
@@ -57,7 +61,7 @@
 | Neradni dani, spajanje vikenda, školski raspusti | [`praznici`](docs/kanali.md#praznici--praznici-neradni-dani-i-školski-raspusti) | Zakon o praznicima, pravilnici o školskom kalendaru |
 | Rezultati i tabele: Zvezda, Partizan, reprezentacija | [`sport`](docs/kanali.md#sport--rezultati-raspored-i-tabele) | TheSportsDB |
 | Otvoreni podaci državnih organa | [`opendata`](docs/kanali.md#opendata--portal-otvorenih-podataka-datagovrs) | data.gov.rs |
-| Bespovratna sredstva i fondovi za startape | [`startutfunds`](docs/kanali.md#startutfunds--finansiranje-startapa-u-srbiji) | Fond za inovacionu delatnost, Startap Portal |
+| Bespovratna sredstva i fondovi za startape | [`startupfunds`](docs/kanali.md#startupfunds--finansiranje-startapa-u-srbiji) | Fond za inovacionu delatnost, Startap Portal |
 | Oglasi i polovni automobili | [`kupujemprodajem`](docs/kanali.md#kupujemprodajem--oglasnik-eksperimentalno) ⚠️ · [`polovniautomobili`](docs/kanali.md#polovniautomobili--polovni-automobili-eksperimentalno) ⚠️ | KupujemProdajem, Polovni automobili |
 | Poređenje cena u prodavnicama | [`cene`](docs/kanali.md#cene--poređenje-cena-u-prodavnicama-eksperimentalno) ⚠️ | Kliklak, Gigatron, Tehnomanija, KupujemProdajem |
 
@@ -68,8 +72,6 @@ Akcije, parametri i ograničenja svakog kanala: **[docs/kanali.md](docs/kanali.m
 **Svetski kanali:** web pretraga, YouTube (titlovi i transkript), GitHub, Hacker News, InfoQ i ranjivosti paketa rade odmah; Reddit, LinkedIn, X, Facebook i Instagram dodaju se po potrebi. [Ceo spisak](docs/kanali.md#dodatni-kanali-svetski).
 
 ## Primeri iz terminala
-
-![AIvidi u terminalu: dnevni pregled, praznici i sport](docs/assets/demo.gif)
 
 ```bash
 aividi struja search "Nemanjina" --day sutra --text       # isključenja struje po ulici
@@ -87,44 +89,6 @@ aividi joberty search python --new --text                 # samo ono što još n
 Oblik komande je uvek `aividi <kanal> <akcija> [argumenti]`, a `aividi channels` ispisuje sve kanale na vašoj instalaciji. Izlaz je jedan JSON objekat (`ok`, `items`, `error`).
 
 Gotovi recepti, dnevni pregled i automatska obaveštenja: **[Tutorijali](docs/tutorials.md)**.
-
-## Instalacija
-
-Pošaljite ovu poruku svom agentu:
-
-```
-Instaliraj AIvidi: https://raw.githubusercontent.com/acailic/aividi/main/docs/install.md
-```
-
-Ista poruka pokriva i instalaciju i nadogradnju. Agent sve radi sam; tokom procesa može da vas pita:
-
-- **Dozvola za izvršavanje komandi** — ako agent kaže da ne može da pokreće komande, uključite to u njegovim podešavanjima.
-- **uv** — mali alat za instalaciju CLI programa, bez administratorske lozinke. Ako ga nemate, agent ga prvo instalira i javi vam.
-- **Dodatni kanali** — posle instalacije agent prikazuje kratku potvrdu: koliko je podrazumevanih kanala instalirano, nekoliko primera šta da ga pitate i kako da proverite status. Šta još može da se doda i punu tabelu mogućnosti dobijate kad zatražite.
-
-Zahtevi: Python 3.10 ili noviji; macOS, Linux ili Windows.
-
-Izveštaj posle instalacije i uputstvo koje vaš agent dobija (skill) postoje na srpskom i engleskom. Podrazumevano prate jezik sistema: srpski za srpske sisteme, engleski za sve ostale. Jezik možete da odredite i promenljivom okruženja `AGENT_REACH_LANG=sr` ili `AGENT_REACH_LANG=en`. Skill je datoteka koju upisuju `aividi setup`, `update` i `skill link`, pa jezik izmenjen kasnije važi od sledećeg pokretanja neke od tih komandi.
-
-> ⚠️ Paket `agent-reach` na PyPI-ju nije ovaj projekat. Instalirajte isključivo preko `install.md` sa GitHub-a.
-
-## Upravljanje
-
-Sve što AIvidi instalira — alati kanala, prijave, podešavanja — nalazi se u `~/.agent-reach/`. Zato je svaka operacija jedna komanda:
-
-| Komanda | Šta radi |
-|---|---|
-| `aividi doctor --text` | status svih kanala i verzije alata (bez mreže) |
-| `aividi check --text` | uživo testira kanale; `--search` testira samo pretragu |
-| `aividi add <kanal>` | uključuje kanal i instalira njegove zavisnosti |
-| `aividi remove <kanal>` | isključuje kanal i briše alate i prijave koje koristi samo on |
-| `aividi login <kanal>` | otvara prozor za prijavu, koju obavljate sami |
-| `aividi logout <kanal>` | briše sačuvanu prijavu za taj kanal |
-| `aividi configure groq-key` | unos Groq ključa (za transkripciju) |
-| `aividi update` | nadograđuje program, alate kanala i skill |
-| `aividi uninstall --dry-run` | prikazuje šta bi bilo obrisano, pre brisanja |
-
-Agentu možete reći i običnim jezikom: „dodaj reddit", „pogledaj status AIvidi", „obriši prijavu za linkedin", „nadogradi AIvidi" — agent će to prevesti u odgovarajuću komandu.
 
 ## Kako radi
 
@@ -153,15 +117,11 @@ Primeri: `web read` prvo ide na Jina Reader, pa na Exa; `github` prvo pokušava 
 
 Više o sesijama i prijavama: [sessions.md](agent_reach/skill/references/sessions.md). Rešavanje problema: [troubleshooting.md](docs/troubleshooting.md).
 
-### Brisanje
-
-`aividi uninstall --dry-run` prvo prikazuje listu svega što bi bilo obrisano, a briše tek posle vaše potvrde. Briše se samo ono što je AIvidi instalirao — vaši fajlovi i pregledač ostaju netaknuti.
-
 ## Razvoj
 
 ```bash
 git clone https://github.com/acailic/aividi.git
-cd agent-domet
+cd aividi
 python3 -m venv .venv && source .venv/bin/activate
 pip install -c constraints.txt -e ".[dev]"
 pytest tests -q

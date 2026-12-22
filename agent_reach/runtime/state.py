@@ -1,4 +1,4 @@
-"""~/.agent-reach/state.json: which channels are added, which tools we installed, last checks.
+"""~/.aividi/state.json: which channels are added, which tools we installed, last checks.
 
     {
       "version": 1,
@@ -27,7 +27,7 @@ from typing import Callable, TypeVar
 from agent_reach.utils.paths import (
     PrivatePathError,
     atomic_write_private_text,
-    home_dir,
+    data_dir,
     make_private_dir,
     read_small_text_no_follow,
 )
@@ -37,7 +37,7 @@ T = TypeVar("T")
 
 
 def root() -> Path:
-    return home_dir() / ".agent-reach"
+    return data_dir()
 
 
 def state_path() -> Path:
@@ -63,6 +63,14 @@ def load() -> dict:
     data["skill"].setdefault("unlinked", [])
     if not isinstance(data.get("removed_defaults"), list):
         data["removed_defaults"] = []
+    for key in ("channels", "checks", "session_reuse"):
+        entries = data.get(key, {})
+        if isinstance(entries, dict) and "startutfunds" in entries:
+            entries.setdefault("startupfunds", entries.pop("startutfunds"))
+    if "startutfunds" in data["removed_defaults"]:
+        data["removed_defaults"].remove("startutfunds")
+        if "startupfunds" not in data["removed_defaults"]:
+            data["removed_defaults"].append("startupfunds")
     return data
 
 
