@@ -290,26 +290,59 @@ def test_read_refuses_encoded_forms_of_the_disallowed_paths(target):
 
 
 class _Response:
-    def __init__(self, status=200, location=None, text="<html>page</html>"):
+    def __init__(self, status=200, location=None, text="<html>page</html>", chunks=None):
         self.status_code = status
         self.headers = {"content-type": "text/html; charset=utf-8"}
         if location is not None:
             self.headers["location"] = location
         self.is_redirect = location is not None and status in (301, 302, 303, 307, 308)
-        self.text = text
-        self.content = text.encode()
+        self.chunks = chunks if chunks is not None else [text.encode()]
+        self.read = 0
         self.encoding = "utf-8"
+        self.closed = False
+
+    def iter_content(self, size):
+        for chunk in self.chunks:
+            self.read += 1
+            yield chunk
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.closed = True
+        return False
 
 
 def _requests(*responses):
     asked = []
 
     def get(url, **kwargs):
-        assert kwargs.get("allow_redirects") is False
+        assert kwargs.get("allow_redirects") is False and kwargs.get("stream") is True
         asked.append(url)
         return responses[len(asked) - 1]
 
     return get, asked
+
+
+def test_fetch_stops_reading_a_body_past_the_size_limit(monkeypatch):
+    monkeypatch.setattr(infoq, "_MAX_BYTES", 100)
+    huge = _Response(chunks=iter([b"x" * 60] * 1000))
+    get, _ = _requests(huge)
+    with patch.object(infoq.requests, "get", get):
+        with pytest.raises(ReachError) as refused:
+            infoq._fetch("https://www.infoq.com/news/2026/12/x/", 5)
+    assert refused.value.code == UPSTREAM_BROKEN
+    assert huge.read == 2 and huge.closed, "reading stops at the limit and the stream closes"
+
+
+def test_fetch_refuses_an_https_to_http_redirect():
+    get, asked = _requests(_Response(301, "http://www.infoq.com/news/2026/12/x/"))
+    with patch.object(infoq.requests, "get", get):
+        with pytest.raises(ReachError) as refused:
+            infoq._fetch("https://www.infoq.com/news/2026/12/x/", 5)
+    assert refused.value.code == BAD_INPUT and "http" in refused.value.message
+    assert len(asked) == 1
 
 
 def test_fetch_follows_redirects_that_stay_on_allowed_infoq_pages():

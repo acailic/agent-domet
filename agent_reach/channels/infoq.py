@@ -194,35 +194,59 @@ def _article_url(target: str) -> str:
 
 
 def _fetch(url: str, timeout: float) -> str:
-    """GET an InfoQ page, following redirects by hand so each hop passes `_checked_url`."""
+    """GET an InfoQ page, following redirects by hand so each hop passes `_checked_url`.
+
+    One deadline covers every hop and the body is read in chunks, so neither a slow
+    server nor an oversized (or highly compressed) body is held past the limits.
+    """
     budget = max(1.0, min(float(timeout), 30.0))
+    deadline = time.monotonic() + budget
     current = _checked_url(url)
     for _ in range(_MAX_REDIRECTS + 1):
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise ReachError(TIMEOUT, f"{current} did not answer in time")
         try:
-            resp = requests.get(current, headers={"User-Agent": _UA}, timeout=budget,
-                                allow_redirects=False)
+            resp = requests.get(current, headers={"User-Agent": _UA}, timeout=left,
+                                allow_redirects=False, stream=True)
         except requests.Timeout as exc:
             raise ReachError(TIMEOUT, f"{current} did not answer in time") from exc
         except requests.RequestException as exc:
             raise ReachError(UPSTREAM_BROKEN, f"network error: {exc}") from exc
-        if resp.is_redirect:
+        with resp:
+            if resp.is_redirect:
+                target = urljoin(current, resp.headers.get("location", ""))
+                if urlsplit(current).scheme == "https" and urlsplit(target).scheme != "https":
+                    raise ReachError(BAD_INPUT, "InfoQ redirected from https to plain http")
+                try:
+                    current = _checked_url(target)
+                except ReachError as exc:
+                    raise ReachError(BAD_INPUT, f"InfoQ redirected to a page Reach does not "
+                                                f"read: {exc.message}") from None
+                continue
+            if resp.status_code == 404:
+                raise ReachError(NOT_FOUND, f"HTTP 404: {current}")
+            if resp.status_code == 429:
+                raise ReachError(RATE_LIMITED, "HTTP 429 from InfoQ")
+            if resp.status_code >= 400:
+                raise ReachError(UPSTREAM_BROKEN, f"HTTP {resp.status_code}: {current}")
+            body = bytearray()
             try:
-                current = _checked_url(urljoin(current, resp.headers.get("location", "")))
-            except ReachError as exc:
-                raise ReachError(BAD_INPUT, f"InfoQ redirected to a page Reach does not read: "
-                                            f"{exc.message}") from None
-            continue
-        if resp.status_code == 404:
-            raise ReachError(NOT_FOUND, f"HTTP 404: {current}")
-        if resp.status_code == 429:
-            raise ReachError(RATE_LIMITED, "HTTP 429 from InfoQ")
-        if resp.status_code >= 400:
-            raise ReachError(UPSTREAM_BROKEN, f"HTTP {resp.status_code}: {current}")
-        if len(resp.content) > _MAX_BYTES:
-            raise ReachError(UPSTREAM_BROKEN, f"response from {current} exceeds {_MAX_BYTES} bytes")
-        if "charset" not in resp.headers.get("content-type", "").lower():
-            resp.encoding = "utf-8"
-        return resp.text
+                for chunk in resp.iter_content(65536):
+                    body += chunk
+                    if len(body) > _MAX_BYTES:
+                        raise ReachError(UPSTREAM_BROKEN,
+                                         f"response from {current} exceeds {_MAX_BYTES} bytes")
+                    if time.monotonic() > deadline:
+                        raise ReachError(TIMEOUT, f"{current} did not answer in time")
+            except requests.RequestException as exc:
+                raise ReachError(UPSTREAM_BROKEN, f"network error: {exc}") from exc
+            declared = "charset" in resp.headers.get("content-type", "").lower()
+            encoding = (resp.encoding if declared else None) or "utf-8"
+            try:
+                return bytes(body).decode(encoding, errors="replace")
+            except LookupError:
+                return bytes(body).decode("utf-8", errors="replace")
     raise ReachError(UPSTREAM_BROKEN, f"more than {_MAX_REDIRECTS} redirects from {url}")
 
 
