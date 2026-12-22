@@ -19,7 +19,7 @@
 
 **AIvidi** gives AI agents (Claude Code, Codex, Cursor…) access to Serbian sources that built-in web search covers poorly. You ask in plain words; the agent runs one command and gets structured JSON.
 
-![AIvidi in a terminal: daily briefing, holidays and sport](assets/demo.gif)
+![AIvidi in a terminal: planned power outages, salaries and long weekends](assets/demo.gif)
 
 - **15 Serbian channels**, no login and no API key.
 - **Latin and Cyrillic** — power outages, open data, weather and job search accept both scripts.

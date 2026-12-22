@@ -19,7 +19,7 @@
 
 **AIvidi** daje AI agentima (Claude Code, Codex, Cursor…) pristup srpskim izvorima koje ugrađena web pretraga slabo pokriva. Pitate običnim rečima, a agent pokreće jednu komandu i dobija strukturiran JSON.
 
-![AIvidi u terminalu: dnevni pregled, praznici i sport](docs/assets/demo.gif)
+![AIvidi u terminalu: isključenja struje, plate i produženi vikendi](docs/assets/demo.gif)
 
 - **15 srpskih kanala**, bez prijave i bez API ključa.
 - **Latinica i ćirilica** — isključenja struje, otvoreni podaci, vreme i pretraga poslova prihvataju oba pisma.
