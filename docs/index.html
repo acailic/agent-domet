@@ -39,7 +39,7 @@
     <nav class="nav-links" aria-label="Stranica">
       <a href="#demo">Demo</a>
       <a href="#kanali">Kanali</a>
-      <a href="#json">JSON</a>
+      <a href="#dodaj">Vaš kanal</a>
       <a href="#instalacija">Instalacija</a>
     </nav>
     <a class="pill pill-ghost" href="https://github.com/acailic/aividi">GitHub ↗</a>
@@ -74,7 +74,7 @@
 
     <div class="stage" id="demo" data-reveal>
       <div class="stage-meta">
-        <span class="live"><i aria-hidden="true"></i>Replay</span>
+        <button class="live" type="button" id="term-auto"><i aria-hidden="true"></i><span>Pauziraj</span></button>
         <span class="stage-title">Claude Code — ~/aividi</span>
         <span class="stage-date">snimljeno <span id="captured"></span></span>
       </div>
@@ -163,31 +163,16 @@
   </ul>
 </section>
 
-<section id="json" class="section wrap">
-  <div class="section-head" data-reveal>
-    <h2>Jedan JSON, <em>i kad ne uspe</em>.</h2>
-    <p class="sub">Isti oblik za svaki kanal. Skripta grana na <code>ok</code> ili na izlazni kod.</p>
-  </div>
-  <div class="contract">
-    <figure class="env">
-      <figcaption><code id="env-ok-cmd"></code><span class="exit is-ok">exit 0</span></figcaption>
-      <pre class="json" id="env-ok" tabindex="0" aria-label="JSON uspešne komande"></pre>
-    </figure>
-    <div class="env-side">
-      <figure class="env">
-        <figcaption><code id="env-err-cmd"></code><span class="exit is-err">exit 1</span></figcaption>
-        <pre class="json" id="env-err" tabindex="0" aria-label="JSON neuspele komande"></pre>
-      </figure>
-      <figure class="env">
-        <figcaption><code>aividi kurs convert 500 evra | jq '.items[0].raw.result'</code></figcaption>
-        <pre class="json" id="env-jq"></pre>
-      </figure>
-      <dl class="fields">
-        <div><dt>ok</dt><dd>Uspeh ili ne. Izlazni kod je 0 samo kad je <code>true</code>.</dd></div>
-        <div><dt>items</dt><dd><code>title</code>, <code>url</code>, <code>text</code> i sva polja izvora u <code>raw</code>.</dd></div>
-        <div><dt>error</dt><dd><code>code</code> za granu u kodu, <code>message</code> i <code>hint</code> za sledeći korak.</dd></div>
-        <div><dt>meta.attempts</dt><dd>Koji su izvori probani. Kad prvi padne, ide sledeći.</dd></div>
-      </dl>
+<section id="dodaj" class="section wrap">
+  <div class="extend">
+    <div class="section-head" data-reveal>
+      <h2>Fali vam kanal? <em>Lako ga dodate.</em></h2>
+      <p class="sub">AIvidi je otvoren i pravljen da se širi. Recite agentu koji sajt vam treba, a on dodaje kanal po uputstvu.</p>
+    </div>
+    <div class="ask">
+      <p class="ask-label">Poruka za vašeg agenta</p>
+      <p id="ask-msg">Dodaj u AIvidi kanal za [sajt]. Prati uputstvo: https://github.com/acailic/aividi/blob/main/CONTRIBUTING.md</p>
+      <button class="copy" type="button" data-copy="ask-msg">Kopiraj</button>
     </div>
   </div>
 </section>

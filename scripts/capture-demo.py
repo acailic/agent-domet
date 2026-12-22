@@ -117,9 +117,6 @@ CHANNELS = {
     "opendata": ["search", "budžet", "--limit", "3"],
     "startupfunds": ["programs"],
 }
-#: A real failure for the JSON contract section: the message names the valid actions.
-ERROR_EXAMPLE = ["vreme", "now", "Beograd"]
-
 #: SGR codes of runtime/presentation.py -> CSS class on docs/demo.css.
 SGR_CLASS = {"1;36": "n", "1": "t", "36": "u", "2": "m", "1;31": "e", "33": "l"}
 SGR = re.compile(r"\x1b\[([0-9;]*)m")
@@ -311,10 +308,6 @@ def record_channels(cli: Path, wanted: list, out: Path) -> None:
         }
         print(f"{name:18} {len(envelope['items'])} items")
     data["channels"] = {n: data["channels"][n] for n in CHANNELS if n in data["channels"]}
-    data["error"] = {
-        "cmd": " ".join([COMMAND, *ERROR_EXAMPLE]),
-        "json": json.dumps(run_json(cli, ERROR_EXAMPLE), ensure_ascii=False, indent=2),
-    }
     out.write_text(
         "// Recorded by scripts/capture-demo.py --channels; do not edit by hand.\n"
         f"window.CHANNEL_DATA = {json.dumps(data, ensure_ascii=False, indent=1)};\n",

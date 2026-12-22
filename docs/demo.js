@@ -1,4 +1,4 @@
-/* AIvidi demo page: session replay, channel browser, JSON contract, copy — plus the paper
+/* AIvidi demo page: session replay, channel browser, copy — plus the paper
    theme's intro curtain, custom cursor, iris canvas, magnetic pills and footer fill. */
 (() => {
   "use strict";
@@ -185,10 +185,14 @@
     "infostud", "startit", "poslodavac", "startupfunds", "podbara", "nekretnine", "polovniautomobili",
     "kupujemprodajem", "kurs", "struja", "vreme", "praznici", "sport", "opendata", "json"];
   SCENES.sort((a, b) => TAB_ORDER.indexOf(a.id) - TAB_ORDER.indexOf(b.id));
+  // Auto-play: reading time after an answer, and scenes it leaves to the reader.
+  const AUTO_SECONDS = 20;
+  const AUTO_PACE = 2; // how much slower it types while nobody has clicked
+  const AUTO_SKIP = ["install", "json"];
+
   const term = document.getElementById("demo");
   const terminalApi = term ? runTerminal(term) : null;
   initChannels();
-  initContract();
   initGet();
   initReveal();
   document.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", () => copy(btn)));
@@ -201,7 +205,7 @@
     initMagnetic();
   }
   const demoHash = startHash.match(/^#demo=([\w-]+)$/);
-  if (demoHash && terminalApi) terminalApi.play(demoHash[1]);
+  if (demoHash && demoHash[1] !== "install" && terminalApi) terminalApi.play(demoHash[1]);
   requestAnimationFrame(tick);
 
   // ---------- Claude Code session replay ----------
@@ -220,6 +224,11 @@
     let busy = false;
     let queued = null;
     const asked = new Map();
+    const autoBtn = document.getElementById("term-auto");
+    let auto = !reduce;
+    let idle = 0; // seconds since the last answer finished
+    const pause = (ms) => sleep(auto ? ms * AUTO_PACE : ms);
+    let onScreen = false;
 
     const buttons = SCENES.map((scene, i) => {
       const b = document.createElement("button");
@@ -227,7 +236,7 @@
       b.role = "tab";
       b.setAttribute("aria-selected", "false");
       b.innerHTML = `<span class="idx">${String(i + 1).padStart(2, "0")}</span><span class="label">${escapeHtml(scene.tab)}</span>`;
-      b.addEventListener("click", () => request(i));
+      b.addEventListener("click", () => choose(i));
       tabs.append(b);
       return b;
     });
@@ -251,7 +260,7 @@
       const n = e.key === "Home" ? 0 : e.key === "End" ? buttons.length - 1
         : (i + (e.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
       buttons[n].focus();
-      request(n);
+      choose(n);
     });
 
     body.addEventListener("click", (e) => {
@@ -271,6 +280,31 @@
     }, { passive: true });
     const scroll = () => { if (follow) body.scrollTop = body.scrollHeight; };
 
+    // A reader's own pick: link to it, and stop moving on so they can read the answer.
+    function choose(i) {
+      setAuto(false);
+      history.replaceState(null, "", `#demo=${SCENES[i].id}`);
+      request(i);
+    }
+
+    function setAuto(on) {
+      auto = on;
+      idle = 0;
+      autoBtn.classList.toggle("is-paused", !on);
+      autoBtn.lastElementChild.textContent = on ? "Pauziraj" : "Pusti nasumično";
+    }
+
+    // The next question is a random one not asked yet; after the last one the session starts over.
+    function playRandom() {
+      let left = SCENES.map((_, i) => i).filter((i) => !asked.has(i) && AUTO_SKIP.indexOf(SCENES[i].id) < 0);
+      if (!left.length) {
+        const last = current;
+        reset();
+        left = SCENES.map((_, i) => i).filter((i) => i !== last && AUTO_SKIP.indexOf(SCENES[i].id) < 0);
+      }
+      ask(left[Math.floor(Math.random() * left.length)], session);
+    }
+
     function request(i) {
       follow = true;
       if (asked.has(i)) {
@@ -286,6 +320,11 @@
     }
 
     function restart() {
+      reset();
+      ask(0, session);
+    }
+
+    function reset() {
       session += 1;
       asked.clear();
       busy = false;
@@ -293,7 +332,7 @@
       current = -1;
       buttons.forEach((b) => b.classList.remove("is-asked"));
       body.replaceChildren(welcome());
-      ask(0, session);
+      follow = true;
     }
 
     async function ask(i, token) {
@@ -301,8 +340,8 @@
       const demo = data.demos[scene.id];
       if (!demo) return;
       busy = true;
+      idle = 0;
       current = i;
-      history.replaceState(null, "", `#demo=${scene.id}`);
       buttons.forEach((b, k) => b.setAttribute("aria-selected", String(k === i)));
       tabs.scrollTo({ left: Math.max(0, buttons[i].offsetLeft - 24), behavior: reduce ? "auto" : "smooth" });
       body.querySelectorAll(".cc-input").forEach((idle) => idle.remove());
@@ -316,9 +355,9 @@
         for (const ch of scene.q) {
           if (token !== session) return;
           typed.textContent += ch;
-          await sleep(10 + Math.random() * 22);
+          await pause(10 + Math.random() * 22);
         }
-        await sleep(380);
+        await pause(380);
       }
       if (token !== session) return;
 
@@ -334,7 +373,7 @@
       const frames = "✢✳✶✻✽";
       let f = 0;
       const spin = setInterval(() => { think.firstChild.textContent = frames[f = (f + 1) % frames.length]; }, 110);
-      await sleep(reduce ? 0 : 900);
+      await pause(reduce ? 0 : 900);
       clearInterval(spin);
       if (token !== session) return;
       think.remove();
@@ -345,12 +384,12 @@
         const running = el('<div class="cc-out"><span class="hook">⎿</span>Running…</div>');
         body.append(running);
         scroll();
-        await sleep(reduce ? 0 : 650);
+        await pause(reduce ? 0 : 650);
         if (token !== session) return;
         running.remove();
         body.append(output(step));
         scroll();
-        await sleep(reduce ? 0 : 450);
+        await pause(reduce ? 0 : 450);
         if (token !== session) return;
       }
 
@@ -365,7 +404,7 @@
           acc += word;
           text.innerHTML = markdown(acc);
           scroll();
-          if (word.trim()) await sleep(28);
+          if (word.trim()) await pause(28);
         }
       }
       body.append(el('<div class="cc-input"><span class="gt">&gt;</span><span class="txt"></span><span class="cc-cursor"></span></div>'));
@@ -377,6 +416,23 @@
         ask(next, token);
       }
     }
+
+    // Move on by itself while nobody touches the terminal; any click in it stops that for good.
+    term.addEventListener("click", (e) => { if (!autoBtn.contains(e.target)) setAuto(false); });
+    autoBtn.addEventListener("click", () => {
+      setAuto(!auto);
+      if (auto && !busy) playRandom();
+    });
+    setAuto(auto);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((es) => { onScreen = es[es.length - 1].isIntersecting; }, { threshold: 0.25 }).observe(term);
+    }
+    setInterval(() => {
+      if (!auto || busy || current < 0 || !onScreen || document.hidden) return;
+      if (!follow || document.activeElement === body || body.contains(getSelection()?.focusNode) && !getSelection().isCollapsed) return;
+      idle += 1;
+      if (idle >= AUTO_SECONDS) playRandom();
+    }, 1000);
 
     // First question once the terminal is on screen.
     body.append(welcome());
@@ -492,21 +548,6 @@
     return text.split("\n").map((line) => highlightJson(escapeHtml(line))).join("\n");
   }
 
-  // ---------- JSON contract: one recorded success, one recorded failure ----------
-
-  function initContract() {
-    const ok = channelData.channels.kurs;
-    const err = channelData.error;
-    if (!ok || !err || !document.getElementById("env-ok")) return;
-    const fill = (id, rec) => {
-      document.getElementById(`${id}-cmd`).textContent = rec.cmd;
-      document.getElementById(id).innerHTML = jsonHtml(rec.json);
-    };
-    fill("env-ok", ok);
-    fill("env-err", err);
-    document.getElementById("env-jq").innerHTML = jsonHtml(String(JSON.parse(ok.json).items[0].raw.result));
-  }
-
   // ---------- hero install box: shell commands or the message for an agent ----------
 
   function initGet() {
@@ -532,7 +573,7 @@
       if (m[1]) {
         out += m[2]
           ? `<span class="j-k">${escapeHtml(m[1])}</span>${m[2]}`
-          : `<span class="j-s">${escapeHtml(m[1])}</span>`;
+          : `<span class="j-s${m[1].startsWith('"http') ? " j-url" : ""}">${escapeHtml(m[1])}</span>`;
       } else if (m[3]) out += `<span class="j-b">${m[3]}</span>`;
       else out += `<span class="j-n">${escapeHtml(m[4])}</span>`;
       last = m.index + m[0].length;
