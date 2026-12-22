@@ -270,3 +270,76 @@ def test_dispatcher_envelope_defaults_and_validation():
     assert read.public_web == ("infoq.com",)
     for action in channel.actions:
         assert action.live_test, action.name
+
+
+@pytest.mark.parametrize("target", [
+    "https://www.infoq.com/%63n/news/2026/12/x/",      # percent-encoded /cn/
+    "https://www.infoq.com/./cn/news/2026/12/x/",      # dot segment
+    "https://www.infoq.com//cn/news/2026/12/x/",       # doubled slash
+    "https://www.infoq.com/news/../cn/news/x/",        # parent segment
+    "https://www.infoq.com/CN/news/2026/12/x/",        # case variant of a disallowed prefix
+    "https://www.infoq.com/news%2F..%2Fcn/x/",         # encoded slashes
+])
+def test_read_refuses_encoded_forms_of_the_disallowed_paths(target):
+    fake, seen = _fetcher(ARTICLE)
+    with patch.object(infoq, "_fetch", fake):
+        with pytest.raises(ReachError) as refused:
+            InfoqChannel()._read_article(target=target, timeout=5)
+    assert refused.value.code == BAD_INPUT
+    assert seen == []
+
+
+class _Response:
+    def __init__(self, status=200, location=None, text="<html>page</html>"):
+        self.status_code = status
+        self.headers = {"content-type": "text/html; charset=utf-8"}
+        if location is not None:
+            self.headers["location"] = location
+        self.is_redirect = location is not None and status in (301, 302, 303, 307, 308)
+        self.text = text
+        self.content = text.encode()
+        self.encoding = "utf-8"
+
+
+def _requests(*responses):
+    asked = []
+
+    def get(url, **kwargs):
+        assert kwargs.get("allow_redirects") is False
+        asked.append(url)
+        return responses[len(asked) - 1]
+
+    return get, asked
+
+
+def test_fetch_follows_redirects_that_stay_on_allowed_infoq_pages():
+    get, asked = _requests(_Response(301, "/news/2026/12/y/"), _Response(text="done"))
+    with patch.object(infoq.requests, "get", get):
+        assert infoq._fetch("https://www.infoq.com/news/2026/12/x/", 5) == "done"
+    assert asked == ["https://www.infoq.com/news/2026/12/x/", "https://www.infoq.com/news/2026/12/y/"]
+
+
+@pytest.mark.parametrize("location", [
+    "http://169.254.169.254/latest/meta-data/",
+    "http://localhost:8000/",
+    "https://example.com/",
+    "https://www.infoq.com/cn/news/x/",
+    "https://www.infoq.com/%63n/news/x/",
+])
+def test_fetch_refuses_redirects_off_infoq_or_onto_disallowed_paths(location):
+    get, asked = _requests(_Response(302, location), _Response(text="secret"))
+    with patch.object(infoq.requests, "get", get):
+        with pytest.raises(ReachError) as refused:
+            infoq._fetch("https://www.infoq.com/news/2026/12/x/", 5)
+    assert refused.value.code == BAD_INPUT
+    assert len(asked) == 1, "the redirect target is never requested"
+
+
+def test_fetch_stops_after_a_few_redirects():
+    loop = [_Response(302, "/news/2026/12/x/") for _ in range(5)]
+    get, asked = _requests(*loop)
+    with patch.object(infoq.requests, "get", get):
+        with pytest.raises(ReachError) as refused:
+            infoq._fetch("https://www.infoq.com/news/2026/12/x/", 5)
+    assert refused.value.code == UPSTREAM_BROKEN
+    assert len(asked) == infoq._MAX_REDIRECTS + 1

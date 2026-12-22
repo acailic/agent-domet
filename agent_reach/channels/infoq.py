@@ -10,20 +10,28 @@ the author and ``datePublished``. robots.txt (checked 2026-12-21): the feed
 host serves no rules, www.infoq.com allows the article paths, disallows a few
 prefixes and asks for ``Crawl-delay: 3``; `read` makes one request per call,
 refuses the disallowed prefixes and keeps three seconds between article reads
-in one process.
+in one process. Paths must be canonical (no percent-encoding, dot segments or
+doubled slashes) so an encoded form cannot slip past the prefix check, and
+redirects are followed by hand: every hop must stay on infoq.com and pass the
+same check.
 """
 
 import html as html_lib
 import json
+import posixpath
 import re
 import time
 import xml.etree.ElementTree as ET
 from typing import Optional
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlsplit, urlunsplit
+
+import requests
 
 from agent_reach.runtime.result import (
     BAD_INPUT,
     NOT_FOUND,
+    RATE_LIMITED,
+    TIMEOUT,
     UPSTREAM_BROKEN,
     ReachError,
     make_item,
@@ -32,10 +40,11 @@ from agent_reach.utils.url import host_matches, normalize_public_http_url
 
 from .base import Action, Channel, Param
 from .news import (
+    _MAX_BYTES,
     _OG_TITLE_RE,
     _PAGE_TITLE_RE,
+    _UA,
     _extract_article_text,
-    _fetch,
     _rss_to_iso,
 )
 
@@ -45,6 +54,8 @@ _DISALLOWED = (
     "/metrics/ajaxMetricsLogAction.action", "/fr/Flash", "/br/Decorators", "/jp/Flash",
     "/social/", "/cn/", "/url/", "/vendorcontent/", "/scripts/",
 )
+_DISALLOWED_FOLDED = tuple(prefix.casefold() for prefix in _DISALLOWED)
+_MAX_REDIRECTS = 3
 #: The same robots.txt asks for Crawl-delay: 3.
 _CRAWL_DELAY = 3.0
 _DC = "{http://purl.org/dc/elements/1.1/}"
@@ -149,18 +160,70 @@ def _article_text(html_text: str) -> str:
     return html_lib.unescape(_extract_article_text(html_text[match.start():end]))
 
 
-def _article_url(target: str) -> str:
+def _canonical_path(path: str) -> str:
+    """The path a server resolves: percent-decoded, slashes squashed, dot segments gone."""
+    if not path:
+        return path
+    squashed = re.sub(r"/{2,}", "/", unquote(path))
+    canonical = posixpath.normpath(squashed)
+    if squashed.endswith("/") and canonical != "/":
+        canonical += "/"
+    return canonical
+
+
+def _checked_url(url: str) -> str:
+    """A public infoq.com URL whose canonical path robots.txt allows; else BAD_INPUT."""
     try:
-        url = normalize_public_http_url(target)
+        url = normalize_public_http_url(url)
     except ValueError:
         raise ReachError(BAD_INPUT, "target must be a public http(s) URL") from None
     if not host_matches(url, "infoq.com"):
         raise ReachError(BAD_INPUT, "Expected an infoq.com article URL")
-    url = _clean_link(url)
     path = urlsplit(url).path
-    if path.startswith(_DISALLOWED):
+    canonical = _canonical_path(path)
+    if canonical != path:
+        raise ReachError(BAD_INPUT, "Use the article URL as InfoQ links it: no encoded "
+                                    "characters, dot segments or doubled slashes in the path")
+    if canonical.casefold().startswith(_DISALLOWED_FOLDED):
         raise ReachError(BAD_INPUT, f"infoq.com robots.txt disallows pages under {path}")
     return url
+
+
+def _article_url(target: str) -> str:
+    return _checked_url(_clean_link(_checked_url(target)))
+
+
+def _fetch(url: str, timeout: float) -> str:
+    """GET an InfoQ page, following redirects by hand so each hop passes `_checked_url`."""
+    budget = max(1.0, min(float(timeout), 30.0))
+    current = _checked_url(url)
+    for _ in range(_MAX_REDIRECTS + 1):
+        try:
+            resp = requests.get(current, headers={"User-Agent": _UA}, timeout=budget,
+                                allow_redirects=False)
+        except requests.Timeout as exc:
+            raise ReachError(TIMEOUT, f"{current} did not answer in time") from exc
+        except requests.RequestException as exc:
+            raise ReachError(UPSTREAM_BROKEN, f"network error: {exc}") from exc
+        if resp.is_redirect:
+            try:
+                current = _checked_url(urljoin(current, resp.headers.get("location", "")))
+            except ReachError as exc:
+                raise ReachError(BAD_INPUT, f"InfoQ redirected to a page Reach does not read: "
+                                            f"{exc.message}") from None
+            continue
+        if resp.status_code == 404:
+            raise ReachError(NOT_FOUND, f"HTTP 404: {current}")
+        if resp.status_code == 429:
+            raise ReachError(RATE_LIMITED, "HTTP 429 from InfoQ")
+        if resp.status_code >= 400:
+            raise ReachError(UPSTREAM_BROKEN, f"HTTP {resp.status_code}: {current}")
+        if len(resp.content) > _MAX_BYTES:
+            raise ReachError(UPSTREAM_BROKEN, f"response from {current} exceeds {_MAX_BYTES} bytes")
+        if "charset" not in resp.headers.get("content-type", "").lower():
+            resp.encoding = "utf-8"
+        return resp.text
+    raise ReachError(UPSTREAM_BROKEN, f"more than {_MAX_REDIRECTS} redirects from {url}")
 
 
 def _wait_turn() -> None:
