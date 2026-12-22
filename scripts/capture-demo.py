@@ -29,6 +29,8 @@ DEFAULT_CLI = next(
     p for p in (ROOT / ".venv" / "bin" / n for n in (COMMAND, "agent-reach")) if p.exists()
 )
 
+INSTALL_URL = "https://github.com/acailic/aividi/archive/refs/heads/main.zip"
+
 #: demo id -> argv. `--text` demos are shown as the terminal prints them; "json" is the
 #: agent-facing envelope, pretty-printed.
 DEMOS = {
@@ -93,9 +95,11 @@ def quote(arg: str) -> str:
     return f'"{arg}"' if " " in arg else arg
 
 
-def record(cli: Path, args: list) -> dict:
+def record(cli: Path, args: list, home: str | None = None) -> dict:
     env = dict(os.environ)
-    home = os.path.realpath(tempfile.mkdtemp(prefix="agent-reach-demo-"))
+    own_home = home is None
+    if own_home:
+        home = os.path.realpath(tempfile.mkdtemp(prefix="agent-reach-demo-"))
     env.update(
         HOME=home,
         AGENT_REACH_LANG="sr",
@@ -111,10 +115,11 @@ def record(cli: Path, args: list) -> dict:
         )
         elapsed = round(time.monotonic() - started, 1)
     finally:
-        shutil.rmtree(home, ignore_errors=True)
+        if own_home:
+            shutil.rmtree(home, ignore_errors=True)
     if proc.returncode and not proc.stdout.strip():
         sys.exit(f"{args[0]}: {proc.stderr.strip()[:500]}")
-    out = proc.stdout
+    out = proc.stdout.replace(home, "~")
     if args[-1] != "--text":
         out = json.dumps(json.loads(out), ensure_ascii=False, indent=2)
     return {
@@ -125,6 +130,49 @@ def record(cli: Path, args: list) -> dict:
     }
 
 
+def record_install(cli: Path) -> dict:
+    """The install message as three commands: uv tool install, setup, doctor.
+
+    uv installs into throwaway tool dirs so the recording never touches the real install;
+    setup and doctor share one throwaway HOME so doctor shows the post-setup state.
+    """
+    steps = []
+    tmp = Path(os.path.realpath(tempfile.mkdtemp(prefix="agent-reach-install-")))
+    try:
+        bin_dir = tmp / "bin"
+        bin_dir.mkdir()
+        env = dict(os.environ)
+        env.update(
+            UV_TOOL_DIR=str(tmp / "tools"),
+            UV_TOOL_BIN_DIR=str(bin_dir),
+            PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
+            FORCE_COLOR="1",
+            COLUMNS=str(COLUMNS),
+        )
+        env.pop("NO_COLOR", None)
+        started = time.monotonic()
+        proc = subprocess.run(
+            ["uv", "tool", "install", INSTALL_URL],
+            env=env, capture_output=True, text=True, timeout=600, cwd=ROOT,
+        )
+        elapsed = round(time.monotonic() - started, 1)
+        if proc.returncode:
+            sys.exit(f"uv tool install: {proc.stderr.strip()[:500]}")
+        steps.append({
+            "cmd": f"uv tool install {INSTALL_URL}",
+            "lang": "text",
+            "lines": to_html(proc.stdout + proc.stderr),
+            "seconds": elapsed,
+        })
+        home = str(tmp / "home")
+        os.mkdir(home)
+        for args in (["setup", "--text"], ["doctor", "--text"]):
+            steps.append(record(cli, args, home=home))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return {"steps": steps}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--cli", type=Path, default=DEFAULT_CLI)
@@ -133,21 +181,24 @@ def main() -> None:
         "demos",
         nargs="*",
         metavar="DEMO",
-        choices=[[], *DEMOS],
+        choices=[[], "install", *DEMOS],
         help="record only these demos; others in the file are kept",
     )
     args = parser.parse_args()
-    wanted = args.demos or list(DEMOS)
+    wanted = args.demos or ["install", *DEMOS]
     existing = {}
     if args.demos and args.out.exists():
         existing = json.loads(
             args.out.read_text(encoding="utf-8").split("=", 1)[1].rstrip().rstrip(";")
-        )
-    demos = {
+        )["demos"]
+    demos = {}
+    if "install" in wanted or "install" in existing:
+        demos["install"] = record_install(args.cli) if "install" in wanted else existing["install"]
+    demos.update({
         name: (record(args.cli, DEMOS[name]) if name in wanted else existing[name])
         for name in DEMOS
         if name in wanted or name in existing
-    }
+    })
     body = json.dumps(
         {"captured": datetime.date.today().isoformat(), "columns": COLUMNS, "demos": demos},
         ensure_ascii=False,
@@ -159,7 +210,12 @@ def main() -> None:
         encoding="utf-8",
     )
     for name, demo in demos.items():
-        print(f"{name:10} {len(demo['lines']):3} lines  {demo['seconds']:4.1f} s  {demo['cmd']}")
+        if "steps" in demo:
+            lines = sum(len(s["lines"]) for s in demo["steps"])
+            seconds = sum(s["seconds"] for s in demo["steps"])
+            print(f"{name:10} {lines:3} lines  {seconds:4.1f} s  ({len(demo['steps'])} commands)")
+        else:
+            print(f"{name:10} {len(demo['lines']):3} lines  {demo['seconds']:4.1f} s  {demo['cmd']}")
     print(f"wrote {args.out.relative_to(ROOT)}")
 
 

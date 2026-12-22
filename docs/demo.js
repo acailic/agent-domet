@@ -1,14 +1,30 @@
-/* AIvidi demo page: a Claude Code session replay, the demo gallery, the step counter and the copy button. */
+/* AIvidi demo page: session replay, gallery, step counter, copy — plus the paper theme's
+   intro curtain, custom cursor, iris canvas, magnetic pills, channel preview and footer fill. */
 (() => {
   "use strict";
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const pointer = { x: innerWidth / 2, y: innerHeight / 2 };
+  addEventListener("mousemove", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+  const cursor = { on: false, dot: null, ring: null, rx: pointer.x, ry: pointer.y };
+  const preview = { el: null, on: false, x: 0, y: 0, init: false };
+  const iris = { cv: null, ctx: null, W: 0, H: 0, dpr: 1, visible: false, px: 0, py: 0, blinkAt: 3000 };
   const data = window.DEMO_DATA || { demos: {} };
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const escapeHtml = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
   // What the user types and what the agent answers. The command output comes from demo-data.js.
   const SCENES = [
+    {
+      id: "install", tab: "Instalacija",
+      q: "Instaliraj AIvidi: https://raw.githubusercontent.com/acailic/aividi/main/docs/install.md",
+      a: "AIvidi je instaliran i spreman.\n\n"
+        + "- **Kanali:** uključeno 21 podrazumevanih kanala — vesti, poslovi i plate, nekretnine, kurs, struja…\n"
+        + "- **Skill:** postavljen — od sada znam kada i kako da pozovem `aividi`.\n"
+        + "- **Status:** kanali još nisu provereni uživo; to ide po potrebi, npr. `aividi check kurs`.\n\n"
+        + "Probajte da me pitate: „Koje su danas glavne vesti?“ ili „Koliki je danas kurs evra?“",
+    },
     {
       id: "briefing", tab: "Dnevni pregled",
       q: "Daj mi pregled dana za Beograd i ulicu Nemanjinu: vesti, kurs, vreme i da li sutra ima struje.",
@@ -68,6 +84,16 @@
   initSteps();
   initReveal();
   document.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", () => copy(btn)));
+  initIntro();
+  initNav();
+  initHeadings();
+  initIris();
+  if (finePointer && !reduce) {
+    initCursor();
+    initMagnetic();
+    initChannelPreview();
+  }
+  requestAnimationFrame(tick);
 
   // ---------- Claude Code session replay ----------
 
@@ -165,19 +191,20 @@
       if (token !== session) return;
       think.remove();
 
-      body.append(el(`<div class="cc-tool"><span class="cc-dot">⏺</span><b>Bash</b>(${escapeHtml(demo.cmd)})</div>`));
-      scroll();
-      const running = el('<div class="cc-out"><span class="hook">⎿</span>Running…</div>');
-      body.append(running);
-      scroll();
-      await sleep(reduce ? 0 : 650);
-      if (token !== session) return;
-      running.remove();
-
-      body.append(output(demo, 8, true));
-      scroll();
-      await sleep(reduce ? 0 : 450);
-      if (token !== session) return;
+      for (const step of demo.steps || [demo]) {
+        body.append(el(`<div class="cc-tool"><span class="cc-dot">⏺</span><b>Bash</b>(${escapeHtml(step.cmd)})</div>`));
+        scroll();
+        const running = el('<div class="cc-out"><span class="hook">⎿</span>Running…</div>');
+        body.append(running);
+        scroll();
+        await sleep(reduce ? 0 : 650);
+        if (token !== session) return;
+        running.remove();
+        body.append(output(step));
+        scroll();
+        await sleep(reduce ? 0 : 450);
+        if (token !== session) return;
+      }
 
       const answer = el('<div class="cc-answer"><span class="cc-dot">⏺</span><span class="txt"></span></div>');
       body.append(answer);
@@ -225,29 +252,14 @@
       + '<div class="cc-tip">cwd: ~/aividi</div></div>');
   }
 
-  // Tool output as Claude Code prints it: a hook, `limit` lines, then "… +N lines".
-  function output(demo, limit, expandable) {
-    const lines = demo.lines.map((line) => (demo.lang === "json" ? highlightJson(line) : line));
+  // Tool output as Claude Code prints it: a hook on the first line, the rest indented.
+  function output(demo) {
     const wrap = document.createDocumentFragment();
-    lines.slice(0, limit).forEach((line, k) => {
+    demo.lines.forEach((line, k) => {
+      const html = demo.lang === "json" ? highlightJson(line) : line;
       const hook = k ? "" : '<span class="hook">⎿</span>';
-      wrap.append(el(`<div class="cc-out${k ? " ind" : ""}">${hook}${line || " "}</div>`));
+      wrap.append(el(`<div class="cc-out${k ? " ind" : ""}">${hook}${html || " "}</div>`));
     });
-    if (lines.length > limit) {
-      const rest = document.createElement("div");
-      rest.hidden = true;
-      lines.slice(limit).forEach((line) => rest.append(el(`<div class="cc-out ind">${line || " "}</div>`)));
-      const label = expandable ? '(<button type="button" class="cc-expand">ctrl+r to expand</button>)' : "";
-      const more = el(`<div class="cc-more">… +${lines.length - limit} lines ${label}</div>`);
-      if (expandable) {
-        more.querySelector("button").addEventListener("click", (e) => {
-          rest.hidden = !rest.hidden;
-          e.currentTarget.textContent = rest.hidden ? "ctrl+r to expand" : "ctrl+r to collapse";
-          e.currentTarget.closest(".cc-body")?.scrollTo({ top: 1e6 });
-        });
-      }
-      wrap.append(more, rest);
-    }
     return wrap;
   }
 
@@ -263,7 +275,7 @@
       card.innerHTML = `<span class="card-tag">${escapeHtml(scene.tab)}</span>`
         + `<div class="cc-msg"><span class="gt">&gt;</span>${escapeHtml(scene.q)}</div>`
         + `<div class="cc-tool"><span class="cc-dot">⏺</span><b>Bash</b>(${escapeHtml(demo.cmd)})</div>`;
-      card.append(output(demo, 6, false));
+      card.append(output(demo));
       card.append(el(`<div class="cc-answer"><span class="cc-dot">⏺</span><span class="txt">${markdown(scene.a)}</span></div>`));
       gallery.append(card);
     });
@@ -317,12 +329,32 @@
     const steps = [...document.querySelectorAll(".how-step")];
     const counter = document.getElementById("how-current");
     if (!steps.length || !counter || !("IntersectionObserver" in window)) return;
+    counter.dataset.v = "01";
+    counter.innerHTML = '<span class="roll">01</span>';
+    const setNum = (n) => {
+      const txt = String(n).padStart(2, "0");
+      if (counter.dataset.v === txt) return;
+      counter.dataset.v = txt;
+      if (reduce) { counter.textContent = txt; return; }
+      const old = counter.querySelector(".roll:not(.out)");
+      const nu = document.createElement("span");
+      nu.className = "roll pre";
+      nu.textContent = txt;
+      counter.append(nu);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        nu.classList.remove("pre");
+        if (old) {
+          old.classList.add("out");
+          setTimeout(() => old.remove(), 600);
+        }
+      }));
+    };
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
         if (!e.isIntersecting) return;
         const i = steps.indexOf(e.target);
         steps.forEach((s, k) => s.classList.toggle("is-active", k === i));
-        counter.textContent = String(i + 1).padStart(2, "0");
+        setNum(i + 1);
       });
     }, { rootMargin: "-42% 0px -42% 0px" });
     steps.forEach((s) => io.observe(s));
@@ -364,5 +396,311 @@
     const old = btn.textContent;
     btn.textContent = "Kopirano ✓";
     setTimeout(() => { btn.textContent = old; }, 1600);
+  }
+
+  // ---------- intro curtain: the eye opens, then the paper lifts ----------
+
+  function initIntro() {
+    const intro = document.getElementById("intro");
+    const root = document.documentElement;
+    let seen = false;
+    try { seen = !!sessionStorage.getItem("aividi-intro"); } catch { /* private mode */ }
+    if (!intro || reduce || seen) {
+      intro?.remove();
+      root.classList.add("is-loaded");
+      return;
+    }
+    try { sessionStorage.setItem("aividi-intro", "1"); } catch { /* private mode */ }
+    setTimeout(() => {
+      intro.classList.add("is-done");
+      root.classList.add("is-loaded");
+      setTimeout(() => intro.remove(), 900);
+    }, 1000);
+  }
+
+  // ---------- nav hides on the way down, returns on the way up; footer fill ----------
+
+  function initNav() {
+    const nav = document.querySelector(".nav");
+    const word = document.querySelector(".footer-word");
+    const fill = () => {
+      if (!word) return;
+      if (reduce) { word.style.setProperty("--fill", "100%"); return; }
+      const r = word.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * 0.85)));
+      word.style.setProperty("--fill", `${(p * 100).toFixed(1)}%`);
+    };
+    let lastY = scrollY;
+    addEventListener("scroll", () => {
+      const y = scrollY;
+      if (nav) {
+        if (y > lastY + 6 && y > 320) nav.classList.add("nav-hidden");
+        else if (y < lastY - 6 || y <= 320) nav.classList.remove("nav-hidden");
+      }
+      lastY = y;
+      fill();
+    }, { passive: true });
+    addEventListener("resize", fill);
+    fill();
+  }
+
+  // ---------- headings reveal line by line ----------
+
+  function initHeadings() {
+    if (reduce || !("IntersectionObserver" in window)) return;
+    const hs = [...document.querySelectorAll("h2")];
+    hs.forEach((h) => { h.dataset.orig = h.innerHTML; });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("is-in");
+        io.unobserve(e.target);
+      });
+    }, { threshold: 0.2 });
+    const run = () => {
+      hs.forEach(splitHeading);
+      hs.forEach((h) => io.observe(h));
+    };
+    if (document.fonts?.ready) document.fonts.ready.then(run);
+    else run();
+    let w = innerWidth;
+    let t;
+    addEventListener("resize", () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        if (Math.abs(innerWidth - w) < 24) return;
+        w = innerWidth;
+        hs.forEach((h) => {
+          const wasIn = h.classList.contains("is-in");
+          h.innerHTML = h.dataset.orig;
+          h.classList.remove("is-split");
+          splitHeading(h);
+          if (wasIn) h.classList.add("is-in");
+        });
+      }, 200);
+    });
+  }
+
+  function splitHeading(h) {
+    const units = [];
+    const walk = (node, em) => {
+      for (const n of node.childNodes) {
+        if (n.nodeType === 3) {
+          for (const part of n.textContent.split(/(\s+)/)) {
+            if (!part) continue;
+            if (/^\s+$/.test(part)) units.push(null);
+            else units.push({ t: part, em });
+          }
+        } else if (n.nodeType === 1) walk(n, em || n.tagName === "EM");
+      }
+    };
+    walk(h, false);
+    h.textContent = "";
+    const spans = [];
+    units.forEach((u) => {
+      if (!u) { h.append(document.createTextNode(" ")); return; }
+      const s = document.createElement("span");
+      s.className = u.em ? "w w-em" : "w";
+      s.textContent = u.t;
+      h.append(s);
+      spans.push(s);
+    });
+    const lines = [];
+    let top = null;
+    spans.forEach((s) => {
+      const t = s.offsetTop;
+      if (top === null || Math.abs(t - top) > 2) { lines.push([]); top = t; }
+      lines[lines.length - 1].push(s);
+    });
+    h.textContent = "";
+    lines.forEach((ws, i) => {
+      const line = document.createElement("span");
+      line.className = "line";
+      const inner = document.createElement("span");
+      inner.className = "line-in";
+      inner.style.setProperty("--i", i);
+      ws.forEach((s, k) => {
+        inner.append(s);
+        if (k < ws.length - 1) inner.append(document.createTextNode(" "));
+      });
+      line.append(inner);
+      h.append(line);
+    });
+    h.classList.add("is-split");
+  }
+
+  // ---------- custom cursor: a dot and a trailing ring ----------
+
+  function initCursor() {
+    const dot = document.createElement("div");
+    dot.className = "cursor-dot";
+    const ring = document.createElement("div");
+    ring.className = "cursor-ring";
+    document.body.append(dot, ring);
+    document.documentElement.classList.add("has-cursor");
+    cursor.dot = dot;
+    cursor.ring = ring;
+    cursor.on = true;
+    document.addEventListener("mouseover", (e) => {
+      ring.classList.toggle("is-hover", !!e.target.closest("a, button, .ch"));
+    });
+    document.addEventListener("mouseleave", () => {
+      dot.classList.add("is-hidden");
+      ring.classList.add("is-hidden");
+    });
+    document.addEventListener("mouseenter", () => {
+      dot.classList.remove("is-hidden");
+      ring.classList.remove("is-hidden");
+    });
+  }
+
+  function initMagnetic() {
+    document.querySelectorAll(".pill, .copy").forEach((el) => {
+      el.style.transition += ", transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1)";
+      el.addEventListener("mousemove", (e) => {
+        const r = el.getBoundingClientRect();
+        const dx = (e.clientX - r.left - r.width / 2) / r.width;
+        const dy = (e.clientY - r.top - r.height / 2) / r.height;
+        el.style.transform = `translate(${(dx * 10).toFixed(1)}px, ${(dy * 8).toFixed(1)}px)`;
+      });
+      el.addEventListener("mouseleave", () => { el.style.transform = ""; });
+    });
+  }
+
+  // ---------- channels: a terminal preview card follows the cursor ----------
+
+  function initChannelPreview() {
+    const list = document.getElementById("channels");
+    if (!list) return;
+    const card = document.createElement("div");
+    card.className = "ch-preview";
+    card.setAttribute("aria-hidden", "true");
+    card.innerHTML = '<span class="p-label"></span><span class="p-cmd"></span>';
+    document.body.append(card);
+    preview.el = card;
+    list.querySelectorAll(".ch").forEach((row) => {
+      row.addEventListener("mouseenter", () => {
+        card.querySelector(".p-label").textContent = row.querySelector(".ch-name").textContent;
+        card.querySelector(".p-cmd").textContent = row.querySelector(".ch-cmd").textContent;
+        card.classList.add("is-on");
+        preview.on = true;
+        if (!preview.init) {
+          preview.x = pointer.x + 28;
+          preview.y = pointer.y + 28;
+          preview.init = true;
+        }
+      });
+      row.addEventListener("mouseleave", () => {
+        card.classList.remove("is-on");
+        preview.on = false;
+      });
+    });
+  }
+
+  // ---------- the iris: a generative eye that watches the cursor and blinks ----------
+
+  function initIris() {
+    const cv = document.getElementById("iris");
+    if (!cv) return;
+    iris.cv = cv;
+    iris.ctx = cv.getContext("2d");
+    const size = () => {
+      const r = cv.getBoundingClientRect();
+      iris.dpr = Math.min(devicePixelRatio || 1, 2);
+      iris.W = r.width;
+      iris.H = r.height;
+      cv.width = Math.max(1, Math.round(r.width * iris.dpr));
+      cv.height = Math.max(1, Math.round(r.height * iris.dpr));
+      if (reduce) drawIris(true);
+    };
+    size();
+    addEventListener("resize", size);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((es) => { iris.visible = es[0].isIntersecting; }).observe(cv);
+    } else iris.visible = true;
+    if (reduce) iris.visible = true;
+  }
+
+  function drawIris(staticFrame) {
+    const { ctx, cv, W, H, dpr } = iris;
+    if (!ctx || !W || (!iris.visible && !staticFrame)) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const cx = W / 2;
+    const cy = H / 2;
+    const R = Math.min(W, H) / 2 - 8;
+    const t = performance.now();
+    let open = 1;
+    if (!staticFrame) {
+      const bt = (t - iris.blinkAt) / 320;
+      if (bt >= 0 && bt <= 1) open = Math.abs(Math.cos(bt * Math.PI));
+      else if (bt > 1) iris.blinkAt = t + 4200 + Math.random() * 3600;
+      const r = cv.getBoundingClientRect();
+      const dx = pointer.x - (r.left + cx);
+      const dy = pointer.y - (r.top + cy);
+      const d = Math.hypot(dx, dy) || 1;
+      const m = Math.min(d / 600, 1) * R * 0.1;
+      iris.px += ((dx / d) * m - iris.px) * 0.08;
+      iris.py += ((dy / d) * m - iris.py) * 0.08;
+    }
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, Math.max(open, 0.04));
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(22, 19, 14, 0.07)";
+    const rot = staticFrame ? 0 : t * 0.00003;
+    ctx.beginPath();
+    for (let i = 0; i < 140; i++) {
+      const a = (i / 140) * Math.PI * 2 + rot;
+      const r0 = R * 0.3;
+      const r1 = R * (0.86 + 0.1 * Math.sin(i * 7.3));
+      ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+      ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+    }
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(22, 19, 14, 0.12)";
+    [0.62, 0.78, 0.96].forEach((k) => { ctx.beginPath(); ctx.arc(0, 0, R * k, 0, 7); ctx.stroke(); });
+    ctx.strokeStyle = "rgba(22, 19, 14, 0.28)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke();
+    ctx.strokeStyle = "rgba(211, 61, 14, 0.65)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(iris.px, iris.py, R * 0.3, 0, 7); ctx.stroke();
+    ctx.fillStyle = "#16130e";
+    ctx.beginPath(); ctx.arc(iris.px, iris.py, R * 0.16, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ff4d1f";
+    ctx.beginPath(); ctx.arc(iris.px, iris.py, R * 0.055, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(244, 241, 233, 0.9)";
+    ctx.beginPath(); ctx.arc(iris.px - R * 0.05, iris.py - R * 0.06, R * 0.022, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+
+  // ---------- one render loop for cursor, preview, brand eye and iris ----------
+
+  const brandIris = document.querySelector(".mark .iris");
+  function tick() {
+    if (cursor.on) {
+      cursor.rx += (pointer.x - cursor.rx) * 0.18;
+      cursor.ry += (pointer.y - cursor.ry) * 0.18;
+      cursor.dot.style.transform = `translate3d(${pointer.x}px, ${pointer.y}px, 0)`;
+      cursor.ring.style.transform = `translate3d(${cursor.rx.toFixed(1)}px, ${cursor.ry.toFixed(1)}px, 0)`;
+    }
+    if (preview.el && preview.init) {
+      const tx = Math.min(pointer.x + 28, innerWidth - 400);
+      const ty = Math.min(pointer.y + 28, innerHeight - 110);
+      preview.x += (tx - preview.x) * 0.16;
+      preview.y += (ty - preview.y) * 0.16;
+      preview.el.style.transform = `translate3d(${preview.x.toFixed(1)}px, ${preview.y.toFixed(1)}px, 0) rotate(-1.5deg)`;
+    }
+    if (brandIris && finePointer && !reduce) {
+      const r = brandIris.getBoundingClientRect();
+      const dx = pointer.x - (r.left + r.width / 2);
+      const dy = pointer.y - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy) || 1;
+      const m = Math.min(d / 400, 1) * 3.5;
+      brandIris.style.transform = `translate(${((dx / d) * m).toFixed(1)}px, ${((dy / d) * m).toFixed(1)}px)`;
+    }
+    if (!reduce) drawIris(false);
+    requestAnimationFrame(tick);
   }
 })();
