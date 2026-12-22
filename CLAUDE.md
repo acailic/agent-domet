@@ -41,7 +41,8 @@ that prints exactly one JSON object per command so an AI agent never parses free
 4. Register it in `agent_reach/channels/__init__.py` (import + `ALL_CHANNELS`).
 5. Add `tests/test_<name>_channel.py`: stub the network (`patch.object(module, "_fetch", ...)`, `web._exa_call`)
    with inline HTML/RSS fixtures; cover `can_handle()` and the dispatcher envelope.
-6. Document it in `README.md` (Serbian, primary), `docs/README_en.md` and `llms.txt`;
+6. Document it in `docs/kanali.md` (Serbian, primary), `docs/channels_en.md` and `llms.txt`, and add it to the
+   overview table in `README.md` and `docs/README_en.md`;
    Serbian channels come first, global ones last.
 7. Add it to both editions of the report tables in `runtime/onboarding.py` (display name, public
    access, quick access) and to `skill/references/capabilities.md` and `capabilities_en.md`;

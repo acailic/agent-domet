@@ -1,7 +1,7 @@
 [project]
 name = "agent-reach"
 version = "1.6.2"
-description = "Internet access for AI agents: one CLI with JSON output to search and read the web, YouTube, GitHub, Serbian news and more."
+description = "The Serbian internet for AI agents: news, jobs and salaries, real estate, power outages, NBS exchange rates and open data through one CLI with JSON output."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
@@ -11,7 +11,8 @@ keywords = [
     "ai-agent", "llm-tools", "agent-infrastructure",
     "web-reader", "web-scraper", "search",
     "twitter-scraper", "reddit-scraper", "youtube-transcript",
-    "serbian-news", "used-cars",
+    "serbia", "serbian-news", "serbian-jobs", "real-estate",
+    "exchange-rates", "power-outages", "open-data", "used-cars",
     "ai-search", "cli", "automation",
     "claude-code", "cursor", "openai",
     "free-api", "no-api-key",
