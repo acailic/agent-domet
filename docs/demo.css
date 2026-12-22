@@ -208,6 +208,14 @@ html:not(.js) .intro { display: none; }
 .term:hover .term-replay, .term-replay:focus-visible { opacity: 1; }
 .term-replay:hover { color: var(--cc-text); border-color: var(--t-s1); }
 @media (hover: none) { .term-replay { opacity: 1; } }
+.index-wrap { position: relative; }
+.index-wrap::before, .index-wrap::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 56px; z-index: 1;
+  pointer-events: none; opacity: 0; transition: opacity 0.3s;
+}
+.index-wrap::before { left: 0; background: linear-gradient(90deg, var(--paper), transparent); }
+.index-wrap::after { right: 0; background: linear-gradient(270deg, var(--paper), transparent); }
+.index-wrap:not(.at-start)::before, .index-wrap:not(.at-end)::after { opacity: 1; }
 .index { list-style: none; margin: 18px 0 0; padding: 0; display: flex; overflow-x: auto; border-top: 1px solid var(--rule); scrollbar-width: none; }
 .index::-webkit-scrollbar { display: none; }
 .index button {
@@ -252,6 +260,9 @@ html:not(.js) .intro { display: none; }
 .cc-think { margin: 0.4em 0; color: var(--cc-dim); }
 .cc-tool { margin: 0.55em 0 0.1em; }
 .cc-tool b { color: #fff; font-weight: 700; }
+.cc-body .cc-tool { cursor: pointer; border-radius: 4px; transition: background 0.2s; }
+.cc-body .cc-tool:hover { background: rgba(255, 255, 255, 0.05); }
+.cc-body .cc-tool.is-copied::after { content: "  kopirano ✓"; color: var(--c-g); }
 .cc-dot { color: var(--cc); margin-right: 1ch; }
 .cc-out { color: var(--cc-dim); padding-left: 2ch; }
 .cc-out.ind { padding-left: 6ch; }
@@ -287,8 +298,9 @@ html:not(.js) .intro { display: none; }
 
 /* ---------- demo gallery ---------- */
 .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.gallery-cta { margin-top: 40px; }
 .card {
-  position: relative; display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 20px;
+  position: relative; display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 20px; cursor: pointer;
   background: var(--t-bg); border-radius: 6px; box-shadow: 0 0 0 1px rgba(22, 19, 14, 0.14);
   font: 400 12.5px/1.55 var(--mono); color: var(--cc-text); white-space: pre-wrap; overflow-wrap: anywhere;
   transition: transform 0.35s var(--ease), box-shadow 0.35s;
@@ -298,6 +310,13 @@ html:not(.js) .intro { display: none; }
   position: absolute; top: -1px; right: 18px; padding: 5px 9px; border-radius: 0 0 6px 6px;
   background: var(--accent); color: var(--ink); font: 500 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.1em;
 }
+.card-play {
+  position: absolute; top: -1px; left: 18px; padding: 5px 9px; border-radius: 0 0 6px 6px;
+  background: var(--t-s1); color: var(--cc-text); font: 500 10.5px/1 var(--mono);
+  text-transform: uppercase; letter-spacing: 0.1em;
+  opacity: 0; transform: translateY(-6px); transition: opacity 0.25s, transform 0.3s var(--ease);
+}
+.card:hover .card-play, .card:focus-visible .card-play { opacity: 1; transform: none; }
 .card .cc-msg { margin-top: 4px; }
 .card .cc-out, .card .cc-out .c-m { color: var(--cc-dim); }
 .card .cc-out .c-t, .card .cc-out .c-n { color: var(--cc-text); }
@@ -408,6 +427,8 @@ h2.is-split.is-in .line-in { transform: none; }
   transition: background 0.3s;
 }
 .ch:hover { background: var(--card); }
+.ch[data-scene] { cursor: pointer; }
+.ch:focus-visible, .card:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
 .ch-idx { grid-area: idx; font: 500 12px/1 var(--mono); color: var(--faint); letter-spacing: 0.08em; }
 .ch-name {
   grid-area: name; font: 500 20px/1.2 var(--mono); color: var(--ink); letter-spacing: -0.02em;
@@ -443,6 +464,10 @@ h2.is-split.is-in .line-in { transform: none; }
   font: 500 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--cc-dim2);
 }
 .ch-preview .p-cmd::before { content: "$ "; color: var(--c-g); font-weight: 700; }
+.ch-preview .p-hint {
+  display: block; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--t-s0);
+  font: 500 10px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--cc-dim2);
+}
 
 /* ---------- install (ink) ---------- */
 .section-ink { margin-top: 160px; padding: 128px 0; background: var(--ink); color: var(--bone); }

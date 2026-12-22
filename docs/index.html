@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AIvidi — srpski internet za AI agente</title>
-<meta name="description" content="AIvidi je jedan CLI koji AI agentima otvara srpske izvore: vesti, poslove i plate, nekretnine, isključenja struje, kurs NBS i otvorene podatke. Napišete pitanje običnim rečima — agent pokrene jednu komandu, dobije jedan JSON i odgovori. Bez prijave, bez API ključa.">
+<meta name="description" content="AIvidi je jedan CLI koji AI agentima otvara srpske izvore: vesti, poslove i plate, nekretnine, polovne automobile, oglase, fondove, isključenja struje, kurs NBS i otvorene podatke. Napišete pitanje običnim rečima — agent pokrene jednu komandu, dobije jedan JSON i odgovori. Bez prijave, bez API ključa.">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f4f1e9">
 <meta property="og:title" content="AIvidi — srpski internet za AI agente">
-<meta property="og:description" content="Jedan CLI koji AI agentima otvara srpske izvore: 15 kanala, jedan JSON, --text za ljude. Bez prijave i API ključa.">
+<meta property="og:description" content="Jedan CLI koji AI agentima otvara srpske izvore: 17 kanala, jedan JSON, --text za ljude. Bez prijave i API ključa.">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/aividi-mark.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/instrument-serif-italic-400-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -55,7 +55,7 @@
 
   <div class="hero-grid">
     <div class="hero-copy" data-reveal>
-      <p class="lead">Jedan CLI koji agentima otvara izvore koje ugrađena pretraga preskače: vesti, poslove i plate, nekretnine, isključenja struje, kurs NBS i otvorene podatke. Vi napišete pitanje običnim rečima. Agent pokrene <b>jednu komandu</b>, dobije <b>jedan JSON</b> i odgovori.</p>
+      <p class="lead">Jedan CLI koji agentima otvara izvore koje ugrađena pretraga preskače: vesti, poslove i plate, nekretnine, polovne automobile, oglase, fondove, isključenja struje i kurs NBS. Vi napišete pitanje običnim rečima. Agent pokrene <b>jednu komandu</b>, dobije <b>jedan JSON</b> i odgovori.</p>
       <div class="cta">
         <a class="pill pill-accent" href="#instalacija">Instalirajte preko agenta</a>
         <a class="pill pill-ghost" href="https://github.com/acailic/aividi">Izvorni kod ↗</a>
@@ -77,13 +77,15 @@
           <button class="term-replay" type="button" title="Obriši sesiju i počni ispočetka">↻ Ispočetka</button>
         </div>
       </div>
-      <ol class="index" id="term-tabs" role="tablist" aria-label="Pitanja za agenta"></ol>
-      <p class="stage-note">Izgled Claude Codeove sesije. Izlazi komandi su stvarni; odgovori agenta su ilustrativni. Kliknite na pitanje da ga „ukucate“.</p>
+      <div class="index-wrap">
+        <ol class="index" id="term-tabs" role="tablist" aria-label="Pitanja za agenta"></ol>
+      </div>
+      <p class="stage-note">Izgled Claude Codeove sesije. Izlazi komandi su stvarni; odgovori agenta su ilustrativni. Kliknite na pitanje da ga „ukucate“, a na Bash red da kopirate komandu.</p>
     </div>
   </div>
 
   <dl class="spec-strip" data-reveal>
-    <div><dt>Kanali</dt><dd>15 srpskih, bez prijave i API ključa</dd></div>
+    <div><dt>Kanali</dt><dd>17 srpskih, bez prijave i API ključa</dd></div>
     <div><dt>Pisma</dt><dd>latinica i ćirilica</dd></div>
     <div><dt>Režim</dt><dd>samo čitanje, nikad objavljivanje</dd></div>
     <div><dt>Izlaz</dt><dd>jedan JSON; <code>--text</code> za ljude</dd></div>
@@ -92,8 +94,8 @@
 
 <div class="marquee" aria-hidden="true">
   <div class="marquee-track">
-    <div class="marquee-half"><span>N1</span><span>RTS</span><span>Danas</span><span>Politika</span><span>Blic</span><span>KRIK</span><span>CINS</span><span>BIRN</span><span>Raskrikavanje</span><span>Istinomer</span><span>Infostud</span><span>Startit</span><span>Joberty</span><span>HelloWorld.rs</span><span>4zida.rs</span><span>CityExpert</span><span>EPS Distribucija</span><span>NBS</span><span>RHMZ</span><span>data.gov.rs</span><span>Fond za inovacionu delatnost</span></div>
-    <div class="marquee-half"><span>N1</span><span>RTS</span><span>Danas</span><span>Politika</span><span>Blic</span><span>KRIK</span><span>CINS</span><span>BIRN</span><span>Raskrikavanje</span><span>Istinomer</span><span>Infostud</span><span>Startit</span><span>Joberty</span><span>HelloWorld.rs</span><span>4zida.rs</span><span>CityExpert</span><span>EPS Distribucija</span><span>NBS</span><span>RHMZ</span><span>data.gov.rs</span><span>Fond za inovacionu delatnost</span></div>
+    <div class="marquee-half"><span>N1</span><span>RTS</span><span>Danas</span><span>Politika</span><span>Blic</span><span>KRIK</span><span>CINS</span><span>BIRN</span><span>Raskrikavanje</span><span>Istinomer</span><span>Infostud</span><span>Startit</span><span>Joberty</span><span>HelloWorld.rs</span><span>4zida.rs</span><span>CityExpert</span><span>EPS Distribucija</span><span>NBS</span><span>RHMZ</span><span>data.gov.rs</span><span>Fond za inovacionu delatnost</span><span>Polovni automobili</span><span>KupujemProdajem</span></div>
+    <div class="marquee-half"><span>N1</span><span>RTS</span><span>Danas</span><span>Politika</span><span>Blic</span><span>KRIK</span><span>CINS</span><span>BIRN</span><span>Raskrikavanje</span><span>Istinomer</span><span>Infostud</span><span>Startit</span><span>Joberty</span><span>HelloWorld.rs</span><span>4zida.rs</span><span>CityExpert</span><span>EPS Distribucija</span><span>NBS</span><span>RHMZ</span><span>data.gov.rs</span><span>Fond za inovacionu delatnost</span><span>Polovni automobili</span><span>KupujemProdajem</span></div>
   </div>
   <div class="marquee-track rev">
     <div class="marquee-half"><span>Web pretraga</span><span>YouTube titlovi</span><span>GitHub</span><span>Hacker News</span><span>InfoQ</span><span>Ranjivosti paketa</span><span>Jina Reader</span><span>Exa</span></div>
@@ -105,9 +107,13 @@
   <div class="section-head" data-reveal>
     <p class="eyebrow">01 — Demo</p>
     <h2>Jedno pitanje, jedna komanda, <em>jedan odgovor</em>.</h2>
-    <p class="sub">Isti oblik svaki put. Tri pitanja iz istog terminala, sa stvarnim izlazima komandi — preko agenta u Claude Codeu.</p>
+    <p class="sub">Isti oblik svaki put. Šest pitanja iz istog terminala, sa stvarnim izlazima komandi — preko agenta u Claude Codeu. Klik na karticu pušta ceo transkript u terminalu iznad.</p>
   </div>
   <div class="gallery" id="gallery" data-reveal></div>
+  <div class="cta gallery-cta" data-reveal>
+    <a class="pill pill-accent" href="#instalacija">Instalirajte preko agenta</a>
+    <a class="pill pill-ghost" href="#kanali">Svi kanali ↓</a>
+  </div>
 </section>
 
 <section id="kako-radi" class="section wrap">
@@ -196,29 +202,29 @@
 <section id="kanali" class="section wrap">
   <div class="section-head" data-reveal>
     <p class="eyebrow">03 — Kanali</p>
-    <h2>Petnaest kanala, <em>jedna komanda</em>.</h2>
-    <p class="sub">Svaki kanal čita svoje izvore i ima svoje akcije; oblik komande je uvek isti. Dva eksperimentalna kanala dodaju se po potrebi jer sajt ograničava automatizovan pristup.</p>
+    <h2>Sedamnaest kanala, <em>jedna komanda</em>.</h2>
+    <p class="sub">Svaki kanal čita svoje izvore i ima svoje akcije; oblik komande je uvek isti. Petnaest kanala radi odmah posle instalacije; dva eksperimentalna — KupujemProdajem i Polovni automobili — rade preko posrednika jer sajtovi blokiraju automatizaciju, i mogu da prestanu bez najave.</p>
   </div>
   <ul class="channels" id="channels">
     <li class="ch" data-reveal><span class="ch-idx">01</span><code class="ch-name">news</code><span class="ch-body"><span class="ch-desc">Vesti iz 17 redakcija</span><small>N1, RTS, Danas, Politika, Blic, KRIK, CINS, BIRN…</small></span><p class="ch-cmd">aividi news latest --source birn --limit 5</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">02</span><code class="ch-name">factcheck</code><span class="ch-body"><span class="ch-desc">Provera činjenica</span><small>Raskrikavanje, Istinomer</small></span><p class="ch-cmd">aividi factcheck search "izborne prevare"</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">03</span><code class="ch-name">infostud</code><span class="ch-body"><span class="ch-desc">Svi poslovi u Srbiji, i van IT-a</span><small>Infostud</small></span><p class="ch-cmd">aividi infostud search "php programer" --limit 5</p><span class="ch-arrow" aria-hidden="true">→</span></li>
+    <li class="ch" data-reveal><span class="ch-idx">02</span><code class="ch-name">factcheck</code><span class="ch-body"><span class="ch-desc">Provera činjenica</span><small>Raskrikavanje, Istinomer</small></span><p class="ch-cmd">aividi factcheck latest --limit 3</p><span class="ch-arrow" aria-hidden="true">→</span></li>
+    <li class="ch" data-reveal><span class="ch-idx">03</span><code class="ch-name">infostud</code><span class="ch-body"><span class="ch-desc">Svi poslovi u Srbiji, i van IT-a</span><small>Infostud</small></span><p class="ch-cmd">aividi infostud search "medicinska sestra" --limit 4</p><span class="ch-arrow" aria-hidden="true">→</span></li>
     <li class="ch" data-reveal><span class="ch-idx">04</span><code class="ch-name">startit</code><span class="ch-body"><span class="ch-desc">IT poslovi</span><small>Startit poslovi</small></span><p class="ch-cmd">aividi startit latest --senioritet senior</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">05</span><code class="ch-name">joberty</code><span class="ch-body"><span class="ch-desc">IT poslovi sa filterima za lokaciju i senioritet</span><small>Joberty</small></span><p class="ch-cmd">aividi joberty search python --location "Remote (Serbia)"</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">06</span><code class="ch-name">helloworld</code><span class="ch-body"><span class="ch-desc">IT poslovi i plate po poziciji</span><small>HelloWorld.rs</small></span><p class="ch-cmd">aividi helloworld wage "backend developer"</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">07</span><code class="ch-name">poslodavac</code><span class="ch-body"><span class="ch-desc">Utisci o poslodavcima i intervjui</span><small>HelloWorld.rs, Joberty</small></span><p class="ch-cmd">aividi poslodavac reviews Endava</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">08</span><code class="ch-name">nekretnine</code><span class="ch-body"><span class="ch-desc">Stanovi i kuće; obaveštenje o novim oglasima</span><small>4zida.rs, CityExpert, nekretnine.rs</small></span><p class="ch-cmd">aividi nekretnine watch --query izdavanje</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">09</span><code class="ch-name">struja</code><span class="ch-body"><span class="ch-desc">Planirana isključenja struje po ulici</span><small>EPS Distribucija</small></span><p class="ch-cmd">aividi struja search "Nemanjina" --day sutra</p><span class="ch-arrow" aria-hidden="true">→</span></li>
+    <li class="ch" data-reveal><span class="ch-idx">05</span><code class="ch-name">joberty</code><span class="ch-body"><span class="ch-desc">IT poslovi sa filterima za lokaciju i senioritet</span><small>Joberty</small></span><p class="ch-cmd">aividi joberty search python --location "Belgrade (Serbia)" --limit 5</p><span class="ch-arrow" aria-hidden="true">→</span></li>
+    <li class="ch" data-reveal><span class="ch-idx">06</span><code class="ch-name">helloworld</code><span class="ch-body"><span class="ch-desc">IT poslovi i plate po poziciji</span><small>HelloWorld.rs</small></span><p class="ch-cmd">aividi helloworld wage "senior backend developer"</p><span class="ch-arrow" aria-hidden="true">→</span></li>
+    <li class="ch" data-reveal><span class="ch-idx">07</span><code class="ch-name">poslodavac</code><span class="ch-body"><span class="ch-desc">Utisci o poslodavcima i intervjui</span><small>HelloWorld.rs, Joberty</small></span><p class="ch-cmd">aividi poslodavac reviews Endava --limit 4</p><span class="ch-arrow" aria-hidden="true">→</span></li>
+    <li class="ch" data-reveal><span class="ch-idx">08</span><code class="ch-name">nekretnine</code><span class="ch-body"><span class="ch-desc">Stanovi i kuće; obaveštenje o novim oglasima</span><small>4zida.rs, CityExpert, nekretnine.rs</small></span><p class="ch-cmd">aividi nekretnine watch --query izdavanje --limit 3</p><span class="ch-arrow" aria-hidden="true">→</span></li>
+    <li class="ch" data-reveal><span class="ch-idx">09</span><code class="ch-name">struja</code><span class="ch-body"><span class="ch-desc">Planirana isključenja struje po ulici</span><small>EPS Distribucija</small></span><p class="ch-cmd">aividi struja search "Gružanska" --day sutra</p><span class="ch-arrow" aria-hidden="true">→</span></li>
     <li class="ch" data-reveal><span class="ch-idx">10</span><code class="ch-name">kurs</code><span class="ch-body"><span class="ch-desc">Zvanični kurs dinara i preračunavanje</span><small>Narodna banka Srbije</small></span><p class="ch-cmd">aividi kurs convert 500 evra</p><span class="ch-arrow" aria-hidden="true">→</span></li>
     <li class="ch" data-reveal><span class="ch-idx">11</span><code class="ch-name">vreme</code><span class="ch-body"><span class="ch-desc">Prognoza, kvalitet vazduha, upozorenja</span><small>Open-Meteo, RHMZ (Meteoalarm)</small></span><p class="ch-cmd">aividi vreme air Beograd</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">12</span><code class="ch-name">praznici</code><span class="ch-body"><span class="ch-desc">Neradni dani, spajanje vikenda, školski raspusti</span><small>Zakon o praznicima, pravilnici</small></span><p class="ch-cmd">aividi praznici bridges --year 2027</p><span class="ch-arrow" aria-hidden="true">→</span></li>
+    <li class="ch" data-reveal><span class="ch-idx">12</span><code class="ch-name">praznici</code><span class="ch-body"><span class="ch-desc">Neradni dani, spajanje vikenda, školski raspusti</span><small>Zakon o praznicima, pravilnici</small></span><p class="ch-cmd">aividi praznici next --limit 3</p><span class="ch-arrow" aria-hidden="true">→</span></li>
     <li class="ch" data-reveal><span class="ch-idx">13</span><code class="ch-name">sport</code><span class="ch-body"><span class="ch-desc">Rezultati, raspored i tabele</span><small>TheSportsDB</small></span><p class="ch-cmd">aividi sport team zvezda --sport fudbal</p><span class="ch-arrow" aria-hidden="true">→</span></li>
     <li class="ch" data-reveal><span class="ch-idx">14</span><code class="ch-name">opendata</code><span class="ch-body"><span class="ch-desc">Otvoreni podaci državnih organa</span><small>data.gov.rs</small></span><p class="ch-cmd">aividi opendata search "budžet" --limit 5</p><span class="ch-arrow" aria-hidden="true">→</span></li>
     <li class="ch" data-reveal><span class="ch-idx">15</span><code class="ch-name">startutfunds</code><span class="ch-body"><span class="ch-desc">Bespovratna sredstva i fondovi za startape</span><small>Fond za inovacionu delatnost, Startap Portal</small></span><p class="ch-cmd">aividi startutfunds programs</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">16</span><code class="ch-name">kupujemprodajem</code><span class="ch-body"><span class="ch-desc">Oglasi <i class="warn">eksperimentalno</i></span><small>KupujemProdajem</small></span><p class="ch-cmd">aividi kupujemprodajem search "skuter"</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">17</span><code class="ch-name">polovniautomobili</code><span class="ch-body"><span class="ch-desc">Polovni automobili <i class="warn">eksperimentalno</i></span><small>Polovni automobili</small></span><p class="ch-cmd">aividi polovniautomobili search "golf 7"</p><span class="ch-arrow" aria-hidden="true">→</span></li>
+    <li class="ch" data-reveal><span class="ch-idx">16</span><code class="ch-name">kupujemprodajem</code><span class="ch-body"><span class="ch-desc">Oglasi <i class="warn">eksperimentalno</i></span><small>KupujemProdajem</small></span><p class="ch-cmd">aividi kupujemprodajem search "skuter" --limit 3</p><span class="ch-arrow" aria-hidden="true">→</span></li>
+    <li class="ch" data-reveal><span class="ch-idx">17</span><code class="ch-name">polovniautomobili</code><span class="ch-body"><span class="ch-desc">Polovni automobili <i class="warn">eksperimentalno</i></span><small>Polovni automobili</small></span><p class="ch-cmd">aividi polovniautomobili read https://www.polovniautomobili.com/auto-oglasi/30608133/kia-sportage-17-crdi-rata-200e</p><span class="ch-arrow" aria-hidden="true">→</span></li>
   </ul>
-  <p class="channels-note" data-reveal>Svetski kanali — web pretraga, YouTube titlovi i transkript, GitHub, Hacker News, InfoQ i ranjivosti paketa — rade odmah. Sve akcije, parametre i ograničenja vidite u <a href="https://github.com/acailic/aividi/blob/main/docs/kanali.md">docs/kanali.md</a>.</p>
+  <p class="channels-note" data-reveal>Svetski kanali — web pretraga, YouTube titlovi i transkript, GitHub, Hacker News, InfoQ i ranjivosti paketa — rade odmah. Sve akcije, parametre i ograničenja vidite u <a href="https://github.com/acailic/aividi/blob/main/docs/kanali.md">docs/kanali.md</a>. Klik na red pušta demo tog kanala u terminalu na vrhu strane.</p>
 </section>
 
 <section id="instalacija" class="section section-ink">

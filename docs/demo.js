@@ -20,9 +20,7 @@
       id: "install", tab: "Instalacija",
       q: "Instaliraj AIvidi: https://raw.githubusercontent.com/acailic/aividi/main/docs/install.md",
       a: "AIvidi je instaliran i spreman.\n\n"
-        + "- **Kanali:** uključeno 21 podrazumevanih kanala — vesti, poslovi i plate, nekretnine, kurs, struja…\n"
-        + "- **Skill:** postavljen — od sada znam kada i kako da pozovem `aividi`.\n"
-        + "- **Status:** kanali još nisu provereni uživo; to ide po potrebi, npr. `aividi check kurs`.\n\n"
+        + "Uživo provereno i radi: **news**, **joberty**, **kurs**, **vreme** i **praznici**.\n\n"
         + "Probajte da me pitate: „Koje su danas glavne vesti?“ ili „Koliki je danas kurs evra?“",
     },
     {
@@ -37,9 +35,11 @@
     },
     {
       id: "joberty", tab: "Poslovi",
-      q: "Nađi mi remote Python poslove u Srbiji.",
-      a: "Na Joberty-ju trenutno ima **jedan** takav oglas: **Senior Data Engineer** u firmi Firuven, "
-        + "remote za Srbiju. Hoćeš da proverim i Infostud i Startit, i da uporedim plate sa HelloWorld-a?",
+      q: "Nađi mi Python poslove u Beogradu.",
+      a: "Pet oglasa na Joberty-ju: **Solutions Architect** (Logifuture, Beograd/Kragujevac), "
+        + "**Staff Engineer** i **Senior Full Stack Engineer** (Sokin), **Senior Data Engineer** "
+        + "(SMG Swiss Marketplace) i WordPress support (GoDaddy). Uz svaki oglas: senioritet i oblast. "
+        + "Hoćeš da uporedim plate sa HelloWorld-a?",
     },
     {
       id: "wage", tab: "Plate",
@@ -75,12 +75,96 @@
         + "Bez `--text` dobijam sirov JSON — uvek jedan objekat sa `ok`, `items` i `error` — pa po njemu granam "
         + "i odgovaram ti.",
     },
+    {
+      id: "news", tab: "BIRN vesti",
+      q: "Daj mi pet najnovijih vesti sa BIRN-a.",
+      a: "Pet najnovijih BIRN vesti od 22.12.2026.: sukob Albanije i Britanije oko Farageove „crvene liste“ viza, "
+        + "kriza i mere štednje u Rumuniji, nova većina u Hrvatskoj, oslobađajuća presuda na Kosovu i hapšenje "
+        + "gradonačelnika Beograda zbog neprijavljene imovine. Naslovi i linkovi su u izlazu iznad.",
+    },
+    {
+      id: "factcheck", tab: "Provera činjenica",
+      q: "Šta su Raskrikavanje i Istinomer proverili ove nedelje?",
+      a: "Tri najnovije provere: **Saičić nije „uzeo“ pola miliona evra** niti je stručnjak za eksplozive "
+        + "(demanti Informera), nagrada Mašini za ljudska prava uz ročište zbog pisanja o štrajku, i portal "
+        + "„za istraživačko novinarstvo“ koji je pokrenuo Aleksandar Papić, optužen za pranje novca.",
+    },
+    {
+      id: "infostud", tab: "Infostud",
+      q: "Nađi poslove za medicinsku sestru u Beogradu.",
+      a: "Četiri oglasa na Infostudu, svi u Beogradu: **MediGroup**, Specijalna bolnica **Sveti Vid**, "
+        + "**Sante Biohemija** (dva radna mesta) i Poliklinika **dr Stojićević** — poslednji objavljen danas. "
+        + "Uslovi: srednja/viša medicinska škola i stručni ispit, odnosno licenca Komore.",
+    },
+    {
+      id: "startit", tab: "Startit",
+      q: "Koji su senior IT poslovi trenutno na Startitu?",
+      a: "Četiri senior oglasa; među njima **Senior Product Manager, Infotainment Software** i **Senior DevOps "
+        + "Engineer** u Rivian VW Group Technologies (Beograd), plus Cloud Security (DevSecOps) i Linux Embedded. "
+        + "Prva dva imaju rokove do 20/01 i 21/01.",
+    },
+    {
+      id: "poslodavac", tab: "Utisci",
+      q: "Kakvi su utisci o Endavi kao poslodavcu?",
+      a: "Četiri utiska sa HelloWorld-a i Joberty-ja, od **2/5 do 5/5**. Pohvale: kolege, benefiti, "
+        + "privatno zdravstveno i mirno okruženje. Zamerke: spore povišice, forsiranje dolaska u kancelariju "
+        + "i nestali benefiti u krizi — jedan trenutni DevOps inženjer daje **2/5** i ne preporučuje firmu.",
+    },
+    {
+      id: "startutfunds", tab: "Fondovi",
+      q: "Koje fondove i bespovratna sredstva mogu da dobijem za startap?",
+      a: "Fond za inovacionu delatnost trenutno vodi **14 programa**: AI vaučeri, Inovaciona akademija, "
+        + "Mini Grants, Matching Grants… Svaki link vodi na stranicu programa sa uslovima i rokovima.",
+    },
+    {
+      id: "nekretnine", tab: "Nekretnine",
+      q: "Javi mi nove oglase za izdavanje stanova u Beogradu.",
+      a: "Tri nova oglasa (21.12.2026.): **trosoban u Bloku 3** (Novi Beograd), **četvorosoban na Malom Mokrom "
+        + "Lugu** (Zvezdara) i **sedmosoban u centru** (Stari grad). `watch` pamti viđene oglase — sledeći "
+        + "prolaz javlja samo nove.",
+    },
+    {
+      id: "polovniautomobili", tab: "Polovni automobili",
+      q: "Pročitaj mi ovaj oglas sa Polovnih automobila: https://www.polovniautomobili.com/auto-oglasi/30608133/kia-sportage-17-crdi-rata-200e",
+      a: "**Kia Sportage 1.7 CRDI Limited Eco** (116 KS): bez oštećenja, mehanički besprekoran, AMSS sertifikat "
+        + "o ispravnosti i poreklu; cena **13.399 €**, uz kredit preko Halk banke (~200 € na 71 mesec). Prevoz do "
+        + "kupca po dogovoru. Sajt štiti Cloudflare, pa oglas čitam kroz Jina Reader.",
+    },
+    {
+      id: "kupujemprodajem", tab: "KupujemProdajem",
+      q: "Nađi skutere na KupujemProdajem.",
+      a: "Tri oglasa za „skuter“: **kombi prevoz motora i skutera** po Beogradu (2.000 RSD), **cerada za "
+        + "motor/skuter** (379 RSD, Čukarica) i **Akrapovic auspuh** za skuter/kvad (59 €, Kragujevac). Kanal je "
+        + "eksperimentalan jer sajt ograničava automatizovan pristup.",
+    },
+    {
+      id: "kurs", tab: "Kurs",
+      q: "Koliko je 500 evra u dinarima po srednjem kursu NBS?",
+      a: "**500 EUR = 58.895,60 RSD** po srednjem kursu NBS za 22.12.2026. (1 EUR = 117,7912 RSD).",
+    },
+    {
+      id: "vreme", tab: "Vazduh",
+      q: "Kakav je vazduh u Beogradu trenutno?",
+      a: "**Loš** — EAQI 67, PM2.5 **63,1 µg/m³**, PM10 66,7 µg/m³ (22.12.2026. u 18:00). Osetljive grupe treba "
+        + "da izbegavaju duži boravak napolju.",
+    },
+    {
+      id: "opendata", tab: "Otvoreni podaci",
+      q: "Nađi otvorene podatke o budžetu na data.gov.rs.",
+      a: "Pet skupova podataka: budžeti **Pirota (2026)**, Kruševca (2021), Kikinde (2020), Despotovca (2025) "
+        + "i Medveđe (2023) — xlsx sa rashodima po razdelima, programima i ekonomskoj klasifikaciji.",
+    },
   ];
+  // Tab order follows the story: install and briefing, then news, jobs, money, everyday life, JSON.
+  const TAB_ORDER = ["install", "briefing", "news", "factcheck", "wage", "joberty", "infostud", "startit",
+    "poslodavac", "startutfunds", "nekretnine", "polovniautomobili", "kupujemprodajem", "kurs",
+    "struja", "vreme", "praznici", "sport", "opendata", "json"];
+  SCENES.sort((a, b) => TAB_ORDER.indexOf(a.id) - TAB_ORDER.indexOf(b.id));
   // Static transcripts under the hero, in this order.
-  const GALLERY = ["wage", "struja", "praznici"];
+  const GALLERY = ["startutfunds", "nekretnine", "polovniautomobili", "kupujemprodajem", "wage", "news"];
 
   const term = document.getElementById("demo");
-  if (term) runTerminal(term);
+  const terminalApi = term ? runTerminal(term) : null;
   renderGallery();
   initSteps();
   initReveal();
@@ -94,6 +178,7 @@
     initMagnetic();
     initChannelPreview();
   }
+  initDemoLinks(terminalApi);
   requestAnimationFrame(tick);
 
   // ---------- Claude Code session replay ----------
@@ -125,9 +210,46 @@
     });
     term.querySelector(".term-replay").addEventListener("click", restart);
 
-    const scroll = () => { body.scrollTop = body.scrollHeight; };
+    // Edge fades tell the reader the question strip scrolls; the active tab stays in view.
+    const fade = () => {
+      const wrap = tabs.parentElement;
+      wrap.classList.toggle("at-start", tabs.scrollLeft < 8);
+      wrap.classList.toggle("at-end", tabs.scrollLeft + tabs.clientWidth > tabs.scrollWidth - 8);
+    };
+    tabs.addEventListener("scroll", fade, { passive: true });
+    addEventListener("resize", fade);
+    fade();
+
+    tabs.addEventListener("keydown", (e) => {
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+      const i = buttons.indexOf(document.activeElement);
+      if (i < 0) return;
+      e.preventDefault();
+      const n = e.key === "Home" ? 0 : e.key === "End" ? buttons.length - 1
+        : (i + (e.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+      buttons[n].focus();
+      request(n);
+    });
+
+    body.addEventListener("click", (e) => {
+      const tool = e.target.closest(".cc-tool");
+      if (!tool || !navigator.clipboard) return;
+      const cmd = tool.textContent.replace(/^⏺Bash\(/, "").replace(/\)$/, "");
+      navigator.clipboard.writeText(cmd).then(() => {
+        tool.classList.add("is-copied");
+        setTimeout(() => tool.classList.remove("is-copied"), 1200);
+      }).catch(() => {});
+    });
+
+    // Follow the stream only while the reader is at the bottom; scrolling up pauses it.
+    let follow = true;
+    body.addEventListener("scroll", () => {
+      follow = body.scrollHeight - body.scrollTop - body.clientHeight < 90;
+    }, { passive: true });
+    const scroll = () => { if (follow) body.scrollTop = body.scrollHeight; };
 
     function request(i) {
+      follow = true;
       if (asked.has(i)) {
         const msg = asked.get(i);
         msg.classList.remove("is-flash");
@@ -157,7 +279,9 @@
       if (!demo) return;
       busy = true;
       current = i;
+      history.replaceState(null, "", `#demo=${scene.id}`);
       buttons.forEach((b, k) => b.setAttribute("aria-selected", String(k === i)));
+      tabs.scrollTo({ left: Math.max(0, buttons[i].offsetLeft - 24), behavior: reduce ? "auto" : "smooth" });
       body.querySelectorAll(".cc-input").forEach((idle) => idle.remove());
 
       const box = el('<div class="cc-input"><span class="gt">&gt;</span><span class="txt"></span><span class="cc-cursor"></span></div>');
@@ -244,6 +368,15 @@
       }, { threshold: 0.25 });
       io.observe(term);
     }
+
+    return {
+      play(id) {
+        const i = SCENES.findIndex((s) => s.id === id);
+        if (i < 0) return;
+        term.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+        request(i);
+      },
+    };
   }
 
   function welcome() {
@@ -273,10 +406,15 @@
       if (!scene || !demo) return;
       const card = document.createElement("article");
       card.className = "card";
-      card.innerHTML = `<span class="card-tag">${escapeHtml(scene.tab)}</span>`
+      card.innerHTML = `<span class="card-tag">${escapeHtml(scene.tab)}</span><span class="card-play">▶ pusti u terminalu</span>`
         + `<div class="cc-msg"><span class="gt">&gt;</span>${escapeHtml(scene.q)}</div>`
         + `<div class="cc-tool"><span class="cc-dot">⏺</span><b>Bash</b>(${escapeHtml(demo.cmd)})</div>`;
-      card.append(output(demo));
+      // gallery cards are teasers: cap the transcript, the terminal above plays it whole
+      const LIMIT = 12;
+      card.append(output(demo.lines.length > LIMIT ? { ...demo, lines: demo.lines.slice(0, LIMIT) } : demo));
+      if (demo.lines.length > LIMIT) {
+        card.append(el(`<div class="cc-out ind">… +${demo.lines.length - LIMIT} redova — ceo izlaz u terminalu iznad.</div>`));
+      }
       card.append(el(`<div class="cc-answer"><span class="cc-dot">⏺</span><span class="txt">${markdown(scene.a)}</span></div>`));
       gallery.append(card);
     });
@@ -547,7 +685,7 @@
     cursor.ring = ring;
     cursor.on = true;
     document.addEventListener("mouseover", (e) => {
-      ring.classList.toggle("is-hover", !!e.target.closest("a, button, .ch"));
+      ring.classList.toggle("is-hover", !!e.target.closest("a, button, .ch, .card"));
     });
     document.addEventListener("mouseleave", () => {
       dot.classList.add("is-hidden");
@@ -580,7 +718,7 @@
     const card = document.createElement("div");
     card.className = "ch-preview";
     card.setAttribute("aria-hidden", "true");
-    card.innerHTML = '<span class="p-label"></span><span class="p-cmd"></span>';
+    card.innerHTML = '<span class="p-label"></span><span class="p-cmd"></span><span class="p-hint">klik — pusti demo u terminalu</span>';
     document.body.append(card);
     preview.el = card;
     list.querySelectorAll(".ch").forEach((row) => {
@@ -600,6 +738,41 @@
         preview.on = false;
       });
     });
+  }
+
+  // ---------- channel rows and gallery cards replay their scene in the hero terminal ----------
+
+  function initDemoLinks(api) {
+    if (!api) return;
+    const sceneFor = { helloworld: "wage" };
+    document.querySelectorAll(".ch").forEach((row) => {
+      const name = row.querySelector(".ch-name").textContent.trim();
+      const id = sceneFor[name] || name;
+      if (!SCENES.some((s) => s.id === id)) return;
+      row.dataset.scene = id;
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
+      row.setAttribute("aria-label", `Pusti demo: ${name}`);
+      const go = () => api.play(id);
+      row.addEventListener("click", go);
+      row.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+      });
+    });
+    document.querySelectorAll("#gallery .card").forEach((card) => {
+      const scene = SCENES.find((s) => s.tab === card.querySelector(".card-tag").textContent);
+      if (!scene) return;
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", `Pusti u terminalu: ${scene.tab}`);
+      const go = () => api.play(scene.id);
+      card.addEventListener("click", go);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+      });
+    });
+    const m = location.hash.match(/^#demo=([\w-]+)$/);
+    if (m) api.play(m[1]);
   }
 
   // ---------- the iris: a generative eye that watches the cursor and blinks ----------
