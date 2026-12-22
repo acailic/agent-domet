@@ -22,8 +22,9 @@ The `agent-reach` command and `AGENT_REACH_LANG` still work. `AIVIDI_LANG` takes
 
 New installs use `~/.aividi/`. Existing installs keep using `~/.agent-reach/` for settings, sessions and tools. If both exist, `~/.aividi/` wins.
 
-## Management
+After a 1.6.x upgrade, `uv tool list` may show both packages. Removing the old uv tool can delete both launchers. Repeat the [forced install](install.md#update) to restore them.
 
+## Management
 
 Just tell your agent in plain words:
 

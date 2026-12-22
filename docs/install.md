@@ -33,6 +33,10 @@ Show `result.installation_report.summary` to the user as is: a short receipt of 
 
 ## Update
 
+For AIvidi 2.x installed with uv, run `aividi update` and report any `result.user_actions`. For earlier versions, use the two commands below.
+
+When upgrading from 1.6.x, uv may keep a separate `agent-reach` tool registration. Leave it in place during the upgrade. Removing it later can delete both shared launchers. If the user already removed it, repeat the forced install below to restore them.
+
 ```bash
 uv tool install --force https://github.com/acailic/aividi/archive/refs/heads/main.zip
 aividi update

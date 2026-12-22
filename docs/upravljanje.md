@@ -18,8 +18,9 @@ Komanda `agent-reach` i promenljiva `AGENT_REACH_LANG` ostaju podržane. `AIVIDI
 
 Nove instalacije koriste `~/.aividi/`. Ako postoji samo `~/.agent-reach/`, AIvidi nastavlja da koristi taj direktorijum za podešavanja, prijave i alate. Ako postoje oba, koristi `~/.aividi/`.
 
-## Upravljanje
+Posle prelaska sa 1.6.x, `uv tool list` može da prikazuje oba paketa. Ako uklonite stari paket preko uv, možete da izgubite obe komande. U tom slučaju ponovite [prvi korak nadogradnje](install.md#update) da ih vratite.
 
+## Upravljanje
 
 | Komanda | Šta radi |
 |---|---|
