@@ -142,7 +142,7 @@ def _item_lines(number: int, item: object, lang: str) -> List[str]:
     url = clean(item.get("url")).strip()
     if url:
         lines.append(_INDENT + url)
-    byline = " · ".join(part for part in (clean(item.get("author")).strip(),
+    byline = " · ".join(part for part in (_source_label(item), clean(item.get("author")).strip(),
                                           clean(item.get("published_at")).strip()) if part)
     if byline:
         lines.append(_INDENT + byline)
@@ -151,6 +151,11 @@ def _item_lines(number: int, item: object, lang: str) -> List[str]:
         lines.append("")
         lines += [(_INDENT + line) if line.strip() else "" for line in text.split("\n")]
     return lines
+
+
+def _source_label(item: dict) -> str:
+    raw = item.get("raw")
+    return clean(raw.get("source_label")).strip() if isinstance(raw, dict) else ""
 
 
 def _pretty_item_lines(number: int, item: object, lang: str, style: Style,
@@ -170,13 +175,20 @@ def _pretty_item_lines(number: int, item: object, lang: str, style: Style,
     byline = " · ".join(part for part in (clean(item.get("author")).strip(),
                                           _local_date(published, lang) if published else "")
                         if part)
-    if byline:
+    source = _source_label(item)
+    if source:
+        line = indent + _paint(source, "label", style)
+        if byline:
+            line += _paint(" · " + byline, "meta", style)
+        lines.append(line)
+    elif byline:
         lines += [indent + _paint(part, "meta", style) for part in _wrap(byline, body)]
     text = clean(item.get("text")).strip("\n")
     if text.strip():
         lines.append("")
         for line in text.split("\n"):
-            lines += [indent + part if part else "" for part in _wrap(line, body)]
+            lines += [indent + _paint(part, "meta", style) if part else ""
+                      for part in _wrap(line, body)]
     return lines
 
 

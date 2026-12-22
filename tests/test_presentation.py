@@ -221,6 +221,16 @@ def test_pretty_colours_only_the_layout():
     assert error == "\x1b[1;31mError\x1b[0m: NOT_FOUND\nm\n\x1b[33mNext step\x1b[0m: h\n"
 
 
+def test_pretty_byline_leads_with_the_outlet_label():
+    item = {"ok": True, "items": [{"title": "t", "url": "https://x.test/",
+                                   "published_at": "2026-12-18T10:05:00",
+                                   "raw": {"source": "krik-rss", "source_label": "KRIK"}}]}
+    assert "   KRIK · 18.12.2026. 10:05" in render(item, "sr", PRETTY).splitlines()
+    coloured = render(item, "sr", Style(pretty=True, color=True, width=60))
+    assert "\x1b[33mKRIK\x1b[0m" in coloured
+    assert "   KRIK · 2026-12-18T10:05:00" in render(item, "sr", Style(pretty=False)).splitlines()
+
+
 def test_pretty_dates_and_empty_results():
     item = {"ok": True, "items": [{"title": "t", "published_at": "2026-12-18"}]}
     assert "   2026-12-18" in render(item, "en", PRETTY).splitlines()

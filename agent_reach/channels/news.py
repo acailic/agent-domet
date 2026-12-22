@@ -94,6 +94,17 @@ _GROUPS = {
     "biznis": ("bizlife", "netokracija"),
 }
 _FETCH_WORKERS = 6
+#: Outlet display names for the `--text` byline; keyed by the source slug's first segment.
+_SOURCE_LABELS = {
+    "n1": "N1 Info", "rts": "RTS", "danas": "Danas", "nova": "Nova", "vreme": "Vreme",
+    "rse": "Radio Slobodna Evropa", "birn": "BIRN", "blic": "Blic", "b92": "B92",
+    "nedeljnik": "Nedeljnik", "krik": "KRIK", "cins": "CINS", "cenzolovka": "Cenzolovka",
+    "radar": "Radar", "netokracija": "Netokracija", "bizlife": "Bizlife",
+}
+
+
+def _source_label(source: str):
+    return _SOURCE_LABELS.get(source.split("-")[0])
 
 
 def _resolve_sources(source) -> list:
@@ -196,6 +207,10 @@ def _parse_rss(xml_text: str, source: str) -> list:
     except ET.ParseError as exc:
         raise ReachError(UPSTREAM_BROKEN, f"{source} feed is not valid XML: {exc}") from None
     items = []
+    raw = {"source": source}
+    label = _source_label(source)
+    if label:
+        raw["source_label"] = label
     for node in root.iter("item"):
         title = (node.findtext("title") or "").strip()
         link = (node.findtext("link") or "").strip()
@@ -209,7 +224,7 @@ def _parse_rss(xml_text: str, source: str) -> list:
                 url=link or None,
                 published_at=published,
                 text=_drop_wp_footer(_TAG_RE.sub(" ", description)) or None,
-                raw={"source": source},
+                raw=dict(raw),
             )
         )
     return items
@@ -236,7 +251,7 @@ def _parse_rts_listing(html: str) -> list:
             make_item(
                 title=title or None,
                 url=_RTS_BASE + href,
-                raw={"source": "rts-listing"},
+                raw={"source": "rts-listing", "source_label": "RTS"},
             )
         )
     return items
