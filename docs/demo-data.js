@@ -9,12 +9,12 @@ window.DEMO_DATA = {
      "cmd": "uv tool install https://github.com/acailic/aividi/archive/refs/heads/main.zip",
      "lang": "text",
      "lines": [
-      "<span class=\"c-m\">Resolved <span class=\"c-t\">14 packages</span></span> <span class=\"c-m\">in 85ms</span>",
-      "<span class=\"c-m\">Installed <span class=\"c-t\">14 packages</span></span> <span class=\"c-m\">in 32ms</span>",
+      "<span class=\"c-m\">Resolved <span class=\"c-t\">14 packages</span></span> <span class=\"c-m\">in 65ms</span>",
+      "<span class=\"c-m\">Installed <span class=\"c-t\">14 packages</span></span> <span class=\"c-m\">in 27ms</span>",
       " + <span class=\"c-t\">agent-reach</span><span class=\"c-m\">==1.6.2 (from https://github.com/acailic/aividi/archive/refs/heads/main.zip)</span>",
       "Installed 2 executables: <span class=\"c-t\">agent-reach</span>, <span class=\"c-t\">aividi</span>"
      ],
-     "seconds": 1.0
+     "seconds": 0.5
     },
     {
      "cmd": "aividi setup --text",
@@ -35,12 +35,12 @@ window.DEMO_DATA = {
      "lines": [
       "AIvidi 1.6.2",
       "",
-      "radi         news              podrazumevani",
-      "radi         joberty           podrazumevani",
-      "radi         kurs              podrazumevani",
-      "radi         vreme             podrazumevani",
-      "radi         praznici          podrazumevani",
-      "radi         sport             podrazumevani"
+      "radi news podrazumevani",
+      "radi joberty podrazumevani",
+      "radi kurs podrazumevani",
+      "radi vreme podrazumevani",
+      "radi praznici podrazumevani",
+      "radi sport podrazumevani"
      ],
      "seconds": 0.2
     }

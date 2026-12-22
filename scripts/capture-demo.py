@@ -120,7 +120,7 @@ def quote(arg: str) -> str:
     return f'"{arg}"' if " " in arg else arg
 
 
-def record(cli: Path, args: list, home: str | None = None, keep=None) -> dict:
+def record(cli: Path, args: list, home: str | None = None, keep=None, transform=None) -> dict:
     env = dict(os.environ)
     own_home = home is None
     if own_home:
@@ -149,6 +149,8 @@ def record(cli: Path, args: list, home: str | None = None, keep=None) -> dict:
         out = json.dumps(json.loads(out), ensure_ascii=False, indent=2)
     elif keep is not None:
         out = "\n".join(line for line in out.split("\n") if keep(SGR.sub("", line)))
+    if transform is not None:
+        out = "\n".join(transform(line) for line in out.split("\n"))
     return {
         "cmd": " ".join([COMMAND, *(quote(a) for a in args)]),
         "lang": "text" if args[-1] == "--text" else "json",
@@ -217,7 +219,10 @@ def record_install(cli: Path) -> dict:
             text = line.strip()
             return not text or text.startswith("AIvidi") or text.startswith("radi ")
 
-        steps.append(record(cli, ["doctor", "--text"], home=home, keep=keep_doctor))
+        # doctor sizes its columns for every channel, but the demo keeps only the passing
+        # rows; collapse the leftover column padding so those rows read compactly.
+        steps.append(record(cli, ["doctor", "--text"], home=home, keep=keep_doctor,
+                            transform=lambda line: re.sub(r" {2,}", " ", line)))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return {"steps": steps}
