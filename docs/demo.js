@@ -20,18 +20,41 @@
       id: "install", tab: "Instalacija",
       q: "Instaliraj AIvidi: https://raw.githubusercontent.com/acailic/aividi/main/docs/install.md",
       a: "AIvidi je instaliran i spreman.\n\n"
-        + "Uživo provereno i radi: **news**, **joberty**, **kurs**, **vreme** i **praznici**.\n\n"
+        + "Uživo provereno i radi: **news**, **joberty**, **kurs**, **vreme**, **praznici** i **sport**.\n\n"
         + "Probajte da me pitate: „Koje su danas glavne vesti?“ ili „Koliki je danas kurs evra?“",
     },
     {
-      id: "briefing", tab: "Dnevni pregled",
-      q: "Daj mi pregled dana za Beograd i ulicu Nemanjinu: vesti, kurs, vreme i da li sutra ima struje.",
-      a: "Evo pregleda za Beograd i Nemanjinu:\n\n"
-        + "- **Vreme:** sada oko 12 °C, delimično oblačno; vazduh umeren (EAQI 41).\n"
-        + "- **Kurs NBS:** 1 EUR = 117,79 RSD, 1 USD = 110,22 RSD, 1 CHF = 127,25 RSD.\n"
-        + "- **Struja:** u Nemanjinoj nema planiranih isključenja, danas do +3 dana.\n"
-        + "- **Vesti:** tri najnovije vesti; naslovi i linkovi su u izlazu iznad.\n\n"
-        + "Linkovi su u izlazu iznad.",
+      id: "vesti", tab: "Glavne vesti",
+      q: "Koje su glavne vesti danas?",
+      a: "Po jedan naslov iz svake od sedam redakcija: **N1** — ime mandatara uskoro, ali do nove vlade "
+        + "još nekoliko koraka; **RTS** — uhapšen Aleksandar Šapić, zadržavanje do 48 sati; **Danas** — "
+        + "Istinomer dodelio „Laž godine 2026“ Aleksandru Vučiću; **Nova** — uživo Dnevnik; **Vreme** — prvi "
+        + "korak ka obnovi Zaječarskog pozorišta; **RSE** — EU upozorava Kosovo zbog izmena zakona o "
+        + "Specijalnom sudu; **BIRN** — Rama optužio Faragea za „blaćenje“ Albanije. Naslovi i linkovi su u izlazu iznad.",
+    },
+    {
+      id: "krikbirn", tab: "KRIK i BIRN",
+      q: "Šta piše KRIK i BIRN?",
+      a: "**KRIK:** uhapšen Šapić zbog sumnje da nije prijavio svu imovinu — vilu u Italiji prijavio kao "
+        + "stan, a na računu nula dinara; nastavljeno prikazivanje „skaj“ poruka na suđenju za ubistva vođa "
+        + "škaljarskog klana u Grčkoj; suđenje za Generalštab odloženo zbog hapšenja Miloša Vučevića.\n\n"
+        + "**BIRN** (na engleskom): albanski premijer Rama sukobio se s Farageom oko „crvene liste“ viza; "
+        + "Rumunija — političke krize i mere štednje; Plenković obezbedio novu većinu, 77 od 151 poslanika.",
+    },
+    {
+      id: "senior", tab: "Senior poslovi",
+      q: "Nađi poslove za softverske inženjere u Beogradu ili remote — više senior role.",
+      a: "U **Beogradu** četiri senior oglasa na Joberty-ju: **Senior AQA Engineer** (Logifuture), "
+        + "**Senior Full Stack Engineer** (Sokin), **Full Stack Mobile Developer, Java & React Native** "
+        + "(Proximus) i **Salesforce Developer** (SMG). Za **remote** dva: **Cloud Native Java Architect** "
+        + "(Wiser Technology) i **Senior Data Engineer** (Firuven). Hoćeš da uporedim plate sa HelloWorld-a?",
+    },
+    {
+      id: "podbara", tab: "Podbara",
+      q: "Interesuju me cene nekretnina na Podbari u Novom Sadu.",
+      a: "Četiri oglasa na Podbari (21.12.), dva pročitana do detalja: **dvosoban 50 m² — 154.000 €** "
+        + "(~3.080 €/m², 2. sprat, gas, uknjižen) i **jednoiposoban 34 m² — 144.200 €** (~4.241 €/m², "
+        + "4. sprat, lift, terasa, centralno). Među oglasima ima i izdavanja — `watch` sledeći put javlja samo nove.",
     },
     {
       id: "joberty", tab: "Poslovi",
@@ -155,13 +178,14 @@
         + "i Medveđe (2023) — xlsx sa rashodima po razdelima, programima i ekonomskoj klasifikaciji.",
     },
   ];
-  // Tab order follows the story: install and briefing, then news, jobs, money, everyday life, JSON.
-  const TAB_ORDER = ["install", "briefing", "news", "factcheck", "wage", "joberty", "infostud", "startit",
-    "poslodavac", "startutfunds", "nekretnine", "polovniautomobili", "kupujemprodajem", "kurs",
-    "struja", "vreme", "praznici", "sport", "opendata", "json"];
+  // Tab order follows the story: install, the day's news and investigations, senior jobs and money,
+  // then housing, cars, everyday life, and the raw JSON contract last.
+  const TAB_ORDER = ["install", "vesti", "krikbirn", "factcheck", "news", "senior", "wage", "joberty",
+    "infostud", "startit", "poslodavac", "startutfunds", "podbara", "nekretnine", "polovniautomobili",
+    "kupujemprodajem", "kurs", "struja", "vreme", "praznici", "sport", "opendata", "json"];
   SCENES.sort((a, b) => TAB_ORDER.indexOf(a.id) - TAB_ORDER.indexOf(b.id));
   // Static transcripts under the hero, in this order.
-  const GALLERY = ["startutfunds", "nekretnine", "polovniautomobili", "kupujemprodajem", "wage", "news"];
+  const GALLERY = ["vesti", "startutfunds", "nekretnine", "polovniautomobili", "kupujemprodajem", "wage"];
 
   const term = document.getElementById("demo");
   const terminalApi = term ? runTerminal(term) : null;
@@ -744,7 +768,7 @@
 
   function initDemoLinks(api) {
     if (!api) return;
-    const sceneFor = { helloworld: "wage" };
+    const sceneFor = { helloworld: "wage", news: "vesti" };
     document.querySelectorAll(".ch").forEach((row) => {
       const name = row.querySelector(".ch-name").textContent.trim();
       const id = sceneFor[name] || name;

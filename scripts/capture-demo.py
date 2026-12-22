@@ -34,17 +34,25 @@ INSTALL_URL = "https://github.com/acailic/aividi/archive/refs/heads/main.zip"
 #: demo id -> argv. `--text` demos are shown as the terminal prints them; "json" is the
 #: agent-facing envelope, pretty-printed.
 DEMOS = {
-    "briefing": [
-        "briefing",
-        "--city",
-        "Beograd",
-        "--street",
-        "Nemanjina",
-        "--area",
-        "beograd",
-        "--news",
-        "3",
-        "--text",
+    "vesti": ["news", "latest", "--limit", "7", "--text"],
+    "krikbirn": [
+        ["news", "latest", "--source", "krik", "--limit", "3", "--text"],
+        ["news", "latest", "--source", "birn", "--limit", "3", "--text"],
+    ],
+    "senior": [
+        ["joberty", "search", "developer", "--location", "Belgrade (Serbia)",
+         "--seniority", "Senior", "--limit", "4", "--text"],
+        ["joberty", "search", "software engineer", "--location", "Remote (Serbia)",
+         "--seniority", "Senior", "--limit", "3", "--text"],
+    ],
+    "podbara": [
+        ["nekretnine", "watch", "--query", "podbara", "--limit", "4", "--text"],
+        ["nekretnine", "read",
+         "https://www.4zida.rs/prodaja-stanova/podbara-gradske-lokacije-novi-sad/dvosoban-stan/6b2974e763e0368d780fdea0",
+         "--text"],
+        ["nekretnine", "read",
+         "https://www.4zida.rs/prodaja-stanova/podbara-gradske-lokacije-novi-sad/jednoiposoban-stan/6b295073803c29b75c013f50",
+         "--text"],
     ],
     "praznici": ["praznici", "next", "--limit", "3", "--text"],
     "wage": ["helloworld", "wage", "senior backend developer", "--text"],
@@ -215,6 +223,13 @@ def record_install(cli: Path) -> dict:
     return {"steps": steps}
 
 
+def record_demo(cli: Path, entry) -> dict:
+    """One command, or several recorded as steps of a single agent turn."""
+    if entry and isinstance(entry[0], list):
+        return {"steps": [record(cli, argv) for argv in entry]}
+    return record(cli, entry)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--cli", type=Path, default=DEFAULT_CLI)
@@ -237,7 +252,7 @@ def main() -> None:
     if "install" in wanted or "install" in existing:
         demos["install"] = record_install(args.cli) if "install" in wanted else existing["install"]
     demos.update({
-        name: (record(args.cli, DEMOS[name]) if name in wanted else existing[name])
+        name: (record_demo(args.cli, DEMOS[name]) if name in wanted else existing[name])
         for name in DEMOS
         if name in wanted or name in existing
     })
