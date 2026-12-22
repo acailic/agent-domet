@@ -60,14 +60,14 @@
       <p class="lead">CLI za AI agente i skripte. <b>18 srpskih kanala, jedna komanda, jedan JSON.</b> Bez naloga i API ključa.</p>
       <div class="get" id="get">
         <div class="seg" role="group" aria-label="Način instalacije">
-          <button type="button" data-get="get-shell" aria-pressed="true">Terminal</button>
-          <button type="button" data-get="get-agent" aria-pressed="false">Poruka agentu</button>
+          <button type="button" data-get="get-agent" aria-pressed="true">Poruka agentu</button>
+          <button type="button" data-get="get-shell" aria-pressed="false">Terminal</button>
         </div>
         <div class="get-box">
-          <pre id="get-shell" class="sh"><span>uv tool install https://github.com/acailic/aividi/archive/refs/heads/main.zip</span>
+          <p id="get-agent">Instaliraj AIvidi: https://raw.githubusercontent.com/acailic/aividi/main/docs/install.md</p>
+          <pre id="get-shell" class="sh" hidden><span>uv tool install https://github.com/acailic/aividi/archive/refs/heads/main.zip</span>
 <span>aividi setup --text</span></pre>
-          <p id="get-agent" hidden>Instaliraj AIvidi: https://raw.githubusercontent.com/acailic/aividi/main/docs/install.md</p>
-          <button class="copy" type="button" id="get-copy" data-copy="get-shell">Kopiraj</button>
+          <button class="copy" type="button" id="get-copy" data-copy="get-agent">Kopiraj</button>
         </div>
       </div>
     </div>
@@ -207,7 +207,7 @@
 <section id="instalacija" class="section section-ink">
   <div class="wrap install">
     <div class="install-copy" data-reveal>
-      <h2>Tri komande <em>ili jedna poruka</em>.</h2>
+      <h2>Jedna poruka <em>ili tri komande</em>.</h2>
       <div class="msg">
         <span class="msg-label">Poruka za vašeg agenta</span>
         <p id="install-msg">Instaliraj AIvidi: https://raw.githubusercontent.com/acailic/aividi/main/docs/install.md</p>
