@@ -134,15 +134,11 @@ code { font-family: var(--mono); font-size: 0.9em; color: var(--bone-2); backgro
 .lead { font-size: 18px; line-height: 1.6; color: var(--bone-2); max-width: 40ch; }
 .lead b { color: var(--bone); font-weight: 500; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-.spec-strip {
-  display: grid; grid-template-columns: repeat(4, 1fr); margin: 56px 0 0;
-  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
-}
-.spec-strip > div { padding: 18px 24px 18px 0; }
-.spec-strip > div + div { padding-left: 24px; border-left: 1px solid var(--rule); }
-.spec-strip dt { margin-bottom: 6px; font: 500 11.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--bone-3); }
-.spec-strip dd { margin: 0; font-size: 15px; line-height: 1.5; color: var(--bone); }
-.spec-strip code { color: var(--accent); }
+.spec-strip { margin: 56px 0 0; border-top: 1px solid var(--rule); }
+.spec-strip > div { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--rule); }
+.spec-strip dt { font: 500 13px/1.5 var(--mono); color: var(--accent); }
+.spec-strip dd { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--bone-2); }
+.spec-strip code { color: var(--bone); }
 
 /* ---------- stage: the Claude Code replay ---------- */
 .stage { position: relative; }
@@ -277,15 +273,15 @@ code { font-family: var(--mono); font-size: 0.9em; color: var(--bone-2); backgro
 .card .cc-answer b { color: #fff; }
 
 /* ---------- marquee ---------- */
-.marquee { margin-top: 72px; padding: 18px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); overflow: hidden; }
-.marquee-track { display: flex; width: max-content; animation: scroll 80s linear infinite; }
+.marquee { margin-top: 72px; padding: 26px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); overflow: hidden; }
+.marquee-track { display: flex; width: max-content; animation: scroll 110s linear infinite; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
-.marquee-half { display: flex; gap: 48px; padding-right: 48px; }
+.marquee-half { display: flex; gap: 64px; padding-right: 64px; }
 .marquee-half span {
-  display: inline-flex; align-items: center; gap: 48px; white-space: nowrap;
-  font: 400 13px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--bone-3);
+  display: inline-flex; align-items: center; gap: 64px; white-space: nowrap;
+  font: 400 22px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--bone-3);
 }
-.marquee-half span::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.marquee-half span::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 @keyframes scroll { to { transform: translateX(-50%); } }
 
 /* ---------- sections ---------- */
@@ -462,9 +458,6 @@ h2 { font: 500 clamp(34px, 4.4vw, 60px)/1.02 var(--sans); letter-spacing: -0.035
   .how-step { opacity: 1; }
   .gallery { grid-template-columns: 1fr; }
   .channels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .spec-strip { grid-template-columns: repeat(2, 1fr); }
-  .spec-strip > div:nth-child(3) { padding-left: 0; border-left: 0; }
-  .spec-strip > div:nth-child(n + 3) { border-top: 1px solid var(--rule); }
   .install { gap: 48px; }
   .footer-links { justify-content: flex-start; }
 }
@@ -482,10 +475,8 @@ h2 { font: 500 clamp(34px, 4.4vw, 60px)/1.02 var(--sans); letter-spacing: -0.035
   .cc-footer span:nth-child(2), .cc-footer span:nth-child(3) { display: none; }
   .stage-title { display: none; }
   .stage-date { margin-left: auto; }
-  .spec-strip { grid-template-columns: 1fr; margin-top: 40px; }
-  .spec-strip > div { padding: 14px 0; }
-  .spec-strip > div + div { padding-left: 0; border-left: 0; }
-  .spec-strip > div + div { border-top: 1px solid var(--rule); }
+  .spec-strip { margin-top: 40px; }
+  .spec-strip > div { grid-template-columns: 90px 1fr; }
   .channels { grid-template-columns: 1fr; }
   .safety { grid-template-columns: 1fr; }
   .safety li + li { padding-left: 0; border-left: 0; }
