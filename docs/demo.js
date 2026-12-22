@@ -1,5 +1,5 @@
-/* AIvidi demo page: session replay, gallery, step counter, copy — plus the paper theme's
-   intro curtain, custom cursor, iris canvas, magnetic pills, channel preview and footer fill. */
+/* AIvidi demo page: session replay, channel browser, JSON contract, copy — plus the paper
+   theme's intro curtain, custom cursor, iris canvas, magnetic pills and footer fill. */
 (() => {
   "use strict";
 
@@ -8,9 +8,10 @@
   const pointer = { x: innerWidth / 2, y: innerHeight / 2 };
   addEventListener("mousemove", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
   const cursor = { on: false, dot: null, ring: null, rx: pointer.x, ry: pointer.y };
-  const preview = { el: null, on: false, x: 0, y: 0, init: false };
   const iris = { cv: null, ctx: null, W: 0, H: 0, dpr: 1, visible: false, px: 0, py: 0, blinkAt: 3000 };
   const data = window.DEMO_DATA || { demos: {} };
+  const channelData = window.CHANNEL_DATA || { channels: {} };
+  const startHash = location.hash; // the replay rewrites the hash as soon as it starts
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const escapeHtml = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
@@ -184,13 +185,11 @@
     "infostud", "startit", "poslodavac", "startupfunds", "podbara", "nekretnine", "polovniautomobili",
     "kupujemprodajem", "kurs", "struja", "vreme", "praznici", "sport", "opendata", "json"];
   SCENES.sort((a, b) => TAB_ORDER.indexOf(a.id) - TAB_ORDER.indexOf(b.id));
-  // Static transcripts under the hero, in this order.
-  const GALLERY = ["vesti", "startupfunds", "nekretnine", "polovniautomobili", "kupujemprodajem", "wage"];
-
   const term = document.getElementById("demo");
   const terminalApi = term ? runTerminal(term) : null;
-  renderGallery();
-  initSteps();
+  initChannels();
+  initContract();
+  initGet();
   initReveal();
   document.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", () => copy(btn)));
   initIntro();
@@ -200,9 +199,9 @@
   if (finePointer && !reduce) {
     initCursor();
     initMagnetic();
-    initChannelPreview();
   }
-  initDemoLinks(terminalApi);
+  const demoHash = startHash.match(/^#demo=([\w-]+)$/);
+  if (demoHash && terminalApi) terminalApi.play(demoHash[1]);
   requestAnimationFrame(tick);
 
   // ---------- Claude Code session replay ----------
@@ -421,27 +420,104 @@
     return wrap;
   }
 
-  function renderGallery() {
-    const gallery = document.getElementById("gallery");
-    if (!gallery) return;
-    GALLERY.forEach((id) => {
-      const scene = SCENES.find((s) => s.id === id);
-      const demo = data.demos[id];
-      if (!scene || !demo) return;
-      const card = document.createElement("article");
-      card.className = "card";
-      card.innerHTML = `<span class="card-tag">${escapeHtml(scene.tab)}</span><span class="card-play">▶ pusti u terminalu</span>`
-        + `<div class="cc-msg"><span class="gt">&gt;</span>${escapeHtml(scene.q)}</div>`
-        + `<div class="cc-tool"><span class="cc-dot">⏺</span><b>Bash</b>(${escapeHtml(demo.cmd)})</div>`;
-      // gallery cards are teasers: cap the transcript, the terminal above plays it whole
-      const LIMIT = 12;
-      card.append(output(demo.lines.length > LIMIT ? { ...demo, lines: demo.lines.slice(0, LIMIT) } : demo));
-      if (demo.lines.length > LIMIT) {
-        card.append(el(`<div class="cc-out ind">… +${demo.lines.length - LIMIT} redova — ceo izlaz u terminalu iznad.</div>`));
-      }
-      card.append(el(`<div class="cc-answer"><span class="cc-dot">⏺</span><span class="txt">${markdown(scene.a)}</span></div>`));
-      gallery.append(card);
+  // ---------- channel browser: pick a channel, see its recorded output as text or JSON ----------
+
+  function initChannels() {
+    const rows = [...document.querySelectorAll("#channels .ch")];
+    const filters = [...document.querySelectorAll("#filters button")];
+    const views = [...document.querySelectorAll("#out [data-view]")];
+    const $ = (id) => document.getElementById(id);
+    if (!rows.length || !$("out")) return;
+    let current = rows[0];
+    let view = "text";
+
+    const show = () => {
+      const name = current.dataset.ch;
+      const rec = channelData.channels[name];
+      const old = data.demos[name]; // text-only recording, for a source that was down
+      const json = rec?.json;
+      const shown = json ? view : "text";
+      const cmd = rec ? rec.cmd : (old?.cmd || "").replace(/ --text$/, "");
+      rows.forEach((row) => row.setAttribute("aria-current", String(row === current)));
+      views.forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.view === shown));
+        b.disabled = b.dataset.view === "json" && !json;
+        b.title = b.disabled ? "JSON ovog kanala još nije snimljen" : "";
+      });
+      $("out-name").textContent = name;
+      $("out-desc").innerHTML = current.querySelector(".ch-desc").innerHTML;
+      $("out-cmd").textContent = shown === "text" ? `${cmd} --text` : cmd;
+      $("out-body").innerHTML = shown === "json" ? jsonHtml(json) : (rec?.text || old?.lines || []).join("\n");
+      $("out-body").scrollTop = 0;
+      $("out-actions").innerHTML = (current.dataset.actions?.split(" ") || rec?.actions || [])
+        .map((a) => `<code>${escapeHtml(a)}</code>`).join("");
+      $("out-src").textContent = current.dataset.src;
+    };
+    const pick = (row) => {
+      current = row;
+      show();
+    };
+
+    rows.forEach((row) => row.addEventListener("click", () => {
+      pick(row);
+      history.replaceState(null, "", `#kanal=${row.dataset.ch}`);
+    }));
+    $("channels").addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      const open = rows.filter((row) => !row.parentElement.hidden);
+      const next = open[open.indexOf(document.activeElement) + (e.key === "ArrowDown" ? 1 : -1)];
+      e.preventDefault();
+      if (next) { next.focus(); pick(next); }
     });
+    views.forEach((b) => b.addEventListener("click", () => { view = b.dataset.view; show(); }));
+    filters.forEach((b) => b.addEventListener("click", () => {
+      filters.forEach((f) => f.setAttribute("aria-pressed", String(f === b)));
+      rows.forEach((row) => {
+        const li = row.parentElement;
+        li.hidden = b.dataset.filter !== "sve" && li.dataset.group !== b.dataset.filter;
+      });
+      if (current.parentElement.hidden) pick(rows.find((row) => !row.parentElement.hidden));
+    }));
+
+    const linked = startHash.match(/^#kanal=([\w-]+)$/);
+    const target = linked && rows.find((row) => row.dataset.ch === linked[1]);
+    if (target) {
+      current = target;
+      requestAnimationFrame(() => $("kanali").scrollIntoView({ behavior: "auto" }));
+    }
+    show();
+  }
+
+  function jsonHtml(text) {
+    return text.split("\n").map((line) => highlightJson(escapeHtml(line))).join("\n");
+  }
+
+  // ---------- JSON contract: one recorded success, one recorded failure ----------
+
+  function initContract() {
+    const ok = channelData.channels.kurs;
+    const err = channelData.error;
+    if (!ok || !err || !document.getElementById("env-ok")) return;
+    const fill = (id, rec) => {
+      document.getElementById(`${id}-cmd`).textContent = rec.cmd;
+      document.getElementById(id).innerHTML = jsonHtml(rec.json);
+    };
+    fill("env-ok", ok);
+    fill("env-err", err);
+    document.getElementById("env-jq").innerHTML = jsonHtml(String(JSON.parse(ok.json).items[0].raw.result));
+  }
+
+  // ---------- hero install box: shell commands or the message for an agent ----------
+
+  function initGet() {
+    const tabs = [...document.querySelectorAll("#get [data-get]")];
+    tabs.forEach((tab) => tab.addEventListener("click", () => {
+      tabs.forEach((t) => {
+        t.setAttribute("aria-pressed", String(t === tab));
+        document.getElementById(t.dataset.get).hidden = t !== tab;
+      });
+      document.getElementById("get-copy").dataset.copy = tab.dataset.get;
+    }));
   }
 
   function highlightJson(line) {
@@ -484,43 +560,6 @@
     t.innerHTML = html.trim();
     [...t.content.childNodes].forEach((n) => { if (n.nodeType === 3 && !n.textContent.trim()) n.remove(); });
     return t.content.firstElementChild;
-  }
-
-  // ---------- how it works: the big counter follows the step in view ----------
-
-  function initSteps() {
-    const steps = [...document.querySelectorAll(".how-step")];
-    const counter = document.getElementById("how-current");
-    if (!steps.length || !counter || !("IntersectionObserver" in window)) return;
-    counter.dataset.v = "01";
-    counter.innerHTML = '<span class="roll">01</span>';
-    const setNum = (n) => {
-      const txt = String(n).padStart(2, "0");
-      if (counter.dataset.v === txt) return;
-      counter.dataset.v = txt;
-      if (reduce) { counter.textContent = txt; return; }
-      const old = counter.querySelector(".roll:not(.out)");
-      const nu = document.createElement("span");
-      nu.className = "roll pre";
-      nu.textContent = txt;
-      counter.append(nu);
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        nu.classList.remove("pre");
-        if (old) {
-          old.classList.add("out");
-          setTimeout(() => old.remove(), 600);
-        }
-      }));
-    };
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        const i = steps.indexOf(e.target);
-        steps.forEach((s, k) => s.classList.toggle("is-active", k === i));
-        setNum(i + 1);
-      });
-    }, { rootMargin: "-42% 0px -42% 0px" });
-    steps.forEach((s) => io.observe(s));
   }
 
   // ---------- reveal on scroll ----------
@@ -709,7 +748,7 @@
     cursor.ring = ring;
     cursor.on = true;
     document.addEventListener("mouseover", (e) => {
-      ring.classList.toggle("is-hover", !!e.target.closest("a, button, .ch, .card"));
+      ring.classList.toggle("is-hover", !!e.target.closest("a, button"));
     });
     document.addEventListener("mouseleave", () => {
       dot.classList.add("is-hidden");
@@ -732,71 +771,6 @@
       });
       el.addEventListener("mouseleave", () => { el.style.transform = ""; });
     });
-  }
-
-  // ---------- channels: a terminal preview card follows the cursor ----------
-
-  function initChannelPreview() {
-    const list = document.getElementById("channels");
-    if (!list) return;
-    const card = document.createElement("div");
-    card.className = "ch-preview";
-    card.setAttribute("aria-hidden", "true");
-    card.innerHTML = '<span class="p-label"></span><span class="p-cmd"></span><span class="p-hint">klik — pusti demo u terminalu</span>';
-    document.body.append(card);
-    preview.el = card;
-    list.querySelectorAll(".ch").forEach((row) => {
-      row.addEventListener("mouseenter", () => {
-        card.querySelector(".p-label").textContent = row.querySelector(".ch-name").textContent;
-        card.querySelector(".p-cmd").textContent = row.querySelector(".ch-cmd").textContent;
-        card.classList.add("is-on");
-        preview.on = true;
-        if (!preview.init) {
-          preview.x = pointer.x + 28;
-          preview.y = pointer.y + 28;
-          preview.init = true;
-        }
-      });
-      row.addEventListener("mouseleave", () => {
-        card.classList.remove("is-on");
-        preview.on = false;
-      });
-    });
-  }
-
-  // ---------- channel rows and gallery cards replay their scene in the hero terminal ----------
-
-  function initDemoLinks(api) {
-    if (!api) return;
-    const sceneFor = { helloworld: "wage", news: "vesti" };
-    document.querySelectorAll(".ch").forEach((row) => {
-      const name = row.querySelector(".ch-name").textContent.trim();
-      const id = sceneFor[name] || name;
-      if (!SCENES.some((s) => s.id === id)) return;
-      row.dataset.scene = id;
-      row.tabIndex = 0;
-      row.setAttribute("role", "button");
-      row.setAttribute("aria-label", `Pusti demo: ${name}`);
-      const go = () => api.play(id);
-      row.addEventListener("click", go);
-      row.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
-      });
-    });
-    document.querySelectorAll("#gallery .card").forEach((card) => {
-      const scene = SCENES.find((s) => s.tab === card.querySelector(".card-tag").textContent);
-      if (!scene) return;
-      card.tabIndex = 0;
-      card.setAttribute("role", "button");
-      card.setAttribute("aria-label", `Pusti u terminalu: ${scene.tab}`);
-      const go = () => api.play(scene.id);
-      card.addEventListener("click", go);
-      card.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
-      });
-    });
-    const m = location.hash.match(/^#demo=([\w-]+)$/);
-    if (m) api.play(m[1]);
   }
 
   // ---------- the iris: a generative eye that watches the cursor and blinks ----------
@@ -877,7 +851,7 @@
     ctx.restore();
   }
 
-  // ---------- one render loop for cursor, preview, brand eye and iris ----------
+  // ---------- one render loop for cursor, brand eye and iris ----------
 
   const brandIris = document.querySelector(".mark .iris");
   function tick() {
@@ -886,13 +860,6 @@
       cursor.ry += (pointer.y - cursor.ry) * 0.18;
       cursor.dot.style.transform = `translate3d(${pointer.x}px, ${pointer.y}px, 0)`;
       cursor.ring.style.transform = `translate3d(${cursor.rx.toFixed(1)}px, ${cursor.ry.toFixed(1)}px, 0)`;
-    }
-    if (preview.el && preview.init) {
-      const tx = Math.min(pointer.x + 28, innerWidth - 400);
-      const ty = Math.min(pointer.y + 28, innerHeight - 110);
-      preview.x += (tx - preview.x) * 0.16;
-      preview.y += (ty - preview.y) * 0.16;
-      preview.el.style.transform = `translate3d(${preview.x.toFixed(1)}px, ${preview.y.toFixed(1)}px, 0) rotate(-1.5deg)`;
     }
     if (brandIris && finePointer && !reduce) {
       const r = brandIris.getBoundingClientRect();

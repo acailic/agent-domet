@@ -6,6 +6,11 @@ ANSI colours are mapped to the `.c-*` classes of docs/demo.css.
 
     .venv/bin/python scripts/capture-demo.py            # all demos
     .venv/bin/python scripts/capture-demo.py kurs json  # only these, merged into the file
+    .venv/bin/python scripts/capture-demo.py --channels       # docs/channels-data.js, all
+    .venv/bin/python scripts/capture-demo.py --channels kurs  # only these, merged into the file
+
+`--channels` feeds the channel browser: each command runs once as JSON, and the text view is
+rendered from that same envelope, so both views always show one result.
 """
 
 import argparse
@@ -87,6 +92,33 @@ DEMOS = {
         "--text",
     ],
 }
+
+#: channel -> argv for the channel browser, in page order.
+CHANNELS = {
+    "news": ["latest", "--limit", "3"],
+    "factcheck": ["latest", "--limit", "3"],
+    "infostud": ["search", "medicinska sestra", "--limit", "3"],
+    "startit": ["latest", "--senioritet", "senior", "--limit", "3"],
+    "joberty": ["search", "python", "--location", "Belgrade (Serbia)", "--limit", "3"],
+    "helloworld": ["wage", "senior backend developer"],
+    "poslodavac": ["reviews", "Endava", "--limit", "3"],
+    "nekretnine": ["watch", "--query", "izdavanje", "--limit", "3"],
+    "polovniautomobili": [
+        "read",
+        "https://www.polovniautomobili.com/auto-oglasi/30608133/kia-sportage-17-crdi-rata-200e",
+    ],
+    "kupujemprodajem": ["search", "skuter", "--limit", "3"],
+    "cene": ["search", "iphone 15 128gb", "--limit", "3"],
+    "struja": ["search", "Gružanska", "--day", "sutra"],
+    "kurs": ["convert", "500", "evra"],
+    "vreme": ["air", "Beograd"],
+    "praznici": ["next", "--limit", "3"],
+    "sport": ["team", "zvezda", "--sport", "fudbal"],
+    "opendata": ["search", "budžet", "--limit", "3"],
+    "startupfunds": ["programs"],
+}
+#: A real failure for the JSON contract section: the message names the valid actions.
+ERROR_EXAMPLE = ["vreme", "now", "Beograd"]
 
 #: SGR codes of runtime/presentation.py -> CSS class on docs/demo.css.
 SGR_CLASS = {"1;36": "n", "1": "t", "36": "u", "2": "m", "1;31": "e", "33": "l"}
@@ -235,18 +267,86 @@ def record_demo(cli: Path, entry) -> dict:
     return record(cli, entry)
 
 
+def run_json(cli: Path, args: list) -> dict:
+    """One command's envelope, run with a throwaway HOME; failures are envelopes too."""
+    with tempfile.TemporaryDirectory(prefix="agent-reach-demo-") as home:
+        env = dict(os.environ, HOME=home, AIVIDI_LANG="sr", AGENT_REACH_NO_UPDATE_CHECK="1")
+        proc = subprocess.run(
+            [str(cli), *args], env=env, capture_output=True, text=True, timeout=120, cwd=ROOT
+        )
+    try:
+        return json.loads(proc.stdout)
+    except ValueError:
+        sys.exit(f"{args[0]}: {proc.stderr.strip()[:500]}")
+
+
+def record_channels(cli: Path, wanted: list, out: Path) -> None:
+    sys.path.insert(0, str(ROOT))
+    from agent_reach.runtime.presentation import Style, render
+
+    data: dict = {"channels": {}}
+    if out.exists():
+        data = json.loads(out.read_text(encoding="utf-8").split("=", 1)[1].rstrip().rstrip(";"))
+    today = datetime.date.today().isoformat()
+    actions = {
+        c["name"]: [a["name"] for a in c["actions"]]
+        for c in run_json(cli, ["channels"])["channels"]
+    }
+    failed = []
+    for name in wanted or CHANNELS:
+        args = [name, *CHANNELS[name]]
+        envelope = run_json(cli, args)
+        if not envelope["ok"]:
+            # keep the previous recording: a source that is down today still works tomorrow
+            failed.append(name)
+            print(f"{name:18} FAILED  {envelope['error']['code']}: {envelope['error']['message'][:90]}")
+            continue
+        text = render(envelope, "sr", Style(pretty=True, color=True, width=COLUMNS))
+        data["channels"][name] = {
+            "cmd": " ".join([COMMAND, *(quote(a) for a in args)]),
+            "captured": today,
+            "actions": actions[name],
+            "text": to_html(text),
+            "json": json.dumps(envelope, ensure_ascii=False, indent=2),
+        }
+        print(f"{name:18} {len(envelope['items'])} items")
+    data["channels"] = {n: data["channels"][n] for n in CHANNELS if n in data["channels"]}
+    data["error"] = {
+        "cmd": " ".join([COMMAND, *ERROR_EXAMPLE]),
+        "json": json.dumps(run_json(cli, ERROR_EXAMPLE), ensure_ascii=False, indent=2),
+    }
+    out.write_text(
+        "// Recorded by scripts/capture-demo.py --channels; do not edit by hand.\n"
+        f"window.CHANNEL_DATA = {json.dumps(data, ensure_ascii=False, indent=1)};\n",
+        encoding="utf-8",
+    )
+    print(f"wrote {out.relative_to(ROOT)}")
+    if failed:
+        sys.exit(f"not recorded: {', '.join(failed)}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--cli", type=Path, default=DEFAULT_CLI)
     parser.add_argument("--out", type=Path, default=ROOT / "docs" / "demo-data.js")
     parser.add_argument(
+        "--channels", action="store_true",
+        help="record docs/channels-data.js instead; DEMO is then a channel name",
+    )
+    parser.add_argument(
         "demos",
         nargs="*",
         metavar="DEMO",
-        choices=[[], "install", *DEMOS],
         help="record only these demos; others in the file are kept",
     )
     args = parser.parse_args()
+    known = CHANNELS if args.channels else ["install", *DEMOS]
+    unknown = [name for name in args.demos if name not in known]
+    if unknown:
+        parser.error(f"unknown: {', '.join(unknown)}; choose from {', '.join(known)}")
+    if args.channels:
+        record_channels(args.cli, args.demos, ROOT / "docs" / "channels-data.js")
+        return
     wanted = args.demos or ["install", *DEMOS]
     existing = {}
     if args.demos and args.out.exists():

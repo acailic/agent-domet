@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f4f1e9">
 <meta property="og:title" content="AIvidi — srpski internet za AI agente">
-<meta property="og:description" content="Jedan CLI koji AI agentima otvara srpske izvore: 17 kanala, jedan JSON, --text za ljude. Bez prijave i API ključa.">
+<meta property="og:description" content="Jedan CLI koji AI agentima otvara srpske izvore: 18 kanala, jedan JSON, --text za ljude. Bez prijave i API ključa.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://acailic.github.io/aividi/assets/social-preview.png">
 <meta property="og:image:alt" content="AIvidi — Srpski internet za AI agente">
@@ -38,8 +38,8 @@
     </a>
     <nav class="nav-links" aria-label="Stranica">
       <a href="#demo">Demo</a>
-      <a href="#kako-radi">Kako radi</a>
       <a href="#kanali">Kanali</a>
+      <a href="#json">JSON</a>
       <a href="#instalacija">Instalacija</a>
     </nav>
     <a class="pill pill-ghost" href="https://github.com/acailic/aividi">GitHub ↗</a>
@@ -50,7 +50,6 @@
 
 <section class="hero wrap">
   <canvas class="iris-bg" id="iris" aria-hidden="true"></canvas>
-  <p class="eyebrow"><code>aividi</code> — srpski internet za AI agente</p>
   <h1 class="display">
     <span class="line"><span class="line-in">AI <em>vidi</em></span></span>
     <span class="line"><span class="line-in">srpski internet.</span></span>
@@ -58,10 +57,18 @@
 
   <div class="hero-grid">
     <div class="hero-copy" data-reveal>
-      <p class="lead">Jedan CLI koji agentima otvara izvore koje ugrađena pretraga preskače: vesti, poslove i plate, nekretnine, polovne automobile, oglase, fondove, isključenja struje i kurs NBS. Vi napišete pitanje običnim rečima. Agent pokrene <b>jednu komandu</b>, dobije <b>jedan JSON</b> i odgovori.</p>
-      <div class="cta">
-        <a class="pill pill-accent" href="#instalacija">Instalirajte preko agenta</a>
-        <a class="pill pill-ghost" href="https://github.com/acailic/aividi">Izvorni kod ↗</a>
+      <p class="lead">CLI za AI agente i skripte. <b>18 srpskih kanala, jedna komanda, jedan JSON.</b> Bez naloga i API ključa.</p>
+      <div class="get" id="get">
+        <div class="seg" role="group" aria-label="Način instalacije">
+          <button type="button" data-get="get-shell" aria-pressed="true">Terminal</button>
+          <button type="button" data-get="get-agent" aria-pressed="false">Poruka agentu</button>
+        </div>
+        <div class="get-box">
+          <pre id="get-shell" class="sh"><span>uv tool install https://github.com/acailic/aividi/archive/refs/heads/main.zip</span>
+<span>aividi setup --text</span></pre>
+          <p id="get-agent" hidden>Instaliraj AIvidi: https://raw.githubusercontent.com/acailic/aividi/main/docs/install.md</p>
+          <button class="copy" type="button" id="get-copy" data-copy="get-shell">Kopiraj</button>
+        </div>
       </div>
     </div>
 
@@ -83,7 +90,7 @@
       <div class="index-wrap">
         <ol class="index" id="term-tabs" role="tablist" aria-label="Pitanja za agenta"></ol>
       </div>
-      <p class="stage-note">Izgled Claude Codeove sesije. Izlazi komandi su stvarni; odgovori agenta su ilustrativni. Kliknite na pitanje da ga „ukucate“, a na Bash red da kopirate komandu.</p>
+      <p class="stage-note">Izlazi komandi su stvarni, odgovori agenta ilustrativni. Klik na Bash red kopira komandu.</p>
     </div>
   </div>
 </section>
@@ -99,177 +106,125 @@
   </div>
 </div>
 
-<section id="demo-gallery" class="section wrap">
-  <div class="section-head" data-reveal>
-    <p class="eyebrow">01 — Demo</p>
-    <h2>Jedno pitanje, jedna komanda, <em>jedan odgovor</em>.</h2>
-    <p class="sub">Isti oblik svaki put. Šest pitanja iz istog terminala, sa stvarnim izlazima komandi — preko agenta u Claude Codeu. Klik na karticu pušta ceo transkript u terminalu iznad.</p>
-  </div>
-  <div class="gallery" id="gallery" data-reveal></div>
-  <div class="cta gallery-cta" data-reveal>
-    <a class="pill pill-accent" href="#instalacija">Instalirajte preko agenta</a>
-    <a class="pill pill-ghost" href="#kanali">Svi kanali ↓</a>
-  </div>
-</section>
-
-<section id="kako-radi" class="section wrap">
-  <div class="section-head" data-reveal>
-    <p class="eyebrow">02 — Kako radi</p>
-    <h2>Od pitanja do odgovora, <em>u četiri koraka</em>.</h2>
-    <p class="sub">Pričate sa svojim agentom (Claude Code, Codex, Cursor…). Agent sa instalacijom dobija uputstvo — <i>skill</i> — koje mu kaže kada i kako da pozove AIvidi. Nijednu komandu ne morate da pamtite.</p>
-  </div>
-
-  <div class="how">
-    <div class="how-count" aria-hidden="true">
-      <span class="how-current" id="how-current">01</span>
-      <span class="how-total">/ 04</span>
-    </div>
-    <ol class="how-steps">
-      <li class="how-step is-active" data-step="0">
-        <div class="how-head"><span class="how-num">Korak 01</span><h3>Napišete običnu rečenicu</h3></div>
-        <p>Na srpskom, bez komandi i bez parametara. To je sve što vi kucate — agent ima skill, pa zna da je ovo pitanje za kanal <code>struja</code> i akciju <code>search</code>.</p>
-        <div class="how-visual">
-          <div class="cc-input is-static"><span class="gt">&gt;</span><span class="txt">Da li sutra nestaje struje u Nemanjinoj?</span><span class="cc-cursor" aria-hidden="true"></span></div>
-          <p class="hint">enter ↵</p>
-        </div>
-      </li>
-      <li class="how-step" data-step="1">
-        <div class="how-head"><span class="how-num">Korak 02</span><h3>Agent pokreće jednu komandu</h3></div>
-        <p>Uvek istog oblika. Kanale i akcije agent zna iz skilla, a uvek ih može izlistati sa <code>aividi channels</code>.</p>
-        <div class="how-visual">
-          <div class="cc-tool is-large"><span class="cc-dot">⏺</span><b>Bash</b>(aividi <span class="hl a">struja</span> <span class="hl b">search</span> <span class="hl c">"Nemanjina" --day sutra</span>)</div>
-          <ul class="legend">
-            <li><span class="sw a"></span><code>kanal</code><span>šta čita: <code>struja</code>, <code>kurs</code>, <code>news</code>, <code>nekretnine</code>…</span></li>
-            <li><span class="sw b"></span><code>akcija</code><span>šta radi: <code>search</code>, <code>latest</code>, <code>rates</code>, <code>read</code>…</span></li>
-            <li><span class="sw c"></span><code>argumenti</code><span>opcije kao <code>--limit</code>, <code>--day</code>, <code>--text</code></span></li>
-          </ul>
-        </div>
-      </li>
-      <li class="how-step" data-step="2">
-        <div class="how-head"><span class="how-num">Korak 03</span><h3>AIvidi ide redom dok ne uspe</h3></div>
-        <p>Svaka akcija ima uređenu listu alata. Ako prvi ne uspe, pokušava sledeći — komanda agenta ostaje ista. Konkretan alat možete forsirati sa <code>--backend &lt;ime&gt;</code>.</p>
-        <div class="how-visual">
-          <div class="pipe">
-            <div class="node reach">aividi<small>web read</small></div>
-            <span class="pipe-arrow" aria-hidden="true">→</span>
-            <div class="tools">
-              <div class="node ok">Jina Reader<span class="tag ok">radi ✓</span></div>
-              <div class="node">Exa<span class="tag">rezerva</span></div>
-            </div>
-            <span class="pipe-arrow" aria-hidden="true">→</span>
-            <div class="node src">članak<small>čist tekst</small></div>
-          </div>
-          <p class="hint"><code>github</code> prvo pokušava <code>gh</code> CLI, pa GitHub API. <code>news read</code> prvo parsira stranicu, pa ide kroz web rutu.</p>
-        </div>
-      </li>
-      <li class="how-step" data-step="3">
-        <div class="how-head"><span class="how-num">Korak 04</span><h3>Jedan JSON, pa odgovor</h3></div>
-        <p>Program ispisuje tačno jedan JSON objekat. Agent grana na <code>ok</code> i <code>error.code</code>, pa vam odgovara običnim jezikom.</p>
-        <div class="how-visual how-json">
-<pre class="json"><span class="j-p">⏺ Bash(aividi kurs convert 500 evra)</span>
-<span class="j-p">  ⎿  {</span>
-  <span class="j-k">"ok"</span><span class="j-p">:</span> <span class="j-b">true</span><span class="j-p">,</span>
-  <span class="j-k">"channel"</span><span class="j-p">:</span> <span class="j-s">"kurs"</span><span class="j-p">,</span>
-  <span class="j-k">"action"</span><span class="j-p">:</span> <span class="j-s">"convert"</span><span class="j-p">,</span>
-  <span class="j-k">"backend"</span><span class="j-p">:</span> <span class="j-s">"nbs"</span><span class="j-p">,</span>
-  <span class="j-k">"items"</span><span class="j-p">:</span> <span class="j-p">[</span>
-    <span class="j-p">{</span>
-      <span class="j-k">"title"</span><span class="j-p">:</span> <span class="j-s">"500 EUR = 58895.60 RSD (srednji kurs NBS, 2026-12-22)"</span><span class="j-p">,</span>
-      <span class="j-k">"url"</span><span class="j-p">:</span> <span class="j-s">"https://webappcenter.nbs.rs/…"</span><span class="j-p">,</span>
-      <span class="j-k">"text"</span><span class="j-p">:</span> <span class="j-b">null</span><span class="j-p">,</span>
-      <span class="j-k">"raw"</span><span class="j-p">:</span> <span class="j-p">{</span> <span class="j-k">"rate"</span><span class="j-p">:</span> <span class="j-n">117.7912</span><span class="j-p">,</span> <span class="j-k">"result"</span><span class="j-p">:</span> <span class="j-n">58895.6</span><span class="j-p">,</span> <span class="j-k">"date"</span><span class="j-p">:</span> <span class="j-s">"2026-12-22"</span> <span class="j-p">}</span>
-    <span class="j-p">}</span>
-  <span class="j-p">],</span>
-  <span class="j-k">"meta"</span><span class="j-p">:</span> <span class="j-p">{</span> <span class="j-k">"elapsed_ms"</span><span class="j-p">:</span> <span class="j-n">220</span><span class="j-p">,</span> <span class="j-k">"attempts"</span><span class="j-p">:</span> <span class="j-p">[{</span> <span class="j-k">"backend"</span><span class="j-p">:</span> <span class="j-s">"nbs"</span><span class="j-p">,</span> <span class="j-k">"result"</span><span class="j-p">:</span> <span class="j-s">"ok"</span> <span class="j-p">}]</span> <span class="j-p">},</span>
-  <span class="j-k">"error"</span><span class="j-p">:</span> <span class="j-b">null</span>
-<span class="j-p">  }</span></pre>
-          <dl class="fields">
-            <div><dt>ok</dt><dd>uspeh da/ne; izlazni kod je 0 samo kad je tačno</dd></div>
-            <div><dt>items</dt><dd><code>title</code>, <code>url</code>, <code>text</code> i sirovi podaci u <code>raw</code></dd></div>
-            <div><dt>error</dt><dd><code>code</code>, <code>message</code> i <code>hint</code> — šta dalje</dd></div>
-            <div><dt>--text</dt><dd>isti rezultat kao čitljiv ispis za ljude</dd></div>
-          </dl>
-        </div>
-      </li>
-    </ol>
-  </div>
-</section>
-
 <section id="kanali" class="section wrap">
   <div class="section-head" data-reveal>
-    <p class="eyebrow">03 — Kanali</p>
-    <h2>Sedamnaest kanala, <em>jedna komanda</em>.</h2>
-    <p class="sub">Svaki kanal čita svoje izvore i ima svoje akcije; oblik komande je uvek isti. Petnaest kanala radi odmah posle instalacije; dva eksperimentalna — KupujemProdajem i Polovni automobili — rade preko posrednika jer sajtovi blokiraju automatizaciju, i mogu da prestanu bez najave.</p>
+    <h2>Izaberite kanal, <em>vidite izlaz</em>.</h2>
+    <p class="sub">Stvarne komande sa snimljenim rezultatom. Tekst je za vas, JSON za agenta.</p>
   </div>
-  <ul class="channels" id="channels">
-    <li class="ch" data-reveal><span class="ch-idx">01</span><code class="ch-name">news</code><span class="ch-body"><span class="ch-desc">Vesti iz 17 redakcija</span><small>N1, RTS, Danas, Politika, Blic, KRIK, CINS, BIRN…</small></span><p class="ch-cmd">aividi news latest --limit 7</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">02</span><code class="ch-name">factcheck</code><span class="ch-body"><span class="ch-desc">Provera činjenica</span><small>Raskrikavanje, Istinomer</small></span><p class="ch-cmd">aividi factcheck latest --limit 3</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">03</span><code class="ch-name">infostud</code><span class="ch-body"><span class="ch-desc">Svi poslovi u Srbiji, i van IT-a</span><small>Infostud</small></span><p class="ch-cmd">aividi infostud search "medicinska sestra" --limit 4</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">04</span><code class="ch-name">startit</code><span class="ch-body"><span class="ch-desc">IT poslovi</span><small>Startit poslovi</small></span><p class="ch-cmd">aividi startit latest --senioritet senior</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">05</span><code class="ch-name">joberty</code><span class="ch-body"><span class="ch-desc">IT poslovi sa filterima za lokaciju i senioritet</span><small>Joberty</small></span><p class="ch-cmd">aividi joberty search python --location "Belgrade (Serbia)" --limit 5</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">06</span><code class="ch-name">helloworld</code><span class="ch-body"><span class="ch-desc">IT poslovi i plate po poziciji</span><small>HelloWorld.rs</small></span><p class="ch-cmd">aividi helloworld wage "senior backend developer"</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">07</span><code class="ch-name">poslodavac</code><span class="ch-body"><span class="ch-desc">Utisci o poslodavcima i intervjui</span><small>HelloWorld.rs, Joberty</small></span><p class="ch-cmd">aividi poslodavac reviews Endava --limit 4</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">08</span><code class="ch-name">nekretnine</code><span class="ch-body"><span class="ch-desc">Stanovi i kuće; obaveštenje o novim oglasima</span><small>4zida.rs, CityExpert, nekretnine.rs</small></span><p class="ch-cmd">aividi nekretnine watch --query izdavanje --limit 3</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">09</span><code class="ch-name">struja</code><span class="ch-body"><span class="ch-desc">Planirana isključenja struje po ulici</span><small>EPS Distribucija</small></span><p class="ch-cmd">aividi struja search "Gružanska" --day sutra</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">10</span><code class="ch-name">kurs</code><span class="ch-body"><span class="ch-desc">Zvanični kurs dinara i preračunavanje</span><small>Narodna banka Srbije</small></span><p class="ch-cmd">aividi kurs convert 500 evra</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">11</span><code class="ch-name">vreme</code><span class="ch-body"><span class="ch-desc">Prognoza, kvalitet vazduha, upozorenja</span><small>Open-Meteo, RHMZ (Meteoalarm)</small></span><p class="ch-cmd">aividi vreme air Beograd</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">12</span><code class="ch-name">praznici</code><span class="ch-body"><span class="ch-desc">Neradni dani, spajanje vikenda, školski raspusti</span><small>Zakon o praznicima, pravilnici</small></span><p class="ch-cmd">aividi praznici next --limit 3</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">13</span><code class="ch-name">sport</code><span class="ch-body"><span class="ch-desc">Rezultati, raspored i tabele</span><small>TheSportsDB</small></span><p class="ch-cmd">aividi sport team zvezda --sport fudbal</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">14</span><code class="ch-name">opendata</code><span class="ch-body"><span class="ch-desc">Otvoreni podaci državnih organa</span><small>data.gov.rs</small></span><p class="ch-cmd">aividi opendata search "budžet" --limit 5</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">15</span><code class="ch-name">startupfunds</code><span class="ch-body"><span class="ch-desc">Bespovratna sredstva i fondovi za startape</span><small>Fond za inovacionu delatnost, Startap Portal</small></span><p class="ch-cmd">aividi startupfunds programs</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">16</span><code class="ch-name">kupujemprodajem</code><span class="ch-body"><span class="ch-desc">Oglasi <i class="warn">eksperimentalno</i></span><small>KupujemProdajem</small></span><p class="ch-cmd">aividi kupujemprodajem search "skuter" --limit 3</p><span class="ch-arrow" aria-hidden="true">→</span></li>
-    <li class="ch" data-reveal><span class="ch-idx">17</span><code class="ch-name">polovniautomobili</code><span class="ch-body"><span class="ch-desc">Polovni automobili <i class="warn">eksperimentalno</i></span><small>Polovni automobili</small></span><p class="ch-cmd">aividi polovniautomobili read https://www.polovniautomobili.com/auto-oglasi/30608133/kia-sportage-17-crdi-rata-200e</p><span class="ch-arrow" aria-hidden="true">→</span></li>
+  <div class="filters" id="filters" role="group" aria-label="Vrsta kanala">
+    <button type="button" data-filter="sve" aria-pressed="true">Sve</button>
+    <button type="button" data-filter="vesti" aria-pressed="false">Vesti</button>
+    <button type="button" data-filter="poslovi" aria-pressed="false">Poslovi</button>
+    <button type="button" data-filter="kupovina" aria-pressed="false">Stanovi, auto, kupovina</button>
+    <button type="button" data-filter="dan" aria-pressed="false">Svakodnevno</button>
+    <button type="button" data-filter="podaci" aria-pressed="false">Podaci i fondovi</button>
+  </div>
+  <div class="browser">
+    <ul class="channels" id="channels">
+        <li data-group="vesti"><button type="button" class="ch" data-ch="news" data-src="N1, RTS, Danas, Politika, Blic, KRIK, CINS, BIRN…"><code class="ch-name">news</code><span class="ch-desc">Vesti iz 17 redakcija</span></button></li>
+        <li data-group="vesti"><button type="button" class="ch" data-ch="factcheck" data-src="Raskrikavanje, Istinomer"><code class="ch-name">factcheck</code><span class="ch-desc">Provera činjenica</span></button></li>
+        <li data-group="poslovi"><button type="button" class="ch" data-ch="infostud" data-src="Infostud"><code class="ch-name">infostud</code><span class="ch-desc">Svi poslovi u Srbiji, i van IT-a</span></button></li>
+        <li data-group="poslovi"><button type="button" class="ch" data-ch="startit" data-src="Startit poslovi"><code class="ch-name">startit</code><span class="ch-desc">IT poslovi</span></button></li>
+        <li data-group="poslovi"><button type="button" class="ch" data-ch="joberty" data-src="Joberty"><code class="ch-name">joberty</code><span class="ch-desc">IT poslovi po lokaciji i senioritetu</span></button></li>
+        <li data-group="poslovi"><button type="button" class="ch" data-ch="helloworld" data-src="HelloWorld.rs"><code class="ch-name">helloworld</code><span class="ch-desc">IT poslovi i plate po poziciji</span></button></li>
+        <li data-group="poslovi"><button type="button" class="ch" data-ch="poslodavac" data-src="HelloWorld.rs, Joberty"><code class="ch-name">poslodavac</code><span class="ch-desc">Utisci o poslodavcima i intervjui</span></button></li>
+        <li data-group="kupovina"><button type="button" class="ch" data-ch="nekretnine" data-src="4zida.rs, CityExpert, nekretnine.rs"><code class="ch-name">nekretnine</code><span class="ch-desc">Stanovi i kuće, novi oglasi</span></button></li>
+        <li data-group="kupovina"><button type="button" class="ch" data-ch="polovniautomobili" data-src="Polovni automobili"><code class="ch-name">polovniautomobili</code><span class="ch-desc">Polovni automobili <i class="warn">eksperimentalno</i></span></button></li>
+        <li data-group="kupovina"><button type="button" class="ch" data-ch="kupujemprodajem" data-src="KupujemProdajem"><code class="ch-name">kupujemprodajem</code><span class="ch-desc">Oglasi <i class="warn">eksperimentalno</i></span></button></li>
+        <li data-group="kupovina"><button type="button" class="ch" data-ch="cene" data-src="Kliklak, Gigatron, Tehnomanija, KupujemProdajem"><code class="ch-name">cene</code><span class="ch-desc">Poređenje cena u prodavnicama <i class="warn">eksperimentalno</i></span></button></li>
+        <li data-group="dan"><button type="button" class="ch" data-ch="struja" data-src="EPS Distribucija"><code class="ch-name">struja</code><span class="ch-desc">Planirana isključenja struje po ulici</span></button></li>
+        <li data-group="dan"><button type="button" class="ch" data-ch="kurs" data-src="Narodna banka Srbije"><code class="ch-name">kurs</code><span class="ch-desc">Zvanični kurs dinara i preračunavanje</span></button></li>
+        <li data-group="dan"><button type="button" class="ch" data-ch="vreme" data-src="Open-Meteo, RHMZ (Meteoalarm)"><code class="ch-name">vreme</code><span class="ch-desc">Prognoza, kvalitet vazduha, upozorenja</span></button></li>
+        <li data-group="dan"><button type="button" class="ch" data-ch="praznici" data-src="Zakon o praznicima, pravilnici"><code class="ch-name">praznici</code><span class="ch-desc">Neradni dani, spajanje vikenda, raspusti</span></button></li>
+        <li data-group="dan"><button type="button" class="ch" data-ch="sport" data-actions="team table" data-src="TheSportsDB"><code class="ch-name">sport</code><span class="ch-desc">Rezultati, raspored i tabele</span></button></li>
+        <li data-group="podaci"><button type="button" class="ch" data-ch="opendata" data-src="data.gov.rs"><code class="ch-name">opendata</code><span class="ch-desc">Otvoreni podaci državnih organa</span></button></li>
+        <li data-group="podaci"><button type="button" class="ch" data-ch="startupfunds" data-src="Fond za inovacionu delatnost, Startap Portal"><code class="ch-name">startupfunds</code><span class="ch-desc">Bespovratna sredstva i fondovi za startape</span></button></li>
+    </ul>
+    <div class="out" id="out" role="region" aria-label="Izlaz komande">
+      <div class="out-head">
+        <p class="out-title"><code id="out-name"></code><span id="out-desc"></span></p>
+        <div class="seg seg-dark" role="group" aria-label="Oblik izlaza">
+          <button type="button" data-view="text" aria-pressed="true">Tekst</button>
+          <button type="button" data-view="json" aria-pressed="false">JSON</button>
+        </div>
+      </div>
+      <div class="out-cmd"><code id="out-cmd"></code><button class="copy" type="button" data-copy="out-cmd">Kopiraj</button></div>
+      <pre class="out-body" id="out-body" tabindex="0" aria-label="Snimljeni izlaz"></pre>
+      <dl class="out-foot">
+        <div><dt>Akcije</dt><dd id="out-actions"></dd></div>
+        <div><dt>Izvor</dt><dd id="out-src"></dd></div>
+      </dl>
+    </div>
+  </div>
+  <ul class="more">
+    <li><code>aividi read &lt;url&gt;</code><span>Bilo koji link; kanal se bira sam.</span></li>
+    <li><code>aividi briefing --city Beograd</code><span>Vesti, kurs, vreme i struja odjednom.</span></li>
+    <li><code>aividi github search python</code><span>I svetski kanali: web, YouTube, GitHub, Hacker News, InfoQ. <a href="https://github.com/acailic/aividi/blob/main/docs/kanali.md">Ceo spisak</a></span></li>
   </ul>
-  <p class="channels-note" data-reveal>Svetski kanali — web pretraga, YouTube titlovi i transkript, GitHub, Hacker News, InfoQ i ranjivosti paketa — rade odmah. Sve akcije, parametre i ograničenja vidite u <a href="https://github.com/acailic/aividi/blob/main/docs/kanali.md">docs/kanali.md</a>. Klik na red pušta demo tog kanala u terminalu na vrhu strane.</p>
+</section>
+
+<section id="json" class="section wrap">
+  <div class="section-head" data-reveal>
+    <h2>Jedan JSON, <em>i kad ne uspe</em>.</h2>
+    <p class="sub">Isti oblik za svaki kanal. Skripta grana na <code>ok</code> ili na izlazni kod.</p>
+  </div>
+  <div class="contract">
+    <figure class="env">
+      <figcaption><code id="env-ok-cmd"></code><span class="exit is-ok">exit 0</span></figcaption>
+      <pre class="json" id="env-ok" tabindex="0" aria-label="JSON uspešne komande"></pre>
+    </figure>
+    <div class="env-side">
+      <figure class="env">
+        <figcaption><code id="env-err-cmd"></code><span class="exit is-err">exit 1</span></figcaption>
+        <pre class="json" id="env-err" tabindex="0" aria-label="JSON neuspele komande"></pre>
+      </figure>
+      <figure class="env">
+        <figcaption><code>aividi kurs convert 500 evra | jq '.items[0].raw.result'</code></figcaption>
+        <pre class="json" id="env-jq"></pre>
+      </figure>
+      <dl class="fields">
+        <div><dt>ok</dt><dd>Uspeh ili ne. Izlazni kod je 0 samo kad je <code>true</code>.</dd></div>
+        <div><dt>items</dt><dd><code>title</code>, <code>url</code>, <code>text</code> i sva polja izvora u <code>raw</code>.</dd></div>
+        <div><dt>error</dt><dd><code>code</code> za granu u kodu, <code>message</code> i <code>hint</code> za sledeći korak.</dd></div>
+        <div><dt>meta.attempts</dt><dd>Koji su izvori probani. Kad prvi padne, ide sledeći.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="granice" class="section wrap">
+  <div class="section-head" data-reveal>
+    <h2>Samo čitanje, <em>bez lozinki</em>.</h2>
+  </div>
+  <ul class="safety">
+    <li><b>Ne objavljuje ništa</b>Nema komentara, lajkova ni poruka.</li>
+    <li><b>Ne traži lozinku</b>Kad kanal traži prijavu, prijavljujete se sami u pregledaču.</li>
+    <li><b>Ključevi su opcioni</b>Unosite ih u terminalu: <code>aividi configure groq-key</code>.</li>
+    <li><b>Tri kanala su eksperimentalna</b><code>polovniautomobili</code>, <code>kupujemprodajem</code> i <code>cene</code> mogu da stanu bez najave.</li>
+  </ul>
 </section>
 
 <section id="instalacija" class="section section-ink">
   <div class="wrap install">
     <div class="install-copy" data-reveal>
-      <p class="eyebrow">04 — Instalacija</p>
-      <h2>Jedna poruka <em>vašem agentu</em>.</h2>
-      <p class="sub">Agent instalira program, uključuje podrazumevane kanale, postavlja skill i na kraju prikaže kratku potvrdu sa primerima šta da ga pitate.</p>
+      <h2>Tri komande <em>ili jedna poruka</em>.</h2>
       <div class="msg">
-        <span class="msg-label">Pošaljite ovu poruku</span>
+        <span class="msg-label">Poruka za vašeg agenta</span>
         <p id="install-msg">Instaliraj AIvidi: https://raw.githubusercontent.com/acailic/aividi/main/docs/install.md</p>
         <button class="copy" type="button" data-copy="install-msg">Kopiraj</button>
       </div>
-      <ol class="steps">
-        <li><span>01</span><div><b>Pošaljete poruku agentu.</b> On instalira program i uključuje podrazumevane kanale; može da traži dozvolu za pokretanje komandi.</div></li>
-        <li><span>02</span><div><b>Agent postavlja skill.</b> Od tada zna kada i kako da pozove AIvidi.</div></li>
-        <li><span>03</span><div><b>Pitate običnim rečima.</b> Agent pokreće jednu komandu, čita JSON i odgovara.</div></li>
-      </ol>
+      <p class="note">Radi sa Claude Code, Codex, Cursorom i svakim agentom koji pokreće komande.</p>
     </div>
     <div class="install-manual" data-reveal>
-      <p class="shell-label">Ili ručno, iz terminala</p>
-<pre class="shell"><span class="c-cm"># alat za instalaciju CLI programa, bez administratorske lozinke</span>
-<span class="c-cm"># macOS / Linux: curl -LsSf https://astral.sh/uv/install.sh | sh</span>
+      <p class="shell-label">Iz terminala</p>
+<pre class="shell"><span class="c-cm"># nemate uv? curl -LsSf https://astral.sh/uv/install.sh | sh</span>
 <span class="prompt">$</span> uv tool install https://github.com/acailic/aividi/archive/refs/heads/main.zip
 <span class="prompt">$</span> aividi setup --text
 <span class="prompt">$</span> aividi doctor --text</pre>
-      <p class="note">Radi sa Claude Code, Codex, Cursorom i svakim agentom koji može da pokreće komande. Zahtevi: Python 3.10 ili noviji; macOS, Linux ili Windows.</p>
-      <p class="note">⚠️ Paket <code>agent-reach</code> na PyPI-ju <b>nije</b> ovaj projekat. Instalirajte isključivo sa GitHub-a.</p>
+      <p class="note">Python 3.10 ili noviji; macOS, Linux ili Windows.</p>
+      <p class="note">Paket <code>agent-reach</code> na PyPI-ju <b>nije</b> ovaj projekat. Instalirajte samo sa GitHub-a.</p>
     </div>
   </div>
-</section>
-
-<section id="bezbednost" class="section wrap">
-  <div class="section-head" data-reveal>
-    <p class="eyebrow">05 — Bezbednost</p>
-    <h2>Samo čitanje, <em>bez lozinki</em>.</h2>
-  </div>
-  <ul class="safety">
-    <li data-reveal><b>Ne objavljuje ništa.</b>Pretraga i čitanje; bez komentara, lajkova i poruka.</li>
-    <li data-reveal><b>Nikad ne traži lozinku.</b>Kad je potrebna prijava, otvara prozor i prijavljujete se sami.</li>
-    <li data-reveal><b>Namenski pregledač je samo vaš.</b>Dostupan je samo sa vašeg računara.</li>
-    <li data-reveal><b>Ključeve unosite sami.</b>Npr. <code>aividi configure groq-key</code>, u terminalu, nikad u čet.</li>
-  </ul>
-  <dl class="spec-strip" data-reveal>
-    <div><dt>Kanali</dt><dd>17 srpskih, bez prijave i API ključa</dd></div>
-    <div><dt>Pisma</dt><dd>latinica i ćirilica</dd></div>
-    <div><dt>Režim</dt><dd>samo čitanje, nikad objavljivanje</dd></div>
-    <div><dt>Izlaz</dt><dd>jedan JSON; <code>--text</code> za ljude</dd></div>
-  </dl>
 </section>
 
 </main>
@@ -293,6 +248,7 @@
 
 <noscript><style>[data-reveal], .line-in { opacity: 1; transform: none; }</style></noscript>
 <script src="demo-data.js"></script>
+<script src="channels-data.js"></script>
 <script src="demo.js"></script>
 </body>
 </html>
