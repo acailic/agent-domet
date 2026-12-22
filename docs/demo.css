@@ -286,7 +286,7 @@ html:not(.js) .intro { display: none; }
 .cc-input.is-static .txt { color: var(--cc-text); }
 
 /* ---------- demo gallery ---------- */
-.gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .card {
   position: relative; display: flex; flex-direction: column; gap: 14px; padding: 22px 22px 20px;
   background: var(--t-bg); border-radius: 6px; box-shadow: 0 0 0 1px rgba(22, 19, 14, 0.14);

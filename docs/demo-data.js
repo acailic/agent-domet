@@ -142,23 +142,11 @@ window.DEMO_DATA = {
    ],
    "seconds": 2.4
   },
-  "kurs": {
-   "cmd": "aividi kurs convert 500 evra --text",
-   "lang": "text",
-   "lines": [
-    "<span class=\"c-m\">Kursna lista (NBS) · convert · rezultati: 1 · 0.2 s</span>",
-    "<span class=\"c-m\">───────────────────────────────────────────────────</span>",
-    "",
-    "<span class=\"c-n\">1. </span><span class=\"c-t\">500 EUR = 58895.60 RSD (srednji kurs NBS, 2026-12-22)</span>",
-    "   <span class=\"c-u\">https://webappcenter.nbs.rs/ExchangeRateWebApp/ExchangeRate/IndexByDate?isSearchExecuted=true&amp;Date=22.12.2026&amp;ExchangeRateListTypeID=3</span>"
-   ],
-   "seconds": 0.4
-  },
   "praznici": {
    "cmd": "aividi praznici next --limit 3 --text",
    "lang": "text",
    "lines": [
-    "<span class=\"c-m\">Praznici i neradni dani · next · rezultati: 3 · 0.0 s</span>",
+    "<span class=\"c-m\">Praznici i neradni dani · next · rezultati: 3 · 0.1 s</span>",
     "<span class=\"c-m\">─────────────────────────────────────────────────────</span>",
     "",
     "<span class=\"c-n\">1. </span><span class=\"c-t\">petak, 1. januar 2027. — Nova godina</span>",
@@ -176,7 +164,7 @@ window.DEMO_DATA = {
     "",
     "   neradni dan (verski praznik)"
    ],
-   "seconds": 0.2
+   "seconds": 0.5
   },
   "wage": {
    "cmd": "aividi helloworld wage \"senior backend developer\" --text",

@@ -36,12 +36,6 @@
         + "Linkovi su u izlazu iznad.",
     },
     {
-      id: "kurs", tab: "Kurs NBS",
-      q: "Koliko je 500 evra u dinarima po srednjem kursu NBS?",
-      a: "500 evra je **58 895,60 dinara** po srednjem kursu Narodne banke Srbije za danas "
-        + "(1 EUR = 117,7912 RSD). To je referentni kurs; menjačnice primenjuju svoje kupovne i prodajne kurseve.",
-    },
-    {
       id: "praznici", tab: "Praznici",
       q: "Koji su sledeći neradni dani u Srbiji? Treba mi za planiranje.",
       a: "Sledeći neradni dani su **1. i 2. januar 2027.** (Nova godina, državni praznik) i "
@@ -76,7 +70,7 @@
     },
   ];
   // Static transcripts under the hero, in this order.
-  const GALLERY = ["kurs", "wage", "praznici"];
+  const GALLERY = ["wage", "praznici"];
 
   const term = document.getElementById("demo");
   if (term) runTerminal(term);
@@ -509,7 +503,8 @@
     let top = null;
     spans.forEach((s) => {
       const t = s.offsetTop;
-      if (top === null || Math.abs(t - top) > 2) { lines.push([]); top = t; }
+      // serif em words sit a few px off the sans baseline; same line must stay one group
+      if (top === null || Math.abs(t - top) > 10) { lines.push([]); top = t; }
       lines[lines.length - 1].push(s);
     });
     h.textContent = "";

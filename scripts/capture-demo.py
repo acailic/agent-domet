@@ -46,7 +46,6 @@ DEMOS = {
         "3",
         "--text",
     ],
-    "kurs": ["kurs", "convert", "500", "evra", "--text"],
     "praznici": ["praznici", "next", "--limit", "3", "--text"],
     "wage": ["helloworld", "wage", "senior backend developer", "--text"],
     "joberty": [
