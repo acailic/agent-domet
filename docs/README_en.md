@@ -121,7 +121,7 @@ Platforms change and tools break all the time. Switching tools only means updati
 
 ## Credits
 
-This is the Serbian edition of [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach): it adds the Serbian channels, `tiktokcharts`, and the installation report and skill in Serbian and English.
+This is the Serbian edition of Agent-Reach: it adds the Serbian channels, `tiktokcharts`, and the installation report and skill in Serbian and English.
 
 The project is independent and not affiliated with the institutions, media or sites it reads. For important decisions, check the original site.
 

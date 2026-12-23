@@ -438,7 +438,6 @@ h2.is-split.is-in .line-in { transform: none; }
 /* ---------- footer ---------- */
 .footer { border-top: 1px solid var(--rule); }
 .footer-about { margin: 0; padding: 28px 0 0; font-size: 14px; line-height: 1.55; color: var(--mute); }
-.footer-about a { color: var(--ink); }
 .footer-links { display: flex; flex-wrap: wrap; gap: 0 24px; padding: 28px 0; }
 .footer-links a { padding: 7px 0; font: 500 12.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--mute); transition: color 0.2s; }
 .footer-links a:hover { color: var(--accent-ink); }

@@ -131,7 +131,7 @@ Za puni integracioni test u izolovanom okruženju (privremeni venv i `HOME`): `.
 
 ## Zahvalnost
 
-Ovo je srpsko izdanje projekta [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach): dodaje srpske kanale, `tiktokcharts` i izveštaj o instalaciji i skill na srpskom i engleskom.
+Ovo je srpsko izdanje projekta kao Agent-Reach: dodaje srpske kanale, `tiktokcharts` i izveštaj o instalaciji i skill na srpskom i engleskom.
 
 Projekat je nezavisan i nije povezan sa institucijama, medijima i sajtovima čije sadržaje čita. Za važne odluke proverite podatak na izvornom sajtu.
 
