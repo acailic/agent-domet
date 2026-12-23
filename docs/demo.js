@@ -204,8 +204,12 @@
     initCursor();
     initMagnetic();
   }
-  const demoHash = startHash.match(/^#demo=([\w-]+)$/);
-  if (demoHash && demoHash[1] !== "install" && terminalApi) terminalApi.play(demoHash[1]);
+  const playHash = (hash) => {
+    const m = hash.match(/^#demo=([\w-]+)$/);
+    if (m && m[1] !== "install" && terminalApi) terminalApi.play(m[1]);
+  };
+  playHash(startHash);
+  addEventListener("hashchange", () => playHash(location.hash));
   requestAnimationFrame(tick);
 
   // ---------- Claude Code session replay ----------
@@ -305,16 +309,23 @@
       ask(left[Math.floor(Math.random() * left.length)], session);
     }
 
+    function select(i) {
+      buttons.forEach((b, k) => b.setAttribute("aria-selected", String(k === i)));
+    }
+
     function request(i) {
-      follow = true;
       if (asked.has(i)) {
+        select(i);
         const msg = asked.get(i);
         msg.classList.remove("is-flash");
         void msg.offsetWidth;
         msg.classList.add("is-flash");
-        body.scrollTo({ top: msg.offsetTop - 70, behavior: reduce ? "auto" : "smooth" });
+        // Jump at once while an answer streams: a smooth scroll starts near the bottom, where follow resumes.
+        follow = false;
+        body.scrollTo({ top: msg.offsetTop - 70, behavior: reduce || busy ? "auto" : "smooth" });
         return;
       }
+      follow = true;
       if (busy) queued = i;
       else ask(i, session);
     }
@@ -342,7 +353,7 @@
       busy = true;
       idle = 0;
       current = i;
-      buttons.forEach((b, k) => b.setAttribute("aria-selected", String(k === i)));
+      select(i);
       tabs.scrollTo({ left: Math.max(0, buttons[i].offsetLeft - 24), behavior: reduce ? "auto" : "smooth" });
       body.querySelectorAll(".cc-input").forEach((idle) => idle.remove());
 
@@ -512,12 +523,10 @@
     const pick = (row) => {
       current = row;
       show();
+      history.replaceState(null, "", `#kanal=${row.dataset.ch}`);
     };
 
-    rows.forEach((row) => row.addEventListener("click", () => {
-      pick(row);
-      history.replaceState(null, "", `#kanal=${row.dataset.ch}`);
-    }));
+    rows.forEach((row) => row.addEventListener("click", () => pick(row)));
     $("channels").addEventListener("keydown", (e) => {
       if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
       const open = rows.filter((row) => !row.parentElement.hidden);
@@ -535,13 +544,18 @@
       if (current.parentElement.hidden) pick(rows.find((row) => !row.parentElement.hidden));
     }));
 
-    const linked = startHash.match(/^#kanal=([\w-]+)$/);
-    const target = linked && rows.find((row) => row.dataset.ch === linked[1]);
-    if (target) {
+    const openHash = (hash) => {
+      const linked = hash.match(/^#kanal=([\w-]+)$/);
+      const target = linked && rows.find((row) => row.dataset.ch === linked[1]);
+      if (!target) return;
       current = target;
+      if (target.parentElement.hidden) filters.find((b) => b.dataset.filter === "sve")?.click();
+      show();
       requestAnimationFrame(() => $("kanali").scrollIntoView({ behavior: "auto" }));
-    }
+    };
     show();
+    openHash(startHash);
+    addEventListener("hashchange", () => openHash(location.hash));
   }
 
   function jsonHtml(text) {
@@ -623,7 +637,10 @@
     items.forEach((item) => io.observe(item));
   }
 
+  const copyTimers = new WeakMap();
+
   async function copy(btn) {
+    let ok = true;
     const text = document.getElementById(btn.dataset.copy).textContent.trim();
     try {
       await navigator.clipboard.writeText(text);
@@ -633,12 +650,13 @@
       ta.style.cssText = "position:fixed;opacity:0";
       document.body.append(ta);
       ta.select();
-      document.execCommand("copy");
+      ok = document.execCommand("copy");
       ta.remove();
     }
-    const old = btn.textContent;
-    btn.textContent = "Kopirano ✓";
-    setTimeout(() => { btn.textContent = old; }, 1600);
+    btn.dataset.label ??= btn.textContent;
+    btn.textContent = ok ? "Kopirano ✓" : "Nije kopirano";
+    clearTimeout(copyTimers.get(btn));
+    copyTimers.set(btn, setTimeout(() => { btn.textContent = btn.dataset.label; }, 1600));
   }
 
   // ---------- intro curtain: the eye opens, then the paper lifts ----------
@@ -668,10 +686,9 @@
     let lastY = scrollY;
     addEventListener("scroll", () => {
       const y = scrollY;
-      if (nav) {
-        if (y > lastY + 6 && y > 320) nav.classList.add("nav-hidden");
-        else if (y < lastY - 6 || y <= 320) nav.classList.remove("nav-hidden");
-      }
+      // Keep lastY until the threshold is crossed, so slow scrolling adds up.
+      if (y > 320 && Math.abs(y - lastY) <= 6) return;
+      nav?.classList.toggle("nav-hidden", y > 320 && y > lastY);
       lastY = y;
     }, { passive: true });
   }
@@ -792,7 +809,7 @@
 
   function initMagnetic() {
     document.querySelectorAll(".pill, .copy").forEach((el) => {
-      el.style.transition += ", transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1)";
+      el.style.transition = getComputedStyle(el).transition + ", transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1)";
       el.addEventListener("mousemove", (e) => {
         const r = el.getBoundingClientRect();
         const dx = (e.clientX - r.left - r.width / 2) / r.width;
