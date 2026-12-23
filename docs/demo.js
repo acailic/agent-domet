@@ -51,7 +51,7 @@
         + "(Wiser Technology) i **Senior Data Engineer** (Firuven). Hoćeš da uporedim plate sa HelloWorld-a?",
     },
     {
-      id: "podbara", tab: "Podbara",
+      id: "podbara", tab: "Cene stanova",
       q: "Interesuju me cene nekretnina na Podbari u Novom Sadu.",
       a: "Četiri oglasa na Podbari (21.12.), dva pročitana do detalja: **dvosoban 50 m² — 154.000 €** "
         + "(~3.080 €/m², 2. sprat, gas, uknjižen) i **jednoiposoban 34 m² — 144.200 €** (~4.241 €/m², "
